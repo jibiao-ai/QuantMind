@@ -710,7 +710,7 @@ func (h *Handler) GetWatchlistQuotes(c *gin.Context) {
 		results = append(results, gin.H{
 			"id":             item.ID,
 			"code":           item.Code,
-			"name":           ifStr(q.Name, item.Name),
+			"name":           watchlistDisplayName(q, item),
 			"price":          q.Price,
 			"change":         q.Change,
 			"change_pct":     q.ChangePct,
@@ -3565,4 +3565,19 @@ func (h *Handler) GetGubaDiscussion(c *gin.Context) {
 		"total_pages": totalPages,
 		"posts":       posts,
 	})
+}
+
+// watchlistDisplayName 行情名称优先；但行情源取名失败时会把代码当名称（或返回"获取中"），
+// 此时回退到自选表里保存的真实名称
+func watchlistDisplayName(q *model.StockQuote, item model.WatchlistItem) string {
+	name := ""
+	if q != nil {
+		name = q.Name
+	}
+	if name == "" || name == "获取中" || strings.EqualFold(name, item.Code) {
+		if item.Name != "" {
+			return item.Name
+		}
+	}
+	return ifStr(name, item.Name)
 }
