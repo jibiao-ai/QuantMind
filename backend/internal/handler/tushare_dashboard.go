@@ -58,35 +58,35 @@ type TsDragonTigerInst struct {
 
 // TsLimitList stores 涨跌停和炸板 (limit_list_d / limit_list_ths)
 type TsLimitList struct {
-	ID            uint      `gorm:"primaryKey" json:"id"`
-	TradeDate     string    `gorm:"size:10;index:idx_ts_ll_date" json:"trade_date"`
-	TsCode        string    `gorm:"size:20;index:idx_ts_ll_code" json:"ts_code"`
-	Industry      string    `gorm:"size:100" json:"industry"`
-	Name          string    `gorm:"size:50" json:"name"`
-	Close         float64   `json:"close"`
-	PctChg        float64   `json:"pct_chg"`
-	Amount        float64   `json:"amount"`
-	LimitAmount   float64   `json:"limit_amount"`
-	FloatMv       float64   `json:"float_mv"`
-	TotalMv       float64   `json:"total_mv"`
-	TurnoverRatio float64   `json:"turnover_ratio"`
-	FdAmount      float64   `json:"fd_amount"`
-	FirstTime     string    `gorm:"size:20" json:"first_time"`
-	LastTime      string    `gorm:"size:20" json:"last_time"`
-	OpenTimes     int       `json:"open_times"`
-	UpStat        string    `gorm:"size:20" json:"up_stat"`
-	LimitTimes    int       `json:"limit_times"`
-	Limit         string    `gorm:"size:5;index:idx_ts_ll_limit" json:"limit"` // U/D/Z
+	ID            uint    `gorm:"primaryKey" json:"id"`
+	TradeDate     string  `gorm:"size:10;index:idx_ts_ll_date" json:"trade_date"`
+	TsCode        string  `gorm:"size:20;index:idx_ts_ll_code" json:"ts_code"`
+	Industry      string  `gorm:"size:100" json:"industry"`
+	Name          string  `gorm:"size:50" json:"name"`
+	Close         float64 `json:"close"`
+	PctChg        float64 `json:"pct_chg"`
+	Amount        float64 `json:"amount"`
+	LimitAmount   float64 `json:"limit_amount"`
+	FloatMv       float64 `json:"float_mv"`
+	TotalMv       float64 `json:"total_mv"`
+	TurnoverRatio float64 `json:"turnover_ratio"`
+	FdAmount      float64 `json:"fd_amount"`
+	FirstTime     string  `gorm:"size:20" json:"first_time"`
+	LastTime      string  `gorm:"size:20" json:"last_time"`
+	OpenTimes     int     `json:"open_times"`
+	UpStat        string  `gorm:"size:20" json:"up_stat"`
+	LimitTimes    int     `json:"limit_times"`
+	Limit         string  `gorm:"size:5;index:idx_ts_ll_limit" json:"limit"` // U/D/Z
 	// New fields from limit_list_ths (同花顺涨跌停榜单)
-	Tag           string    `gorm:"size:200" json:"tag"`            // 涨停标签（概念/题材）
-	Status        string    `gorm:"size:50" json:"status"`          // 涨停状态（N连板、一字板、换手板、T字板）
-	LuDesc        string    `gorm:"size:500" json:"lu_desc"`        // 涨停原因
-	LimitType     string    `gorm:"size:20" json:"limit_type"`      // 板单类别（涨停池、跌停池、炸板池、连扳池）
-	LimitOrder    float64   `json:"limit_order"`                    // 封单量(元)
-	Turnover      float64   `json:"turnover"`                       // 成交额(元)
-	RiseRate      float64   `json:"rise_rate"`                      // 涨速(%)
-	DataSource    string    `gorm:"size:10" json:"data_source"`     // 数据来源: ths/tushare
-	CreatedAt     time.Time `json:"created_at"`
+	Tag        string    `gorm:"size:200" json:"tag"`        // 涨停标签（概念/题材）
+	Status     string    `gorm:"size:50" json:"status"`      // 涨停状态（N连板、一字板、换手板、T字板）
+	LuDesc     string    `gorm:"size:500" json:"lu_desc"`    // 涨停原因
+	LimitType  string    `gorm:"size:20" json:"limit_type"`  // 板单类别（涨停池、跌停池、炸板池、连扳池）
+	LimitOrder float64   `json:"limit_order"`                // 封单量(元)
+	Turnover   float64   `json:"turnover"`                   // 成交额(元)
+	RiseRate   float64   `json:"rise_rate"`                  // 涨速(%)
+	DataSource string    `gorm:"size:10" json:"data_source"` // 数据来源: ths/tushare
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 // TsLimitStep stores 连板天梯 (limit_step)
@@ -588,15 +588,7 @@ func batchCreateInTx(items interface{}, batchSize int) (int, error) {
 
 // findLatestTradeDateStr returns the most recent weekday in YYYYMMDD format
 func findLatestTradeDateStr() string {
-	now := time.Now()
-	for i := 0; i < 10; i++ {
-		d := now.AddDate(0, 0, -i)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
-			continue
-		}
-		return d.Format("20060102")
-	}
-	return now.Format("20060102")
+	return currentTradeDayStr()
 }
 
 // findTradeDateWithData tries recent trading days and returns the first one that has data
@@ -609,7 +601,7 @@ func findTradeDateWithData(tradeDate string, tableName string) string {
 	now := time.Now()
 	for i := 0; i < 10; i++ {
 		d := now.AddDate(0, 0, -i)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		candidate := d.Format("20060102")
@@ -669,6 +661,11 @@ func ensureLimitListData(tradeDate string, refresh bool) string {
 		return tradeDate // Already have data for this date
 	}
 
+	// Priority 0: 数据服务(东财 push2ex 涨跌停池)，服务器可达，无需 Tushare 权限
+	if fetchAndSaveLimitListFromService(tradeDate) {
+		return tradeDate
+	}
+
 	// Priority 1: Try limit_list_ths (同花顺) - higher rate limit (500/min), richer data
 	if fetchAndSaveLimitListThs(tradeDate) {
 		return tradeDate
@@ -698,7 +695,7 @@ func ensureLimitListData(tradeDate string, refresh bool) string {
 	now := time.Now()
 	for i := 1; i <= 3; i++ {
 		d := now.AddDate(0, 0, -i)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		candidate := d.Format("20060102")
@@ -747,7 +744,7 @@ func (h *Handler) GetTsDragonTiger(c *gin.Context) {
 			now := time.Now()
 			for i := 1; i <= 7; i++ {
 				d := now.AddDate(0, 0, -i)
-				if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+				if !isTradingDay(d) {
 					continue
 				}
 				candidate := d.Format("20060102")
@@ -1191,7 +1188,8 @@ func (h *Handler) GetTsLimitStats(c *gin.Context) {
 // fetchAndSaveLimitListThs fetches limit_list_ths (同花顺涨跌停榜单) for all types and saves to DB
 // Returns true if any data was found. THS API has higher rate limit (500 calls/min) and richer fields.
 // Fields: ts_code, trade_date, name, close, pct_chg, tag, status, lu_desc, turnover_rate, rise_rate,
-//         turnover, limit_order, limit_amount, open_times, up_stat, first_time, last_time, limit_times
+//
+//	turnover, limit_order, limit_amount, open_times, up_stat, first_time, last_time, limit_times
 func fetchAndSaveLimitListThs(tradeDate string) bool {
 	allItems := make([]TsLimitList, 0, 200)
 
@@ -1531,7 +1529,7 @@ func (h *Handler) GetTsStkAuction(c *gin.Context) {
 			now := time.Now()
 			for i := 1; i <= 5; i++ {
 				d := now.AddDate(0, 0, -i)
-				if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+				if !isTradingDay(d) {
 					continue
 				}
 				candidate := d.Format("20060102")
@@ -1707,7 +1705,7 @@ func (h *Handler) GetTsMoneyflow(c *gin.Context) {
 			now := time.Now()
 			for i := 1; i <= 5; i++ {
 				d := now.AddDate(0, 0, -i)
-				if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+				if !isTradingDay(d) {
 					continue
 				}
 				candidate := d.Format("20060102")
@@ -1749,14 +1747,14 @@ func (h *Handler) GetTsMoneyflow(c *gin.Context) {
 
 		results = append(results, gin.H{
 			"code": tsCodeToCode(item.TsCode), "name": item.Name,
-			"net_mf_amount":  item.NetMfAmount,
-			"main_in":        math.Round(mainIn*100) / 100,
-			"main_out":       math.Round(mainOut*100) / 100,
-			"main_net":       math.Round(mainNet*100) / 100,
-			"retail_in":      math.Round(retailIn*100) / 100,
-			"retail_out":     math.Round(retailOut*100) / 100,
-			"retail_net":     math.Round(retailNet*100) / 100,
-			"buy_elg_amount": item.BuyElgAmount,
+			"net_mf_amount":   item.NetMfAmount,
+			"main_in":         math.Round(mainIn*100) / 100,
+			"main_out":        math.Round(mainOut*100) / 100,
+			"main_net":        math.Round(mainNet*100) / 100,
+			"retail_in":       math.Round(retailIn*100) / 100,
+			"retail_out":      math.Round(retailOut*100) / 100,
+			"retail_net":      math.Round(retailNet*100) / 100,
+			"buy_elg_amount":  item.BuyElgAmount,
 			"sell_elg_amount": item.SellElgAmount,
 		})
 	}
@@ -1784,7 +1782,7 @@ func (h *Handler) getTsMoneyflowConcept(c *gin.Context, tradeDate string, refres
 			now := time.Now()
 			for i := 1; i <= 5; i++ {
 				d := now.AddDate(0, 0, -i)
-				if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+				if !isTradingDay(d) {
 					continue
 				}
 				candidate := d.Format("20060102")
@@ -2076,7 +2074,7 @@ func (h *Handler) GetTsRealTimeStats(c *gin.Context) {
 
 	// Use Eastmoney for real-time up/down/flat counts (they don't exist in Tushare)
 	upStockCount, downStockCount, flatStockCount = fetchMarketUpDownCounts()
-	totalAmount = fetchMarketTotalAmount() // returns in 亿
+	totalAmount = fetchMarketTotalAmount()  // returns in 亿
 	totalAmountWanYi := totalAmount / 10000 // 亿 -> 万亿 (for DB storage consistency)
 
 	// Persist to MarketSentiment in background (TotalAmount stored in 万亿)
@@ -2118,4 +2116,79 @@ func (h *Handler) GetTsRealTimeStats(c *gin.Context) {
 		"brokens":      brokens,
 		"board_ladder": gin.H{"ladder": ladderMap, "max_board": highestBoard},
 	})
+}
+
+// fetchAndSaveLimitListFromService 从数据服务拉取涨停/跌停/炸板池写入 TsLimitList。
+// 仅当服务返回的交易日与请求日一致时才落库，避免把最近交易日的数据写到错误日期。
+func fetchAndSaveLimitListFromService(tradeDate string) bool {
+	types := []struct{ path, code, name string }{
+		{"/limit_up", "U", "涨停池"},
+		{"/limit_down", "D", "跌停池"},
+		{"/broken_board", "Z", "炸板池"},
+	}
+	all := make([]TsLimitList, 0, 200)
+	for _, t := range types {
+		data, err := fetchAkShareJSONTimeout(t.path+"?trade_date="+tradeDate, 20*time.Second)
+		if err != nil || data == nil {
+			continue
+		}
+		td := strings.ReplaceAll(safeString(data, "trade_date"), "-", "")
+		if td != "" && td != tradeDate {
+			log.Printf("[LimitListSvc] %s 返回日期 %s != 请求日期 %s，忽略", t.path, td, tradeDate)
+			return false
+		}
+		arr, _ := data["stocks"].([]interface{})
+		for _, it := range arr {
+			m, ok := it.(map[string]interface{})
+			if !ok {
+				continue
+			}
+			code := safeString(m, "code")
+			lt := int(safeFloat(m, "limit_times"))
+			status := safeString(m, "status")
+			if t.code == "U" && lt < 1 {
+				lt = 1
+			}
+			all = append(all, TsLimitList{
+				TradeDate:     tradeDate,
+				TsCode:        codeToTsCode(code),
+				Name:          safeString(m, "name"),
+				Industry:      safeString(m, "industry"),
+				Close:         safeFloat(m, "close"),
+				PctChg:        safeFloat(m, "pct_chg"),
+				Amount:        safeFloat(m, "amount"),
+				Turnover:      safeFloat(m, "amount"),
+				FloatMv:       safeFloat(m, "circ_mv"),
+				TurnoverRatio: safeFloat(m, "turnover_ratio"),
+				FdAmount:      safeFloat(m, "seal_amount"),
+				LimitAmount:   safeFloat(m, "seal_amount"),
+				FirstTime:     safeString(m, "first_time"),
+				LastTime:      safeString(m, "last_time"),
+				OpenTimes:     int(safeFloat(m, "open_times")),
+				LimitTimes:    lt,
+				UpStat:        strconv.Itoa(lt) + "/" + strconv.Itoa(lt),
+				Limit:         t.code,
+				Tag:           safeString(m, "tag"),
+				Status:        status,
+				LimitType:     t.name,
+				DataSource:    "push2ex",
+			})
+		}
+	}
+	if len(all) == 0 {
+		return false
+	}
+	tx := repository.DB.Begin()
+	if tx.Error != nil {
+		return false
+	}
+	tx.Where("trade_date = ?", tradeDate).Delete(&TsLimitList{})
+	if err := tx.CreateInBatches(&all, 100).Error; err != nil {
+		tx.Rollback()
+		log.Printf("[LimitListSvc] insert error: %v", err)
+		return false
+	}
+	tx.Commit()
+	log.Printf("[LimitListSvc] saved %d records for %s", len(all), tradeDate)
+	return true
 }

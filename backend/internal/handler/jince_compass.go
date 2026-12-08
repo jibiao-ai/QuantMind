@@ -43,22 +43,22 @@ type JinCeAnalysisRequest struct {
 }
 
 type JinCeAnalysisResult struct {
-	Code          string               `json:"code"`
-	Name          string               `json:"name"`
-	Mode          string               `json:"mode"`
-	DataSource    string               `json:"data_source_used"`
-	AIModel       string               `json:"ai_model"`
-	AnalyzedAt    string               `json:"analyzed_at"`
-	CrownPrince   *CrownPrinceResult   `json:"crown_prince"`
-	ZhongshuSheng *ZhongshuResult      `json:"zhongshu_sheng"`
-	MenxiaSheng   *MenxiaResult        `json:"menxia_sheng"`
-	ShangshuSheng *ShangshuResult      `json:"shangshu_sheng"`
-	AIInsights    string               `json:"ai_insights"`
-	Suggestion    string               `json:"suggestion"` // buy/sell/hold
-	Confidence    int                  `json:"confidence"` // 0-100
-	RiskLevel     string               `json:"risk_level"` // low/medium/high
-	Indicators    map[string]float64   `json:"indicators"`
-	BacktestResult *BacktestSummary    `json:"backtest_result,omitempty"`
+	Code           string             `json:"code"`
+	Name           string             `json:"name"`
+	Mode           string             `json:"mode"`
+	DataSource     string             `json:"data_source_used"`
+	AIModel        string             `json:"ai_model"`
+	AnalyzedAt     string             `json:"analyzed_at"`
+	CrownPrince    *CrownPrinceResult `json:"crown_prince"`
+	ZhongshuSheng  *ZhongshuResult    `json:"zhongshu_sheng"`
+	MenxiaSheng    *MenxiaResult      `json:"menxia_sheng"`
+	ShangshuSheng  *ShangshuResult    `json:"shangshu_sheng"`
+	AIInsights     string             `json:"ai_insights"`
+	Suggestion     string             `json:"suggestion"` // buy/sell/hold
+	Confidence     int                `json:"confidence"` // 0-100
+	RiskLevel      string             `json:"risk_level"` // low/medium/high
+	Indicators     map[string]float64 `json:"indicators"`
+	BacktestResult *BacktestSummary   `json:"backtest_result,omitempty"`
 }
 
 type CrownPrinceResult struct {
@@ -1436,34 +1436,34 @@ func (h *Handler) GetCompassKline(c *gin.Context) {
 // ==================== Strategy Evolution Endpoint ====================
 
 type EvolutionRequest struct {
-	Code         string   `json:"code" binding:"required"`
-	Name         string   `json:"name"`
-	Strategies   []string `json:"strategies"`
-	MaxRounds    int      `json:"max_rounds"`
-	Period       string   `json:"period"`
+	Code       string   `json:"code" binding:"required"`
+	Name       string   `json:"name"`
+	Strategies []string `json:"strategies"`
+	MaxRounds  int      `json:"max_rounds"`
+	Period     string   `json:"period"`
 }
 
 type EvolutionResult struct {
-	Status         string              `json:"status"` // running/completed/failed
-	CurrentRound   int                 `json:"current_round"`
-	MaxRounds      int                 `json:"max_rounds"`
-	Progress       float64             `json:"progress"` // 0-100
-	BestScore      float64             `json:"best_score"`
-	BestStrategy   string              `json:"best_strategy"`
-	Rounds         []EvolutionRound    `json:"rounds"`
-	Summary        string              `json:"summary"`
+	Status       string           `json:"status"` // running/completed/failed
+	CurrentRound int              `json:"current_round"`
+	MaxRounds    int              `json:"max_rounds"`
+	Progress     float64          `json:"progress"` // 0-100
+	BestScore    float64          `json:"best_score"`
+	BestStrategy string           `json:"best_strategy"`
+	Rounds       []EvolutionRound `json:"rounds"`
+	Summary      string           `json:"summary"`
 }
 
 type EvolutionRound struct {
-	Round       int     `json:"round"`
-	StrategyID  string  `json:"strategy_id"`
-	StrategyName string `json:"strategy_name"`
-	Score       float64 `json:"score"`
-	WinRate     float64 `json:"win_rate"`
-	Sharpe      float64 `json:"sharpe"`
-	Status      string  `json:"status"` // pass/reject/error
-	Duration    float64 `json:"duration_sec"`
-	Reason      string  `json:"reason"`
+	Round        int     `json:"round"`
+	StrategyID   string  `json:"strategy_id"`
+	StrategyName string  `json:"strategy_name"`
+	Score        float64 `json:"score"`
+	WinRate      float64 `json:"win_rate"`
+	Sharpe       float64 `json:"sharpe"`
+	Status       string  `json:"status"` // pass/reject/error
+	Duration     float64 `json:"duration_sec"`
+	Reason       string  `json:"reason"`
 }
 
 func (h *Handler) RunCompassEvolution(c *gin.Context) {

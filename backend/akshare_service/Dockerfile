@@ -2,27 +2,18 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies for mootdx
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install dependencies first for better caching
+# v5.0: 不再依赖 akshare / mootdx / pandas（境外机房上它们的东财函数与通达信选服会卡死服务），
+# 仅需 requests，镜像小、构建快。
 COPY requirements.txt .
-RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple \
-    akshare>=1.12.0 \
-    pandas>=1.5.0 \
-    mootdx>=0.11.0
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt \
+    || pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
 COPY main.py .
 
-# Expose port
 EXPOSE 9090
 
-# Health check
-HEALTHCHECK --interval=10s --timeout=5s --retries=5 --start-period=30s \
-    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:9090/health')" || exit 1
+# 多线程服务，/health 不依赖外部数据源，基本瞬时返回
+HEALTHCHECK --interval=15s --timeout=8s --retries=5 --start-period=20s \
+    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:9090/health', timeout=6)" || exit 1
 
-# Run the service
-CMD ["python3", "main.py"]
+CMD ["python3", "-u", "main.py"]

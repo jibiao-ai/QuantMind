@@ -123,27 +123,27 @@ func main() {
 		auth.GET("/market/guba", h.GetGubaDiscussion)
 
 		// Tushare-backed dashboard data (落库+历史查询+刷新)
-		auth.GET("/market/ts-dragon-tiger", h.GetTsDragonTiger)       // 龙虎榜游资
-		auth.GET("/market/ts-limit-up", h.GetTsLimitUpList)           // 涨停榜
-		auth.GET("/market/ts-limit-stats", h.GetTsLimitStats)         // 涨跌停+炸板统计
-		auth.GET("/market/ts-limit-step", h.GetTsLimitStep)           // 连板天梯
-		auth.GET("/market/ts-auction", h.GetTsStkAuction)             // 集合竞价
-		auth.GET("/market/ts-moneyflow", h.GetTsMoneyflow)            // 资金流向
-		auth.GET("/market/ts-realtime-stats", h.GetTsRealTimeStats)   // Tushare实时统计
+		auth.GET("/market/ts-dragon-tiger", h.GetTsDragonTiger)     // 龙虎榜游资
+		auth.GET("/market/ts-limit-up", h.GetTsLimitUpList)         // 涨停榜
+		auth.GET("/market/ts-limit-stats", h.GetTsLimitStats)       // 涨跌停+炸板统计
+		auth.GET("/market/ts-limit-step", h.GetTsLimitStep)         // 连板天梯
+		auth.GET("/market/ts-auction", h.GetTsStkAuction)           // 集合竞价
+		auth.GET("/market/ts-moneyflow", h.GetTsMoneyflow)          // 资金流向
+		auth.GET("/market/ts-realtime-stats", h.GetTsRealTimeStats) // Tushare实时统计
 
 		// 看板大屏 - 大盘速览+涨跌分布+情绪温度
 		auth.GET("/market/dashboard-overview", h.GetDashboardOverview) // 大盘速览(指数/涨跌分布/情绪)
 
 		// 股市播报 & 财务播报
-		auth.GET("/market/broadcast", h.GetBroadcastMarket)           // 股市播报(ST/港通/盘前/公司)
-		auth.GET("/market/broadcast-finance", h.GetBroadcastFinance)  // 财务播报(利润/资产/现金流/预告/快报/审计/主营/指标)
-		auth.GET("/market/broadcast-search", h.GetBroadcastSearch)    // 股票搜索(快速搜索用)
+		auth.GET("/market/broadcast", h.GetBroadcastMarket)          // 股市播报(ST/港通/盘前/公司)
+		auth.GET("/market/broadcast-finance", h.GetBroadcastFinance) // 财务播报(利润/资产/现金流/预告/快报/审计/主营/指标)
+		auth.GET("/market/broadcast-search", h.GetBroadcastSearch)   // 股票搜索(快速搜索用)
 
 		// 游资打板专题
-		auth.GET("/market/hotmoney-board", h.GetHotMoneyBoard)        // 游资打板(滚动播报+游资列表)
-		auth.GET("/market/hotmoney-detail", h.GetHotMoneyDetail)      // 游资个股详情(选中个股后)
-		auth.GET("/market/hotmoney-dates", h.GetHotMoneyDates)        // 游资数据可用日期
-		auth.POST("/market/hotmoney-backfill", h.HotMoneyBackfill)    // 游资数据回补(管理员手动触发)
+		auth.GET("/market/hotmoney-board", h.GetHotMoneyBoard)     // 游资打板(滚动播报+游资列表)
+		auth.GET("/market/hotmoney-detail", h.GetHotMoneyDetail)   // 游资个股详情(选中个股后)
+		auth.GET("/market/hotmoney-dates", h.GetHotMoneyDates)     // 游资数据可用日期
+		auth.POST("/market/hotmoney-backfill", h.HotMoneyBackfill) // 游资数据回补(管理员手动触发)
 
 		// AI Stock Pick (杨永兴隔夜套利法)
 		auth.GET("/market/ai-stock-picks", h.GetAIStockPicks)
@@ -209,6 +209,15 @@ func main() {
 		auth.GET("/data/f10", h.GetDataF10)
 		auth.GET("/data/announce", h.GetDataAnnounce)
 		auth.GET("/data/validate-stock", h.ValidateStockCode)
+		auth.GET("/data/search", h.GetDataSearch)             // 股票搜索(A/港/美)
+		auth.GET("/data/indices", h.GetDataIndices)           // 指数(cn/hk/us)
+		auth.GET("/data/financials", h.GetDataFinancials)     // 财务三表
+		auth.GET("/data/dividend", h.GetDataDividend)         // 分红
+		auth.GET("/data/margin", h.GetDataMargin)             // 融资融券
+		auth.GET("/data/block-trade", h.GetDataBlockTrade)    // 大宗交易
+		auth.GET("/data/lockup", h.GetDataLockup)             // 限售解禁
+		auth.GET("/data/shareholders", h.GetDataShareholders) // 股东户数
+		auth.GET("/data/health", h.GetDataHealth)             // 数据源健康
 
 		// Watchlist
 		auth.GET("/watchlist", h.GetWatchlist)

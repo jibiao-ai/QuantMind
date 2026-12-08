@@ -24,7 +24,7 @@ import (
 // ==================== Tushare Client ====================
 
 const (
-	tushareAPIURL      = "http://api.tushare.pro"
+	tushareAPIURL       = "http://api.tushare.pro"
 	defaultTushareToken = "9009687b64bb934feeb28a7d1245fb4537047b280ea9cc400c812f3f"
 )
 
@@ -189,12 +189,18 @@ func tsString(row map[string]interface{}, key string) string {
 // e.g., "600519" -> "600519.SH", "000001" -> "000001.SZ"
 func codeToTsCode(code string) string {
 	code = strings.TrimSpace(code)
+	switch marketOf(code) {
+	case "hk":
+		return normalizeHKCode(code) + ".HK"
+	case "us":
+		return normalizeUSCode(code) + ".US"
+	}
 	// Already has suffix
 	if strings.Contains(code, ".") {
 		return code
 	}
-	// 6xxxxx, 5xxxxx -> .SH (Shanghai)
-	if strings.HasPrefix(code, "6") || strings.HasPrefix(code, "5") {
+	// 6xxxxx, 5xxxxx, 9xxxxx(B股,非920) -> .SH (Shanghai)
+	if strings.HasPrefix(code, "6") || strings.HasPrefix(code, "5") || (strings.HasPrefix(code, "9") && !strings.HasPrefix(code, "920")) {
 		return code + ".SH"
 	}
 	// 0xxxxx, 3xxxxx, 1xxxxx, 2xxxxx -> .SZ (Shenzhen)
@@ -202,8 +208,8 @@ func codeToTsCode(code string) string {
 		strings.HasPrefix(code, "1") || strings.HasPrefix(code, "2") {
 		return code + ".SZ"
 	}
-	// 8xxxxx, 4xxxxx, 9xxxxx -> .BJ (Beijing)
-	if strings.HasPrefix(code, "8") || strings.HasPrefix(code, "4") || strings.HasPrefix(code, "9") {
+	// 920xxx / 8xxxxx / 4xxxxx -> .BJ (Beijing)
+	if strings.HasPrefix(code, "8") || strings.HasPrefix(code, "4") || strings.HasPrefix(code, "920") {
 		return code + ".BJ"
 	}
 	return code + ".SH"
@@ -221,17 +227,7 @@ func tsCodeToCode(tsCode string) string {
 // getLatestTradeDate returns the most recent trade date string in YYYYMMDD format
 // It looks back up to 10 days from today to find the latest trading day
 func getLatestTradeDate() string {
-	now := time.Now()
-	// Try today first, then go backwards
-	for i := 0; i < 10; i++ {
-		d := now.AddDate(0, 0, -i)
-		weekday := d.Weekday()
-		if weekday == time.Saturday || weekday == time.Sunday {
-			continue
-		}
-		return d.Format("20060102")
-	}
-	return now.Format("20060102")
+	return currentTradeDayStr()
 }
 
 // ==================== Tushare-based fetchBatchQuotes ====================
@@ -256,7 +252,7 @@ func fetchBatchQuotesTushare(codes []string) map[string]*model.StockQuote {
 	var dailyRows []map[string]interface{}
 	for attempt := 0; attempt < 5; attempt++ {
 		d := time.Now().AddDate(0, 0, -attempt)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		tradeDate = d.Format("20060102")
@@ -320,7 +316,7 @@ func fetchBatchQuotesTushare(codes []string) map[string]*model.StockQuote {
 			Low:       lowPrice,
 			Open:      openPrice,
 			PreClose:  preClose,
-			Volume:    vol * 100, // convert from 手 to 股
+			Volume:    vol * 100,   // convert from 手 to 股
 			Amount:    amount / 10, // convert from 千元 to 万元
 		}
 	}
@@ -385,9 +381,9 @@ func fetchTushareStockNames(tsCodes []string) map[string]string {
 // Name and industry cache
 var (
 	tushareNameCacheMu      sync.RWMutex
-	tushareNameCacheMap      map[string]string
-	tushareIndustryCacheMap  map[string]string
-	tushareNameCacheTime     time.Time
+	tushareNameCacheMap     map[string]string
+	tushareIndustryCacheMap map[string]string
+	tushareNameCacheTime    time.Time
 )
 
 // getTushareStockIndustry looks up a stock's industry from the cache
@@ -524,7 +520,7 @@ func fetchKLineTushare(code string, period string, limit int) gin.H {
 			"close":      tsFloat(row, "close"),
 			"high":       tsFloat(row, "high"),
 			"low":        tsFloat(row, "low"),
-			"volume":     vol * 100,  // convert to 股
+			"volume":     vol * 100,     // convert to 股
 			"amount":     amount * 1000, // convert to 元
 			"change_pct": tsFloat(row, "pct_chg"),
 			"turnover":   0, // will be filled if available
@@ -654,7 +650,7 @@ func fetchBatchQuotesWithMarketCapTushare(codes []string) map[string]*quoteWithC
 	var dailyRows []map[string]interface{}
 	for attempt := 0; attempt < 7; attempt++ {
 		d := time.Now().AddDate(0, 0, -attempt)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		tradeDate = d.Format("20060102")
@@ -751,7 +747,7 @@ func fetchSingleStockQuoteTushare(code string) *model.StockQuote {
 	// Try to get daily data for the latest trade date
 	for attempt := 0; attempt < 7; attempt++ {
 		d := time.Now().AddDate(0, 0, -attempt)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		tradeDate := d.Format("20060102")
@@ -787,8 +783,8 @@ func fetchSingleStockQuoteTushare(code string) *model.StockQuote {
 			Low:       tsFloat(row, "low"),
 			Open:      tsFloat(row, "open"),
 			PreClose:  tsFloat(row, "pre_close"),
-			Volume:    tsFloat(row, "vol") * 100,    // 手 -> 股
-			Amount:    tsFloat(row, "amount") / 10,   // 千元 -> 万元
+			Volume:    tsFloat(row, "vol") * 100,   // 手 -> 股
+			Amount:    tsFloat(row, "amount") / 10, // 千元 -> 万元
 		}
 	}
 

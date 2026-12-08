@@ -19,55 +19,55 @@ import (
 
 // StockDecision stores AI analysis results for individual stocks
 type StockDecision struct {
-	ID            uint      `gorm:"primaryKey" json:"id"`
-	Code          string    `gorm:"size:20;index:idx_sd_code_date" json:"code"`
-	Name          string    `gorm:"size:100" json:"name"`
-	Price         float64   `json:"price"`
-	ChangePct     float64   `json:"change_pct"`
-	Insights      string    `gorm:"type:longtext" json:"insights"`       // AI分析文本
-	Suggestion    string    `gorm:"size:20" json:"suggestion"`           // 买入/卖出/观望/加仓
-	Trend         string    `gorm:"size:20" json:"trend"`                // 上涨/下跌/震荡/反弹
-	Sentiment     int       `json:"sentiment"`                           // 0-100 情绪分
-	BuyPrice1     float64   `json:"buy_price_1"`                         // 理想买入价
-	BuyPrice2     float64   `json:"buy_price_2"`                         // 二次买入价
-	StopLoss      float64   `json:"stop_loss"`                           // 止损位
-	TakeProfit    float64   `json:"take_profit"`                         // 止盈目标
-	Reason        string    `gorm:"type:text" json:"reason"`             // 涨停原因/关键事件
-	TradeDate     string    `gorm:"size:20;index:idx_sd_code_date" json:"trade_date"`
-	AnalyzedAt    time.Time `json:"analyzed_at"`
-	CreatedAt     time.Time `json:"created_at"`
+	ID         uint      `gorm:"primaryKey" json:"id"`
+	Code       string    `gorm:"size:20;index:idx_sd_code_date" json:"code"`
+	Name       string    `gorm:"size:100" json:"name"`
+	Price      float64   `json:"price"`
+	ChangePct  float64   `json:"change_pct"`
+	Insights   string    `gorm:"type:longtext" json:"insights"` // AI分析文本
+	Suggestion string    `gorm:"size:20" json:"suggestion"`     // 买入/卖出/观望/加仓
+	Trend      string    `gorm:"size:20" json:"trend"`          // 上涨/下跌/震荡/反弹
+	Sentiment  int       `json:"sentiment"`                     // 0-100 情绪分
+	BuyPrice1  float64   `json:"buy_price_1"`                   // 理想买入价
+	BuyPrice2  float64   `json:"buy_price_2"`                   // 二次买入价
+	StopLoss   float64   `json:"stop_loss"`                     // 止损位
+	TakeProfit float64   `json:"take_profit"`                   // 止盈目标
+	Reason     string    `gorm:"type:text" json:"reason"`       // 涨停原因/关键事件
+	TradeDate  string    `gorm:"size:20;index:idx_sd_code_date" json:"trade_date"`
+	AnalyzedAt time.Time `json:"analyzed_at"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 // MarketReview stores daily market review
 type MarketReview struct {
-	ID            uint      `gorm:"primaryKey" json:"id"`
-	TradeDate     string    `gorm:"size:20;uniqueIndex" json:"trade_date"`
-	Summary       string    `gorm:"type:longtext" json:"summary"`         // 大盘总结
-	IndexSH       float64   `json:"index_sh"`                             // 上证
-	IndexSZ       float64   `json:"index_sz"`                             // 深证
-	IndexCYB      float64   `json:"index_cyb"`                            // 创业板
-	IndexSHPct    float64   `json:"index_sh_pct"`
-	IndexSZPct    float64   `json:"index_sz_pct"`
-	IndexCYBPct   float64   `json:"index_cyb_pct"`
-	UpCount       int       `json:"up_count"`
-	DownCount     int       `json:"down_count"`
-	LimitUp       int       `json:"limit_up"`
-	HighestBoard  int       `json:"highest_board"`
-	Suggestion    string    `gorm:"size:20" json:"suggestion"`            // 加仓/减仓/观望
-	MarketTrend   string    `gorm:"size:20" json:"market_trend"`          // 多头/空头/震荡
-	HotSectors    string    `gorm:"type:text" json:"hot_sectors"`         // 热点板块 JSON
-	CreatedAt     time.Time `json:"created_at"`
+	ID           uint      `gorm:"primaryKey" json:"id"`
+	TradeDate    string    `gorm:"size:20;uniqueIndex" json:"trade_date"`
+	Summary      string    `gorm:"type:longtext" json:"summary"` // 大盘总结
+	IndexSH      float64   `json:"index_sh"`                     // 上证
+	IndexSZ      float64   `json:"index_sz"`                     // 深证
+	IndexCYB     float64   `json:"index_cyb"`                    // 创业板
+	IndexSHPct   float64   `json:"index_sh_pct"`
+	IndexSZPct   float64   `json:"index_sz_pct"`
+	IndexCYBPct  float64   `json:"index_cyb_pct"`
+	UpCount      int       `json:"up_count"`
+	DownCount    int       `json:"down_count"`
+	LimitUp      int       `json:"limit_up"`
+	HighestBoard int       `json:"highest_board"`
+	Suggestion   string    `gorm:"size:20" json:"suggestion"`    // 加仓/减仓/观望
+	MarketTrend  string    `gorm:"size:20" json:"market_trend"`  // 多头/空头/震荡
+	HotSectors   string    `gorm:"type:text" json:"hot_sectors"` // 热点板块 JSON
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 // PushConfig stores push notification settings
 type PushConfig struct {
-	ID          uint      `gorm:"primaryKey" json:"id"`
-	Channel     string    `gorm:"size:50;uniqueIndex" json:"channel"` // wechat_work, feishu, email
-	Enabled     bool      `gorm:"default:false" json:"enabled"`
-	WebhookURL  string    `gorm:"size:500" json:"webhook_url"`
-	Extra       string    `gorm:"type:text" json:"extra"`  // JSON: email_to, email_from, smtp_host, etc.
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID         uint      `gorm:"primaryKey" json:"id"`
+	Channel    string    `gorm:"size:50;uniqueIndex" json:"channel"` // wechat_work, feishu, email
+	Enabled    bool      `gorm:"default:false" json:"enabled"`
+	WebhookURL string    `gorm:"size:500" json:"webhook_url"`
+	Extra      string    `gorm:"type:text" json:"extra"` // JSON: email_to, email_from, smtp_host, etc.
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 func init() {
@@ -75,7 +75,9 @@ func init() {
 }
 
 // AutoMigrateDecisionModels migrates decision-related models
-func AutoMigrateDecisionModels(db interface{ AutoMigrate(dst ...interface{}) error }) {
+func AutoMigrateDecisionModels(db interface {
+	AutoMigrate(dst ...interface{}) error
+}) {
 	db.AutoMigrate(
 		&StockDecision{},
 		&MarketReview{},
@@ -328,6 +330,14 @@ type aiAnalysisResult struct {
 }
 
 func fetchStockQuoteForDecision(code string) *stockQuoteInfo {
+	// 港股/美股：Tushare/东财 secid 均不适用，直接走数据微服务（腾讯→新浪→Yahoo）
+	if !isCNCode(code) {
+		if q := fetchQuoteFromAkShare(code); q != nil {
+			return q
+		}
+		log.Printf("[Decision] 非A股行情获取失败 code=%s", code)
+		return nil
+	}
 	// Normalize code - remove market prefix
 	pureCode := code
 	secid := ""
@@ -354,6 +364,12 @@ func fetchStockQuoteForDecision(code string) *stockQuoteInfo {
 	quote := fetchQuoteFromTushareDaily(pureCode)
 	if quote != nil {
 		log.Printf("[Decision] Got quote from Tushare daily API: %s(%.2f)", quote.Name, quote.Price)
+		return quote
+	}
+
+	// Method 1.5: 数据微服务(腾讯→新浪→Yahoo) —— 境外机房最稳定，放在东财 push2 之前
+	quote = fetchQuoteFromAkShare(pureCode)
+	if quote != nil {
 		return quote
 	}
 
@@ -414,7 +430,7 @@ func fetchQuoteFromTushareDaily(code string) *stockQuoteInfo {
 	now := time.Now()
 	for i := 0; i < 10; i++ {
 		d := now.AddDate(0, 0, -i)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		tradeDate := d.Format("20060102")
@@ -480,7 +496,7 @@ func getStockNameFromTushare(tsCode string) string {
 
 // fetchQuoteFromAkShare gets stock quote from the AkShare Python microservice
 func fetchQuoteFromAkShare(code string) *stockQuoteInfo {
-	url := fmt.Sprintf("http://127.0.0.1:9090/stock_quote?code=%s", code)
+	url := fmt.Sprintf("%s/stock_quote?code=%s", getAkShareServiceURL(), neturlQueryEscape(code))
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Get(url)
 	if err != nil {
@@ -541,7 +557,7 @@ func fetchQuoteFromAkShare(code string) *stockQuoteInfo {
 // fetchQuoteFromAkShareIndividual gets stock quote from AkShare using stock_individual_info_em
 // This endpoint queries a single stock directly, more reliable than full market spot
 func fetchQuoteFromAkShareIndividual(code string) *stockQuoteInfo {
-	url := fmt.Sprintf("http://127.0.0.1:9090/stock_individual?code=%s", code)
+	url := fmt.Sprintf("%s/stock_info?code=%s", getAkShareServiceURL(), neturlQueryEscape(code))
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Get(url)
 	if err != nil {

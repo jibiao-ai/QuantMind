@@ -3,6 +3,7 @@ import { Search, TrendingUp, TrendingDown, AlertTriangle, RefreshCw, Clock, BarC
 import { analyzeStock, getDecisionHistory, getMarketReview, runMarketReview, getStockNews } from '../services/api'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar, ComposedChart, ReferenceLine, Cell, RadialBarChart, RadialBar } from 'recharts'
 import toast from 'react-hot-toast'
+import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
 // ==================== Sentiment Gauge ====================
 function SentimentGauge({ score = 50, size = 140 }) {

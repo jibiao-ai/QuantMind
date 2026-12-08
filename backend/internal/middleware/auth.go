@@ -115,7 +115,11 @@ func AuditMiddleware() gin.HandlerFunc {
 			Status:    status,
 			Duration:  duration,
 		}
-		repository.DB.Create(&log)
+		// 异步写审计日志，不阻塞请求响应
+		go func(l model.AuditLog) {
+			defer func() { recover() }()
+			repository.DB.Create(&l)
+		}(log)
 	}
 }
 

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -24,14 +25,15 @@ import (
 // CRITICAL: Must actively fetch data from multiple sources, never return zeros.
 // Data Source Priority (based on actual API testing 2026-04-30):
 //   - Tushare "daily" API: BEST source! Returns ALL 5460 stocks with pct_chg + amount
-//     * 涨跌分布: from pct_chg (>=9.5% = 涨停, <=-9.5% = 跌停)
-//     * 成交额: sum(amount) in 千元 / 1e9 = 万亿 (千元 * 1000 = 元, 元 / 1e12 = 万亿)
-//     * 涨停/跌停数: count by pct_chg threshold
+//   - 涨跌分布: from pct_chg (>=9.5% = 涨停, <=-9.5% = 跌停)
+//   - 成交额: sum(amount) in 千元 / 1e9 = 万亿 (千元 * 1000 = 元, 元 / 1e12 = 万亿)
+//   - 涨停/跌停数: count by pct_chg threshold
 //   - Tushare "index_daily": SH+SZ amount for total market turnover
 //   - Tushare "moneyflow_ind_ths": 90 industry sectors for concept heat
 //   - Eastmoney APIs: real-time fallback (ZT/DT/ZB Pool, clist)
 //   - limit_list_d: 1次/小时 rate limit, only for detailed limit stock info
 //   - limit_step/ths_daily/limit_list_ths/ths_member: NO PERMISSION with current token
+//
 // Design: All external API calls include aggressive retry. If ALL external sources fail,
 // return the last-known-good data from DB so the UI never shows zeros.
 func (h *Handler) GetDashboardOverview(c *gin.Context) {
@@ -104,7 +106,7 @@ func (h *Handler) GetDashboardOverview(c *gin.Context) {
 	// 4. Limit up/down/broken counts
 	// ALWAYS try AkShare market_stats first for accurate broken/highest data
 	akLimitUp, akLimitDown, akBrokenCount, akHighestBoard, akBrokenRate, akSealRatio := fetchAkShareMarketStats(tradeDate)
-	
+
 	var upLimitCount, downLimitCount, brokenCount int64
 	if snapshot != nil && (snapshot.LimitUpCount > 0 || snapshot.LimitDownCount > 0) {
 		upLimitCount = int64(snapshot.LimitUpCount)
@@ -249,14 +251,14 @@ func (h *Handler) GetDashboardOverview(c *gin.Context) {
 		len(limitStocks["up_stocks"].([]gin.H)), len(limitStocks["down_stocks"].([]gin.H)), len(limitStocks["broken_stocks"].([]gin.H)))
 
 	response.Success(c, gin.H{
-		"trade_date":   formatTradeDateForDisplay(tradeDate),
-		"indices":      indices,
-		"distribution": distribution,
-		"up_count":     upCount,
-		"down_count":   downCount,
-		"flat_count":   flatCount,
-		"total_amount": totalAmountWanYi,
-		"prev_amount":  prevAmountWanYi,
+		"trade_date":       formatTradeDateForDisplay(tradeDate),
+		"indices":          indices,
+		"distribution":     distribution,
+		"up_count":         upCount,
+		"down_count":       downCount,
+		"flat_count":       flatCount,
+		"total_amount":     totalAmountWanYi,
+		"prev_amount":      prevAmountWanYi,
 		"volume_change_yi": volumeChangeYi, // 较前日变化，单位：亿
 		"sentiment": gin.H{
 			"score":         sentimentScore,
@@ -277,7 +279,36 @@ func (h *Handler) GetDashboardOverview(c *gin.Context) {
 
 // ==================== ROBUST FETCH: Major Indices ====================
 
+func fetchMajorIndicesFromService() []gin.H {
+	list, err := fetchServiceDataArray("/indices", 12*time.Second)
+	if err != nil || len(list) == 0 {
+		return nil
+	}
+	out := []gin.H{}
+	for _, it := range list {
+		d, ok := it.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		amountWan := safeFloat(d, "amount") // 腾讯口径: 万元
+		out = append(out, gin.H{
+			"code":       safeString(d, "code"),
+			"name":       safeString(d, "name"),
+			"price":      math.Round(safeFloat(d, "price")*100) / 100,
+			"change":     math.Round(safeFloat(d, "change")*100) / 100,
+			"change_pct": math.Round(safeFloat(d, "change_pct")*100) / 100,
+			"amount":     math.Round(amountWan/1e4*100) / 100, // 亿元
+		})
+	}
+	return out
+}
+
 func fetchMajorIndicesRobust() []gin.H {
+	// Method 0: 数据服务(腾讯) - 服务器可达，最稳
+	if idx := fetchMajorIndicesFromService(); len(idx) > 0 {
+		log.Printf("[Indices] Got %d indices from data service", len(idx))
+		return idx
+	}
 	// Method 1: Primary Eastmoney real-time endpoint
 	indices := fetchMajorIndicesFromPush2()
 	if len(indices) > 0 {
@@ -398,6 +429,15 @@ func fetchTotalAmountWithPrev(tradeDate string, indices []gin.H) (float64, float
 }
 
 func fetchTotalAmountRobust(tradeDate string, indices []gin.H) float64 {
+	// Method 0: 数据服务全市场成交额(亿元)；仅当数据日期就是目标交易日时使用
+	if ov := fetchMarketOverviewFromService(); ov != nil {
+		if yi := safeFloat(ov, "total_amount_yi"); yi > 0 {
+			td := safeString(ov, "trade_date")
+			if td == "" || td == tradeDate || strings.ReplaceAll(td, "-", "") == tradeDate {
+				return yi / 10000
+			}
+		}
+	}
 	// Method 1: Tushare index_daily (SH + SZ) - most reliable
 	amountFromTushare := fetchTushareIndexAmount(tradeDate)
 	if amountFromTushare > 0 {
@@ -408,6 +448,9 @@ func fetchTotalAmountRobust(tradeDate string, indices []gin.H) float64 {
 	if len(indices) > 0 {
 		totalYi := 0.0
 		for _, idx := range indices {
+			if code, _ := idx["code"].(string); code == "399006" {
+				continue // 创业板指成交额已包含在深证成指内
+			}
 			if amt, ok := idx["amount"].(float64); ok {
 				totalYi += amt // amount is already in 亿
 			}
@@ -516,7 +559,50 @@ func fetchPreviousDayAmount(tradeDate string) float64 {
 
 // ==================== ROBUST FETCH: Distribution ====================
 
+// fetchMarketOverviewFromService 腾讯全市场快照（涨跌分布/涨跌家数/总成交额），服务器可达
+func fetchMarketOverviewFromService() map[string]interface{} {
+	data, err := fetchAkShareJSONTimeout("/market_overview", 25*time.Second)
+	if err != nil || data == nil {
+		return nil
+	}
+	if safeFloat(data, "total") <= 0 {
+		return nil
+	}
+	return data
+}
+
+func distributionFromOverview(ov map[string]interface{}) []gin.H {
+	arr, ok := ov["dist9"].([]interface{})
+	if !ok || len(arr) != 9 {
+		return nil
+	}
+	v := make([]int, 9)
+	for i, x := range arr {
+		if f, ok := x.(float64); ok {
+			v[i] = int(f)
+		}
+	}
+	return []gin.H{
+		{"label": "涨停", "value": v[0], "color": "#DC2626"},
+		{"label": "涨停~5%", "value": v[1], "color": "#EF4444"},
+		{"label": "5%~1%", "value": v[2], "color": "#F87171"},
+		{"label": "1%~0%", "value": v[3], "color": "#FCA5A5"},
+		{"label": "平盘", "value": v[4], "color": "#D1D5DB"},
+		{"label": "0%~-1%", "value": v[5], "color": "#86EFAC"},
+		{"label": "-1%~-5%", "value": v[6], "color": "#4ADE80"},
+		{"label": "-5%~跌停", "value": v[7], "color": "#22C55E"},
+		{"label": "跌停", "value": v[8], "color": "#16A34A"},
+	}
+}
+
 func fetchDistributionRobust() []gin.H {
+	// Method 0: 数据服务(腾讯全市场快照)
+	if ov := fetchMarketOverviewFromService(); ov != nil {
+		if d := distributionFromOverview(ov); !isDistributionEmpty(d) {
+			log.Printf("[Distribution] Got from data service")
+			return d
+		}
+	}
 	// Method 1: Eastmoney full A-stock list (all stocks with f3=pct_chg)
 	distribution := fetchDistributionFromClist()
 	if !isDistributionEmpty(distribution) {
@@ -773,6 +859,12 @@ func parseDistributionResponse(data []byte) []gin.H {
 // ==================== ROBUST FETCH: Limit Counts ====================
 
 func fetchLimitCountsRobust(tradeDate string, refresh bool) (int64, int64, int64) {
+	// === Priority 0: 数据服务 market_stats (push2ex 池，服务器可达) ===
+	if u, d, b, _, _, _ := fetchAkShareMarketStats(tradeDate); u > 0 || d > 0 {
+		persistLimitCountsToDB(tradeDate, u, d, b)
+		return int64(u), int64(d), int64(b)
+	}
+
 	// === Priority 1: Eastmoney Real-time Pool API (fastest, no rate limits) ===
 	upFromEM := fetchLimitCountFromEastmoneyPool("up")
 	downFromEM := fetchLimitCountFromEastmoneyPool("down")
@@ -838,9 +930,9 @@ func fetchLimitCountsRobust(tradeDate string, refresh bool) (int64, int64, int64
 func fetchLimitCountFromEastmoneyPool(limitType string) int {
 	var url string
 	if limitType == "down" {
-		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
+		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
 	} else {
-		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
+		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
 	}
 
 	data, err := fetchEastmoneyAPIWithRetry(url, 3)
@@ -869,7 +961,7 @@ func fetchLimitCountFromEastmoneyPool(limitType string) int {
 
 // fetchBrokenCountFromEastmoneyPool gets broken (炸板) count
 func fetchBrokenCountFromEastmoneyPool() int {
-	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
+	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f12,f14"
 	data, err := fetchEastmoneyAPIWithRetry(url, 3)
 	if err != nil {
 		return 0
@@ -1078,7 +1170,7 @@ func fetchBoardLadderFromLimitList(tradeDate string) []gin.H {
 
 // fetchBoardLadderFromEastmoneyPool builds ladder from Eastmoney ZT pool data
 func fetchBoardLadderFromEastmoneyPool() []gin.H {
-	url := "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+	url := "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	data, err := fetchEastmoneyAPIWithRetry(url, 3)
 	if err != nil {
 		log.Printf("[Ladder] Eastmoney ZT pool error: %v", err)
@@ -1119,8 +1211,8 @@ func fetchBoardLadderFromEastmoneyPool() []gin.H {
 		ladderMap[boardCount] = append(ladderMap[boardCount], gin.H{
 			"code":           code,
 			"name":           name,
-			"close":          safeFloat(d, "f2") / 100.0,  // Eastmoney returns price in cents
-			"pct_chg":        safeFloat(d, "f3") / 100.0,  // Eastmoney returns pct * 100
+			"close":          safeFloat(d, "f2") / 100.0, // Eastmoney returns price in cents
+			"pct_chg":        safeFloat(d, "f3") / 100.0, // Eastmoney returns pct * 100
 			"amount":         safeFloat(d, "f6"),
 			"turnover_ratio": safeFloat(d, "f8") / 100.0,
 			"tag":            "",
@@ -1153,6 +1245,11 @@ func fetchBoardLadderFromEastmoneyPool() []gin.H {
 // ==================== ROBUST FETCH: Limit Stocks (当日涨跌停个股) ====================
 
 func fetchLimitStocksRobust(tradeDate string, refresh bool) gin.H {
+	// Priority 0: 数据服务 (push2ex 池，服务器可达，字段最全)
+	if st := fetchAkShareLimitStocks(tradeDate); hasLimitStocks(st) {
+		log.Printf("[LimitStocks] From data service for %s", tradeDate)
+		return st
+	}
 	// Priority 1: Try DB (from previous Tushare fetch)
 	stocks := fetchLimitStocksFromDB(tradeDate)
 	if hasLimitStocks(stocks) && !refresh {
@@ -1271,9 +1368,9 @@ func fetchLimitStocksFromEastmoney() gin.H {
 func fetchPoolStocksList(limitType string) []gin.H {
 	var url string
 	if limitType == "down" {
-		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	} else {
-		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	}
 
 	data, err := fetchEastmoneyAPIWithRetry(url, 3)
@@ -1327,7 +1424,7 @@ func fetchPoolStocksList(limitType string) []gin.H {
 }
 
 func fetchBrokenStocksList() []gin.H {
-	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	data, err := fetchEastmoneyAPIWithRetry(url, 3)
 	if err != nil {
 		return []gin.H{}
@@ -1379,6 +1476,10 @@ func fetchBrokenStocksList() []gin.H {
 // ==================== ROBUST FETCH: Concept Heat ====================
 
 func fetchConceptHeatRobust(tradeDate string) []gin.H {
+	// Priority 0: 数据服务(新浪概念板块)，服务器可达
+	if c := fetchAkShareConceptHeat(tradeDate); len(c) > 0 {
+		return c
+	}
 	// Priority 1: Eastmoney concept sectors (real-time, no rate limit)
 	concepts := fetchConceptHeatFromEastmoney()
 	if len(concepts) > 0 {
@@ -1691,7 +1792,7 @@ func getPreviousTradingDate(tradeDate string, daysBack int) string {
 	count := 0
 	for count < daysBack {
 		t = t.AddDate(0, 0, -1)
-		if t.Weekday() != time.Saturday && t.Weekday() != time.Sunday {
+		if isTradingDay(t) {
 			count++
 		}
 	}
@@ -1915,11 +2016,11 @@ func fetchTushareIndustryHeat(tradeDate string) []gin.H {
 		}
 
 		concepts = append(concepts, gin.H{
-			"code":       tsString(row, "ts_code"),
-			"name":       name,
-			"change_pct": tsFloat(row, "pct_change"),
-			"lead_stock": tsString(row, "lead_stock"),
-			"net_amount": tsFloat(row, "net_amount"),
+			"code":        tsString(row, "ts_code"),
+			"name":        name,
+			"change_pct":  tsFloat(row, "pct_change"),
+			"lead_stock":  tsString(row, "lead_stock"),
+			"net_amount":  tsFloat(row, "net_amount"),
 			"company_num": int(tsFloat(row, "company_num")),
 		})
 	}
@@ -1959,7 +2060,7 @@ func findPrevWeekday(tradeDate string, daysBack int) string {
 	count := 0
 	for i := 1; count < daysBack; i++ {
 		prev := t.AddDate(0, 0, -i)
-		if prev.Weekday() != time.Saturday && prev.Weekday() != time.Sunday {
+		if isTradingDay(prev) {
 			count++
 			if count == daysBack {
 				return prev.Format("20060102")
@@ -1984,8 +2085,52 @@ func fetchAkShareLastTradeDate() string {
 
 // fetchAkShareJSON calls the AkShare microservice and returns parsed JSON response
 func fetchAkShareJSON(path string) (map[string]interface{}, error) {
-	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Get(akshareServiceURL + path)
+	return fetchAkShareJSONTimeout(path, 25*time.Second)
+}
+
+// akshareHTTPClient 复用连接，避免每次请求新建 Transport
+var akshareHTTPClient = &http.Client{Transport: &http.Transport{
+	MaxIdleConnsPerHost: 16,
+	IdleConnTimeout:     60 * time.Second,
+}}
+
+// fetchAkShareJSONRaw 与 fetchAkShareJSONTimeout 类似，但返回 data 字段的任意类型（对象或数组）
+func fetchAkShareJSONRaw(path string, timeout time.Duration) (interface{}, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", akshareServiceURL+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := akshareHTTPClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("akshare request: %w", err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("akshare read body: %w", err)
+	}
+	var result map[string]interface{}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, fmt.Errorf("akshare unmarshal: %w", err)
+	}
+	if code, _ := result["code"].(float64); code != 0 {
+		errMsg, _ := result["error"].(string)
+		return nil, fmt.Errorf("akshare error: %s", errMsg)
+	}
+	return result["data"], nil
+}
+
+// fetchAkShareJSONTimeout calls the data microservice with an explicit timeout
+func fetchAkShareJSONTimeout(path string, timeout time.Duration) (map[string]interface{}, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", akshareServiceURL+path, nil)
+	if err != nil {
+		return nil, fmt.Errorf("akshare new request: %w", err)
+	}
+	resp, err := akshareHTTPClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("akshare request: %w", err)
 	}

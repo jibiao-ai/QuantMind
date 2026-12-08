@@ -775,6 +775,13 @@ docker-compose up -d
 
 ## 版本记录
 
+### v2.4
+
+- 修复：自选股/大师研判/小凡选股/实时行情不能输入港股代码（提示"请输入6位股票代码"）。新增前端统一代码规范化 `frontend/src/utils/stockCode.js`，支持 A 股（600519 / sh600519）、港股（01164 / 1164 / h01164 / hk01164 / 1164.HK，统一为 `hk01164`）、美股（AAPL / usAAPL / BRK.B）
+- 后端识别 `h`+数字港股简写（Go `marketOf` / `canonicalStockCode`，数据微服务 `market_of`/`hk_code`）；添加自选时校验并规范化代码，名称从数据微服务获取
+- 自选行情批量接口与 5 日收盘价新增数据微服务(腾讯/新浪/Yahoo)兜底，港股/美股/东财不可达时仍能显示现价与涨跌幅；资金流向仅对 A 股请求
+- 同步入库此前只存在于生产服务器的后端代码（港股/美股识别 `market_code.go`、数据微服务回退 `dataservice_fallback.go`、`tradecal.go` 等），避免从 GitHub 重新构建时丢失港股支持
+
 ### v2.3
 
 - MCP 数据源：生产环境 akshare-one-mcp / china-stock-mcp(30 工具) / tushare-mcp-server(48 工具) 均在线；tushare 社区版仅支持 stdio，通过 `backend/mcp_service/Dockerfile.tushare`（mcp-proxy 桥接，并修复上游缺依赖 six、缺 tools capability、Host 校验 421 等问题）转成 HTTP

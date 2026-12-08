@@ -3,6 +3,7 @@ import { getWatchlistQuotes, addWatchlistItem, removeWatchlistItem, getStockQuot
 import { Plus, Trash2, RefreshCw, Star, Search, TrendingUp, TrendingDown, ArrowUpDown, X, BarChart3, Activity, DollarSign, Users, LineChart, MessageCircle, Eye, Share2, Image, Video, ExternalLink, Loader2, AlertTriangle } from 'lucide-react'
 import { AreaChart, Area, BarChart, Bar, LineChart as RLineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ComposedChart, ReferenceLine } from 'recharts'
 import toast from 'react-hot-toast'
+import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
 // ==================== ChipPeakChart Component ====================
 // A professional K-line candlestick chart with overlaid chip peak distribution bars
@@ -641,9 +642,9 @@ export default function WatchlistPage() {
   }
 
   const handleAdd = async () => {
-    const code = addCode.replace(/\D/g, '')
-    if (!code || code.length !== 6) {
-      toast.error('请输入6位股票代码')
+    const { code, valid } = normalizeStockCode(addCode)
+    if (!valid) {
+      toast.error(`请输入正确的股票代码（${STOCK_CODE_HINT}）`)
       return
     }
     setAdding(true)
@@ -981,7 +982,7 @@ export default function WatchlistPage() {
             <input
               type="text" value={addCode} onChange={e => setAddCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAdd()}
-              placeholder="输入股票代码添加自选 如 600519"
+              placeholder="输入股票代码添加自选 如 600519 / h01164 / AAPL"
               className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none text-sm"
             />
           </div>

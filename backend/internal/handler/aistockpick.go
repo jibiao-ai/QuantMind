@@ -42,7 +42,7 @@ func StartAIStockPickScheduler() {
 			now := time.Now().In(loc)
 
 			// Skip weekends
-			if now.Weekday() == time.Saturday || now.Weekday() == time.Sunday {
+			if !isTradingDay(now) {
 				continue
 			}
 
@@ -282,6 +282,7 @@ func fetchRealTimeStocks() ([]dailyStock, error) {
 			Close:        safeFloat(m, "close"),
 			PctChg:       safeFloat(m, "pct_chg"),
 			Open:         safeFloat(m, "open"),
+			PreClose:     safeFloat(m, "pre_close"),
 			High:         safeFloat(m, "high"),
 			Low:          safeFloat(m, "low"),
 			Volume:       safeFloat(m, "volume"),
@@ -525,12 +526,24 @@ func filterByPctChange(stocks []dailyStock, minPct, maxPct float64) []dailyStock
 }
 
 func filterByRecentLimitUp(stocks []dailyStock, tradeDate string) []dailyStock {
-	// Try to get recent limit-up stocks from multiple sources
-	limitUpCodes := fetchRecentLimitUpCodes(tradeDate)
+	if len(stocks) == 0 {
+		return stocks
+	}
+	// 首选：数据服务按候选股的日K直接判断“近20个交易日是否出现过涨停”
+	if codes, ok := fetchRecentLimitUpFromService(stocks, 20); ok {
+		var result []dailyStock
+		for _, s := range stocks {
+			if codes[extractPureCode(s.Code)] {
+				result = append(result, s)
+			}
+		}
+		log.Printf("[隔夜套利] 近20日涨停判定(日K): 候选%d只 → 命中%d只", len(stocks), len(result))
+		return result
+	}
 
+	// 兜底：涨停池 / 数据库 / Tushare
+	limitUpCodes := fetchRecentLimitUpCodes(tradeDate)
 	if len(limitUpCodes) == 0 {
-		// If no limit-up data available, use a relaxed filter:
-		// Only pass stocks with higher volume ratio (indicates recent activity)
 		log.Println("[隔夜套利] 无法获取涨停历史，使用量比>1.5作为替代条件")
 		var result []dailyStock
 		for _, s := range stocks {
@@ -540,7 +553,6 @@ func filterByRecentLimitUp(stocks []dailyStock, tradeDate string) []dailyStock {
 		}
 		return result
 	}
-
 	var result []dailyStock
 	for _, s := range stocks {
 		code := extractPureCode(s.Code)
@@ -548,13 +560,35 @@ func filterByRecentLimitUp(stocks []dailyStock, tradeDate string) []dailyStock {
 			result = append(result, s)
 		}
 	}
-
-	// If too few stocks pass, relax the filter
-	if len(result) == 0 && len(stocks) > 0 {
-		log.Println("[隔夜套利] 涨停过滤后为0，放宽条件通过所有候选股")
-		return stocks
-	}
 	return result
+}
+
+// fetchRecentLimitUpFromService asks the data service which candidates had a limit-up in the last N trading days.
+func fetchRecentLimitUpFromService(stocks []dailyStock, days int) (map[string]bool, bool) {
+	codes := make(map[string]bool)
+	const batch = 150
+	for i := 0; i < len(stocks); i += batch {
+		end := i + batch
+		if end > len(stocks) {
+			end = len(stocks)
+		}
+		list := make([]string, 0, end-i)
+		for _, s := range stocks[i:end] {
+			list = append(list, extractPureCode(s.Code))
+		}
+		data, err := fetchAkShareJSONTimeout(fmt.Sprintf("/recent_limit_up?days=%d&codes=%s", days, strings.Join(list, ",")), 60*time.Second)
+		if err != nil {
+			log.Printf("[隔夜套利] /recent_limit_up 失败: %v", err)
+			return nil, false
+		}
+		arr, _ := data["codes"].([]interface{})
+		for _, v := range arr {
+			if c, ok := v.(string); ok {
+				codes[c] = true
+			}
+		}
+	}
+	return codes, true
 }
 
 func filterByVolumeRatio(stocks []dailyStock, minRatio float64) []dailyStock {
@@ -654,7 +688,7 @@ func fetchLimitUpFromAkShare(tradeDate string) map[string]bool {
 	// Check last 5 dates (approximate 20 trading days check)
 	for i := 0; i < 25; i++ {
 		checkDate := t.AddDate(0, 0, -i)
-		if checkDate.Weekday() == time.Saturday || checkDate.Weekday() == time.Sunday {
+		if !isTradingDay(checkDate) {
 			continue
 		}
 		dateStr := checkDate.Format("20060102")
@@ -671,7 +705,11 @@ func fetchLimitUpFromAkShare(tradeDate string) map[string]bool {
 			continue
 		}
 
-		stocksRaw, ok := result["stocks"]
+		dataMap, _ := result["data"].(map[string]interface{})
+		stocksRaw, ok := dataMap["stocks"]
+		if !ok {
+			stocksRaw, ok = result["stocks"]
+		}
 		if !ok {
 			continue
 		}
@@ -948,7 +986,13 @@ func (h *Handler) GetAIStockPickBatches(c *gin.Context) {
 func (h *Handler) RunAIStockPick(c *gin.Context) {
 	loc, _ := time.LoadLocation("Asia/Shanghai")
 	now := time.Now().In(loc)
-	tradeDate := c.DefaultQuery("date", now.Format("20060102"))
+	// 默认取“最近一个交易日”，节假日/周末不会再生成无意义的当天批次
+	tradeDate := c.DefaultQuery("date", currentTradeDayStr())
+
+	// 手动触发：忽略30分钟的最小间隔限制
+	screeningMutex.Lock()
+	lastScreeningTime = time.Time{}
+	screeningMutex.Unlock()
 
 	// Run in background
 	go runAIStockScreening(tradeDate)

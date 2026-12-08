@@ -7,10 +7,12 @@ import (
 	"log"
 	"math"
 	"net/http"
+	neturl "net/url"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"quantmind/internal/model"
@@ -30,6 +32,16 @@ func (h *Handler) GetTrendChart(c *gin.Context) {
 		return
 	}
 
+	// 优先使用数据微服务(腾讯)：东财 push2his 在境外机房常断连
+	if r := trendFromDataService(code); r != nil {
+		response.Success(c, r)
+		return
+	}
+
+	if marketOf(code) == "us" {
+		response.InternalError(c, "获取分时数据失败: 所有数据源均无返回（"+code+"）")
+		return
+	}
 	secid := buildSecID(code)
 	// Try primary API with retry (up to 3 times)
 	urls := []string{
@@ -346,7 +358,7 @@ func generateSimulatedKLineData(code string) (klines []gin.H, closes, opens, hig
 	for i := 0; i < numDays; i++ {
 		d := now.AddDate(0, 0, -(numDays - i))
 		// Skip weekends
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		dateStr := d.Format("2006-01-02")
@@ -354,7 +366,7 @@ func generateSimulatedKLineData(code string) (klines []gin.H, closes, opens, hig
 		// Random walk with mean reversion toward base price
 		volatility := profile.basePrice * 0.025 // 2.5% daily volatility
 		meanReversion := (profile.basePrice - price) * 0.02
-		change := (nextRand() - 0.5) * 2 * volatility + meanReversion
+		change := (nextRand()-0.5)*2*volatility + meanReversion
 
 		open := price + (nextRand()-0.5)*volatility*0.3
 		cl := price + change
@@ -604,6 +616,13 @@ func (h *Handler) AddWatchlistItem(c *gin.Context) {
 		return
 	}
 
+	if !isValidStockInput(req.Code) {
+		response.BadRequest(c, "股票代码格式不正确（A股6位 / 港股5位如 00700 或 h01164 / 美股如 AAPL）")
+		return
+	}
+	// 规范化代码：h01164 / 1164.HK / 01164 → hk01164；usAAPL → AAPL；sh600519 → 600519
+	req.Code = canonicalStockCode(req.Code)
+
 	var existing model.WatchlistItem
 	err := repository.DB.Where("user_id = ? AND code = ?", userID, req.Code).First(&existing).Error
 	if err == nil {
@@ -611,11 +630,16 @@ func (h *Handler) AddWatchlistItem(c *gin.Context) {
 		return
 	}
 
-	if req.Name == "" {
-		quote, _ := fetchQuoteFromSource(req.Code, "eastmoney")
-		if quote != nil && quote.Name != "" {
-			req.Name = quote.Name
-		} else {
+	if req.Name == "" || req.Name == req.Code {
+		req.Name = ""
+		if m := fetchBatchQuotesDataService([]string{req.Code}); m[req.Code] != nil && m[req.Code].Name != "" {
+			req.Name = m[req.Code].Name
+		} else if isCNCode(req.Code) {
+			if quote, _ := fetchQuoteFromSource(req.Code, "eastmoney"); quote != nil && quote.Name != "" {
+				req.Name = quote.Name
+			}
+		}
+		if req.Name == "" {
 			req.Name = req.Code
 		}
 	}
@@ -678,7 +702,10 @@ func (h *Handler) GetWatchlistQuotes(c *gin.Context) {
 	for _, item := range items {
 		q := quotes[item.Code]
 		fiveDayClose := fetch5DayClose(item.Code)
-		fundFlow := fetchFundFlowSummary(item.Code)
+		fundFlow := gin.H{"main_net": 0, "retail_net": 0}
+		if isCNCode(item.Code) { // 资金流向仅 A 股有
+			fundFlow = fetchFundFlowSummary(item.Code)
+		}
 
 		results = append(results, gin.H{
 			"id":             item.ID,
@@ -763,17 +790,21 @@ func (h *Handler) GetConceptHeat(c *gin.Context) {
 // fetchAllSectorOrConcept fetches ALL sectors or concepts from Eastmoney (paginated at source)
 // Falls back to AkShare if Eastmoney returns empty
 func fetchAllSectorOrConcept(category string) []gin.H {
-	// Try Eastmoney first
-	items := fetchSectorOrConceptFromEastmoney(category)
+	// 1) 数据服务(新浪板块)：国内外机房均可达，响应快且稳定
+	items := fetchSectorOrConceptFromAkShare(category)
 	if len(items) > 0 {
+		sort.SliceStable(items, func(i, j int) bool {
+			a, _ := items[i]["change_pct"].(float64)
+			b, _ := items[j]["change_pct"].(float64)
+			return a > b
+		})
 		return items
 	}
 
-	// Fallback: Try AkShare
-	log.Printf("[SectorHeat] Eastmoney returned empty for %s, trying AkShare fallback", category)
-	items = fetchSectorOrConceptFromAkShare(category)
+	// 2) 东财 push2（含资金流向字段；海外机房常被封，受熔断保护）
+	log.Printf("[SectorHeat] data service empty for %s, trying Eastmoney", category)
+	items = fetchSectorOrConceptFromEastmoney(category)
 	if len(items) > 0 {
-		log.Printf("[SectorHeat] AkShare fallback returned %d items for %s", len(items), category)
 		return items
 	}
 
@@ -1001,9 +1032,9 @@ func (h *Handler) GetLimitUpDownDetails(c *gin.Context) {
 func fetchLimitPoolStocks(limitType string) []gin.H {
 	var url string
 	if limitType == "down" {
-		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+		url = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	} else {
-		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+		url = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 	}
 
 	data, err := fetchEastmoneyAPIWithRetry(url, 2)
@@ -1360,7 +1391,7 @@ func safeGinFloat(h gin.H, key string) float64 {
 // fetchBrokenStocksFromEastmoney fetches stocks that had a limit-up but failed to hold (炸板)
 func fetchBrokenStocksFromEastmoney() []gin.H {
 	// Use the ZB (炸板) pool API
-	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
+	url := "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
 
 	data, err := fetchEastmoneyAPIWithRetry(url, 2)
 	if err != nil {
@@ -1550,7 +1581,7 @@ func (h *Handler) GetDragonTigerHotMoney(c *gin.Context) {
 
 	for dayOffset := 0; dayOffset <= 5; dayOffset++ {
 		d := now.AddDate(0, 0, -dayOffset)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		dateStr := d.Format("2006-01-02")
@@ -1716,8 +1747,8 @@ func fetchAndGroupByHotMoney(date string, hotMoneySeats map[string]string) []gin
 
 		// BUY_AMT and SELL_AMT are in 万元(ten-thousands), NET is in 元(yuan)
 		// Convert all to 万元 for consistency
-		buyAmt := safeFloat(seat, "BUY_AMT")   // 万元
-		sellAmt := safeFloat(seat, "SELL_AMT")  // 万元
+		buyAmt := safeFloat(seat, "BUY_AMT")     // 万元
+		sellAmt := safeFloat(seat, "SELL_AMT")   // 万元
 		netAmt := safeFloat(seat, "NET") / 10000 // 元 -> 万元
 
 		trader.TotalBuy += buyAmt
@@ -1728,9 +1759,9 @@ func fetchAndGroupByHotMoney(date string, hotMoneySeats map[string]string) []gin
 			"seat":       seatName,
 			"code":       safeString(seat, "SECURITY_CODE"),
 			"name":       safeString(seat, "SECURITY_NAME_ABBR"),
-			"buy_amt":    buyAmt,   // 万元
-			"sell_amt":   sellAmt,  // 万元
-			"net_amt":    netAmt,   // 万元
+			"buy_amt":    buyAmt,  // 万元
+			"sell_amt":   sellAmt, // 万元
+			"net_amt":    netAmt,  // 万元
 			"direction":  safeString(seat, "TRADE_DIRECTION"),
 			"change_pct": safeFloat(seat, "CHANGE_RATE"),
 			"reason":     safeString(seat, "EXPLANATION"),
@@ -1783,193 +1814,193 @@ func getHotMoneySeatsMap() map[string]string {
 	return map[string]string{
 		// ========== 顶级游资 ==========
 		// 赵老哥 - 8年一万倍传奇，A股最知名游资之一
-		"华泰证券上海武定路":             "赵老哥",
-		"华泰证券上海共和新路":            "赵老哥",
-		"华泰证券股份有限公司上海武定路":       "赵老哥",
-		"华泰证券股份有限公司上海共和新路":      "赵老哥",
-		"银泰证券上海嘉善路":             "赵老哥",
-		"银泰证券有限责任公司上海嘉善路":       "赵老哥",
-		"湘财证券上海陆家嘴":             "赵老哥",
-		"湘财证券股份有限公司上海陆家嘴":       "赵老哥",
-		"浙商证券绍兴分公司":             "赵老哥",
-		"华泰证券浙江分公司":             "赵老哥",
-		"中国银河证券绍兴":              "赵老哥",
-		"中国银河证券北京阜成路":           "赵老哥",
+		"华泰证券上海武定路":        "赵老哥",
+		"华泰证券上海共和新路":       "赵老哥",
+		"华泰证券股份有限公司上海武定路":  "赵老哥",
+		"华泰证券股份有限公司上海共和新路": "赵老哥",
+		"银泰证券上海嘉善路":        "赵老哥",
+		"银泰证券有限责任公司上海嘉善路":  "赵老哥",
+		"湘财证券上海陆家嘴":        "赵老哥",
+		"湘财证券股份有限公司上海陆家嘴":  "赵老哥",
+		"浙商证券绍兴分公司":        "赵老哥",
+		"华泰证券浙江分公司":        "赵老哥",
+		"中国银河证券绍兴":         "赵老哥",
+		"中国银河证券北京阜成路":      "赵老哥",
 		// 陈晓群(孙哥) - 超级大户，擅长大资金运作
-		"中信证券上海溧阳路":             "陈晓群(孙哥)",
-		"中信证券杭州四季路":             "陈晓群(孙哥)",
-		"中信证券股份有限公司上海溧阳路":       "陈晓群(孙哥)",
-		"中信证券股份有限公司杭州四季路":       "陈晓群(孙哥)",
+		"中信证券上海溧阳路":       "陈晓群(孙哥)",
+		"中信证券杭州四季路":       "陈晓群(孙哥)",
+		"中信证券股份有限公司上海溧阳路": "陈晓群(孙哥)",
+		"中信证券股份有限公司杭州四季路": "陈晓群(孙哥)",
 		// 桑田路 - 知名一线游资
-		"申万宏源上海桑田路":             "桑田路",
-		"申万宏源桑田路":               "桑田路",
-		"申万宏源证券有限公司上海桑田路":       "桑田路",
+		"申万宏源上海桑田路":       "桑田路",
+		"申万宏源桑田路":         "桑田路",
+		"申万宏源证券有限公司上海桑田路": "桑田路",
 		// 佛山无影脚 - 深圳系游资代表
-		"国泰海通深圳益田路":             "佛山无影脚",
-		"国泰君安深圳益田路":             "佛山无影脚",
-		"国泰海通证券深圳益田路":           "佛山无影脚",
-		"国泰君安证券股份有限公司深圳益田路":     "佛山无影脚",
+		"国泰海通深圳益田路":         "佛山无影脚",
+		"国泰君安深圳益田路":         "佛山无影脚",
+		"国泰海通证券深圳益田路":       "佛山无影脚",
+		"国泰君安证券股份有限公司深圳益田路": "佛山无影脚",
 		// 炒股养家 - 游资教父级人物
-		"国信证券深圳泰然九路":            "炒股养家",
-		"国信证券泰然九路":              "炒股养家",
-		"华鑫证券马鞍山分公司":            "炒股养家",
-		"华鑫证券有限责任公司马鞍山分公司":      "炒股养家",
-		"华鑫证券西安南二环":             "炒股养家",
-		"华鑫证券有限责任公司西安南二环":       "炒股养家",
-		"华鑫证券珠海海滨南路":            "炒股养家",
-		"华鑫证券有限责任公司珠海海滨南路":      "炒股养家",
-		"华鑫证券南昌分公司":             "炒股养家",
-		"华鑫证券有限责任公司南昌分公司":       "炒股养家",
-		"华鑫证券北京光华路":             "炒股养家",
-		"华鑫证券有限责任公司北京光华路":       "炒股养家",
-		"华鑫证券上海莘庄":              "炒股养家",
-		"华鑫证券有限责任公司上海莘庄":        "炒股养家",
-		"华鑫证券上海茅台路":             "炒股养家",
-		"华鑫证券有限责任公司上海茅台路":       "炒股养家",
-		"华鑫证券上海红宝石路":            "炒股养家",
-		"华鑫证券有限责任公司上海红宝石路":      "炒股养家",
-		"华鑫证券上海松江":              "炒股养家",
-		"华鑫证券有限责任公司上海松江":        "炒股养家",
-		"华鑫证券上海宛平南路":            "炒股养家",
-		"华鑫证券有限责任公司上海宛平南路":      "炒股养家",
-		"华创证券上海大连路":             "炒股养家",
-		"华创证券有限责任公司上海大连路":       "炒股养家",
-		"浙商证券绍兴解放北路":            "炒股养家",
-		"浙商证券股份有限公司绍兴解放北路":      "炒股养家",
+		"国信证券深圳泰然九路":       "炒股养家",
+		"国信证券泰然九路":         "炒股养家",
+		"华鑫证券马鞍山分公司":       "炒股养家",
+		"华鑫证券有限责任公司马鞍山分公司": "炒股养家",
+		"华鑫证券西安南二环":        "炒股养家",
+		"华鑫证券有限责任公司西安南二环":  "炒股养家",
+		"华鑫证券珠海海滨南路":       "炒股养家",
+		"华鑫证券有限责任公司珠海海滨南路": "炒股养家",
+		"华鑫证券南昌分公司":        "炒股养家",
+		"华鑫证券有限责任公司南昌分公司":  "炒股养家",
+		"华鑫证券北京光华路":        "炒股养家",
+		"华鑫证券有限责任公司北京光华路":  "炒股养家",
+		"华鑫证券上海莘庄":         "炒股养家",
+		"华鑫证券有限责任公司上海莘庄":   "炒股养家",
+		"华鑫证券上海茅台路":        "炒股养家",
+		"华鑫证券有限责任公司上海茅台路":  "炒股养家",
+		"华鑫证券上海红宝石路":       "炒股养家",
+		"华鑫证券有限责任公司上海红宝石路": "炒股养家",
+		"华鑫证券上海松江":         "炒股养家",
+		"华鑫证券有限责任公司上海松江":   "炒股养家",
+		"华鑫证券上海宛平南路":       "炒股养家",
+		"华鑫证券有限责任公司上海宛平南路": "炒股养家",
+		"华创证券上海大连路":        "炒股养家",
+		"华创证券有限责任公司上海大连路":  "炒股养家",
+		"浙商证券绍兴解放北路":       "炒股养家",
+		"浙商证券股份有限公司绍兴解放北路": "炒股养家",
 		// 作手新一 - 涨停板战法代表
-		"国泰海通上海江苏路":             "作手新一",
-		"国泰君安上海江苏路":             "作手新一",
-		"国泰海通证券上海江苏路":           "作手新一",
-		"国泰君安证券股份有限公司上海江苏路":     "作手新一",
+		"国泰海通上海江苏路":         "作手新一",
+		"国泰君安上海江苏路":         "作手新一",
+		"国泰海通证券上海江苏路":       "作手新一",
+		"国泰君安证券股份有限公司上海江苏路": "作手新一",
 		// 章盟主 - 杭州系游资代表
-		"中信证券杭州延安路":             "章盟主",
-		"中信建投杭州延安路":             "章盟主",
-		"中信证券股份有限公司杭州延安路":       "章盟主",
-		"中信证券股份有限公司杭州富春路":       "章盟主",
-		"海通证券上海徐汇区建国西路":         "章盟主",
-		"海通证券股份有限公司上海徐汇区建国西路":   "章盟主",
-		"方正证券杭州延安路":             "章盟主",
-		"方正证券股份有限公司杭州延安路":       "章盟主",
-		"国泰君安宁波广福街":             "章盟主",
-		"国泰君安证券股份有限公司宁波广福街":     "章盟主",
+		"中信证券杭州延安路":           "章盟主",
+		"中信建投杭州延安路":           "章盟主",
+		"中信证券股份有限公司杭州延安路":     "章盟主",
+		"中信证券股份有限公司杭州富春路":     "章盟主",
+		"海通证券上海徐汇区建国西路":       "章盟主",
+		"海通证券股份有限公司上海徐汇区建国西路": "章盟主",
+		"方正证券杭州延安路":           "章盟主",
+		"方正证券股份有限公司杭州延安路":     "章盟主",
+		"国泰君安宁波广福街":           "章盟主",
+		"国泰君安证券股份有限公司宁波广福街":   "章盟主",
 		// 方新侠
-		"兴业证券陕西分公司":             "方新侠",
-		"兴业证券股份有限公司陕西分公司":       "方新侠",
-		"中信证券西安朱雀大街":            "方新侠",
-		"中信证券股份有限公司西安朱雀大街":      "方新侠",
-		"华鑫证券上海分公司":             "方新侠",
-		"华鑫证券有限责任公司上海分公司":       "方新侠",
+		"兴业证券陕西分公司":        "方新侠",
+		"兴业证券股份有限公司陕西分公司":  "方新侠",
+		"中信证券西安朱雀大街":       "方新侠",
+		"中信证券股份有限公司西安朱雀大街": "方新侠",
+		"华鑫证券上海分公司":        "方新侠",
+		"华鑫证券有限责任公司上海分公司":  "方新侠",
 		// 欢乐海岸 - 深圳知名游资
-		"华泰证券深圳益田路荣超商务":         "欢乐海岸",
-		"招商证券深圳蛇口":              "欢乐海岸",
-		"华泰证券深圳益田路":             "欢乐海岸",
-		"华泰证券深圳科苑南路华润大厦":        "欢乐海岸",
-		"华泰证券股份有限公司深圳科苑南路华润大厦":  "欢乐海岸",
-		"华泰证券深圳深南大道基金大厦":        "欢乐海岸",
-		"华泰证券股份有限公司深圳深南大道基金大厦":  "欢乐海岸",
-		"华泰证券深圳分公司":             "欢乐海岸",
-		"华泰证券股份有限公司深圳分公司":       "欢乐海岸",
-		"中泰证券深圳科苑南路":            "欢乐海岸",
-		"中泰证券股份有限公司深圳科苑南路":      "欢乐海岸",
-		"中泰证券深圳宝源南路":            "欢乐海岸",
-		"中泰证券股份有限公司深圳宝源南路":      "欢乐海岸",
-		"中泰证券深圳分公司":             "欢乐海岸",
-		"中泰证券股份有限公司深圳分公司":       "欢乐海岸",
-		"中信证券深圳科技园":             "欢乐海岸",
-		"中信证券股份有限公司深圳科技园":       "欢乐海岸",
-		"中信证券深圳后海":              "欢乐海岸",
-		"中信证券股份有限公司深圳后海":        "欢乐海岸",
-		"中信证券深圳分公司":             "欢乐海岸",
-		"中信证券股份有限公司深圳分公司":       "欢乐海岸",
-		"第一创业深圳福华一路":            "欢乐海岸",
-		"第一创业证券股份有限公司深圳福华一路总部":  "欢乐海岸",
-		"招商证券深圳深南大道车公庙":         "欢乐海岸",
-		"招商证券股份有限公司深圳深南大道车公庙":   "欢乐海岸",
-		"广发证券深圳福华一路":            "欢乐海岸",
-		"广发证券股份有限公司深圳福华一路":      "欢乐海岸",
-		"平安证券深圳金田路":             "欢乐海岸",
-		"平安证券股份有限公司深圳金田路":       "欢乐海岸",
-		"国金证券深圳湾一号":             "欢乐海岸",
-		"国金证券股份有限公司深圳湾一号":       "欢乐海岸",
-		"中国中金财富深圳宝安兴华路":         "欢乐海岸",
-		"中国中金财富证券有限公司深圳宝安兴华路":   "欢乐海岸",
+		"华泰证券深圳益田路荣超商务":        "欢乐海岸",
+		"招商证券深圳蛇口":             "欢乐海岸",
+		"华泰证券深圳益田路":            "欢乐海岸",
+		"华泰证券深圳科苑南路华润大厦":       "欢乐海岸",
+		"华泰证券股份有限公司深圳科苑南路华润大厦": "欢乐海岸",
+		"华泰证券深圳深南大道基金大厦":       "欢乐海岸",
+		"华泰证券股份有限公司深圳深南大道基金大厦": "欢乐海岸",
+		"华泰证券深圳分公司":            "欢乐海岸",
+		"华泰证券股份有限公司深圳分公司":      "欢乐海岸",
+		"中泰证券深圳科苑南路":           "欢乐海岸",
+		"中泰证券股份有限公司深圳科苑南路":     "欢乐海岸",
+		"中泰证券深圳宝源南路":           "欢乐海岸",
+		"中泰证券股份有限公司深圳宝源南路":     "欢乐海岸",
+		"中泰证券深圳分公司":            "欢乐海岸",
+		"中泰证券股份有限公司深圳分公司":      "欢乐海岸",
+		"中信证券深圳科技园":            "欢乐海岸",
+		"中信证券股份有限公司深圳科技园":      "欢乐海岸",
+		"中信证券深圳后海":             "欢乐海岸",
+		"中信证券股份有限公司深圳后海":       "欢乐海岸",
+		"中信证券深圳分公司":            "欢乐海岸",
+		"中信证券股份有限公司深圳分公司":      "欢乐海岸",
+		"第一创业深圳福华一路":           "欢乐海岸",
+		"第一创业证券股份有限公司深圳福华一路总部": "欢乐海岸",
+		"招商证券深圳深南大道车公庙":        "欢乐海岸",
+		"招商证券股份有限公司深圳深南大道车公庙":  "欢乐海岸",
+		"广发证券深圳福华一路":           "欢乐海岸",
+		"广发证券股份有限公司深圳福华一路":     "欢乐海岸",
+		"平安证券深圳金田路":            "欢乐海岸",
+		"平安证券股份有限公司深圳金田路":      "欢乐海岸",
+		"国金证券深圳湾一号":            "欢乐海岸",
+		"国金证券股份有限公司深圳湾一号":      "欢乐海岸",
+		"中国中金财富深圳宝安兴华路":        "欢乐海岸",
+		"中国中金财富证券有限公司深圳宝安兴华路":  "欢乐海岸",
 		// 金田路 - 深圳游资
-		"光大证券深圳金田路":             "金田路",
-		"光大证券股份有限公司深圳金田路":       "金田路",
-		"中天证券深圳分公司":             "金田路",
-		"中天证券股份有限公司深圳分公司":       "金田路",
+		"光大证券深圳金田路":       "金田路",
+		"光大证券股份有限公司深圳金田路": "金田路",
+		"中天证券深圳分公司":       "金田路",
+		"中天证券股份有限公司深圳分公司": "金田路",
 		// 益田路
-		"华鑫证券深圳益田路":             "益田路",
-		"华鑫证券有限责任公司深圳益田路":       "益田路",
+		"华鑫证券深圳益田路":       "益田路",
+		"华鑫证券有限责任公司深圳益田路": "益田路",
 		// 隐秀路
-		"华鑫证券杭州隐秀路":             "隐秀路",
-		"华鑫证券有限责任公司杭州隐秀路":       "隐秀路",
+		"华鑫证券杭州隐秀路":       "隐秀路",
+		"华鑫证券有限责任公司杭州隐秀路": "隐秀路",
 		// 飞云江路
-		"华鑫证券杭州飞云江路":            "飞云江路",
-		"华鑫证券有限责任公司杭州飞云江路":      "飞云江路",
+		"华鑫证券杭州飞云江路":       "飞云江路",
+		"华鑫证券有限责任公司杭州飞云江路": "飞云江路",
 		// 瑞鹤仙
-		"诚通证券宜昌东山大道":            "瑞鹤仙",
-		"诚通证券股份有限公司宜昌东山大道":      "瑞鹤仙",
-		"中国银河证券宜昌新世纪":           "瑞鹤仙",
-		"中国银河证券股份有限公司宜昌新世纪":     "瑞鹤仙",
-		"中信建投宜昌解放路":             "瑞鹤仙",
-		"中信建投证券股份有限公司宜昌解放路":     "瑞鹤仙",
+		"诚通证券宜昌东山大道":        "瑞鹤仙",
+		"诚通证券股份有限公司宜昌东山大道":  "瑞鹤仙",
+		"中国银河证券宜昌新世纪":       "瑞鹤仙",
+		"中国银河证券股份有限公司宜昌新世纪": "瑞鹤仙",
+		"中信建投宜昌解放路":         "瑞鹤仙",
+		"中信建投证券股份有限公司宜昌解放路": "瑞鹤仙",
 		// 陈小群
-		"中国银河证券大连黄河路":           "陈小群",
-		"中国银河证券股份有限公司大连黄河路":     "陈小群",
-		"中国银河证券大连金马路":           "陈小群",
-		"中国银河证券股份有限公司大连金马路":     "陈小群",
+		"中国银河证券大连黄河路":       "陈小群",
+		"中国银河证券股份有限公司大连黄河路": "陈小群",
+		"中国银河证券大连金马路":       "陈小群",
+		"中国银河证券股份有限公司大连金马路": "陈小群",
 		// 量化打板
-		"华鑫证券有限责任公司上海分公司量化":      "量化打板",
-		"华创证券上海第二分公司":           "量化打板",
-		"华创证券有限责任公司上海第二分公司":     "量化打板",
+		"华鑫证券有限责任公司上海分公司量化": "量化打板",
+		"华创证券上海第二分公司":       "量化打板",
+		"华创证券有限责任公司上海第二分公司": "量化打板",
 		// 涅盘重升
-		"长城证券资阳蜀乡大道":            "涅盘重升",
-		"长城证券股份有限公司资阳蜀乡大道":      "涅盘重升",
-		"上海证券苏州太湖西路":            "涅盘重升",
-		"上海证券有限责任公司苏州太湖西路":      "涅盘重升",
+		"长城证券资阳蜀乡大道":       "涅盘重升",
+		"长城证券股份有限公司资阳蜀乡大道": "涅盘重升",
+		"上海证券苏州太湖西路":       "涅盘重升",
+		"上海证券有限责任公司苏州太湖西路": "涅盘重升",
 		// 歌神
-		"兴业证券杭州体育场路":            "歌神",
-		"兴业证券股份有限公司杭州体育场路":      "歌神",
-		"中国中金财富杭州江河汇":           "歌神",
-		"中国中金财富证券有限公司杭州江河汇":     "歌神",
-		"中信证券杭州金城路":             "歌神",
-		"中信证券股份有限公司杭州金城路":       "歌神",
+		"兴业证券杭州体育场路":        "歌神",
+		"兴业证券股份有限公司杭州体育场路":  "歌神",
+		"中国中金财富杭州江河汇":       "歌神",
+		"中国中金财富证券有限公司杭州江河汇": "歌神",
+		"中信证券杭州金城路":         "歌神",
+		"中信证券股份有限公司杭州金城路":   "歌神",
 		// 西湖国贸
-		"财信证券杭州西湖国贸中心":          "西湖国贸",
-		"财信证券股份有限公司杭州西湖国贸中心":    "西湖国贸",
+		"财信证券杭州西湖国贸中心":       "西湖国贸",
+		"财信证券股份有限公司杭州西湖国贸中心": "西湖国贸",
 		// 流沙河
-		"中信证券北京远大路":             "流沙河",
-		"中信证券股份有限公司北京远大路":       "流沙河",
+		"中信证券北京远大路":       "流沙河",
+		"中信证券股份有限公司北京远大路": "流沙河",
 		// 竞价抢筹
-		"中国银河证券北京中关村大街":         "竞价抢筹",
-		"中国银河证券股份有限公司北京中关村大街":   "竞价抢筹",
+		"中国银河证券北京中关村大街":       "竞价抢筹",
+		"中国银河证券股份有限公司北京中关村大街": "竞价抢筹",
 		// 申港广东分
-		"申港证券广东分公司":             "申港广东分",
-		"申港证券股份有限公司广东分公司":       "申港广东分",
+		"申港证券广东分公司":       "申港广东分",
+		"申港证券股份有限公司广东分公司": "申港广东分",
 		// 粉葛
-		"东亚前海证券深圳分公司":           "粉葛",
-		"东亚前海证券有限责任公司深圳分公司":     "粉葛",
+		"东亚前海证券深圳分公司":       "粉葛",
+		"东亚前海证券有限责任公司深圳分公司": "粉葛",
 		// 独股一剑
-		"华泰证券北京月坛南街":            "独股一剑",
-		"华泰证券股份有限公司北京月坛南街":      "独股一剑",
+		"华泰证券北京月坛南街":       "独股一剑",
+		"华泰证券股份有限公司北京月坛南街": "独股一剑",
 		// 招商深南东
-		"招商证券深圳深南东路":            "招商深南东",
-		"招商证券股份有限公司深圳深南东路":      "招商深南东",
+		"招商证券深圳深南东路":       "招商深南东",
+		"招商证券股份有限公司深圳深南东路": "招商深南东",
 		// 首板挖掘
-		"申万宏源北京劲松九区":            "首板挖掘",
-		"申万宏源证券有限公司北京劲松九区":      "首板挖掘",
-		"湘财证券武汉友谊大道":            "首板挖掘",
-		"湘财证券股份有限公司武汉友谊大道":      "首板挖掘",
-		"国都证券北京阜外大街":            "首板挖掘",
-		"国都证券股份有限公司北京阜外大街":      "首板挖掘",
-		"华鑫证券泉州宝洲路":             "首板挖掘",
-		"华鑫证券有限责任公司泉州宝洲路":       "首板挖掘",
-		"华鑫证券江苏分公司":             "首板挖掘",
-		"华鑫证券有限责任公司江苏分公司":       "首板挖掘",
+		"申万宏源北京劲松九区":       "首板挖掘",
+		"申万宏源证券有限公司北京劲松九区": "首板挖掘",
+		"湘财证券武汉友谊大道":       "首板挖掘",
+		"湘财证券股份有限公司武汉友谊大道": "首板挖掘",
+		"国都证券北京阜外大街":       "首板挖掘",
+		"国都证券股份有限公司北京阜外大街": "首板挖掘",
+		"华鑫证券泉州宝洲路":        "首板挖掘",
+		"华鑫证券有限责任公司泉州宝洲路":  "首板挖掘",
+		"华鑫证券江苏分公司":        "首板挖掘",
+		"华鑫证券有限责任公司江苏分公司":  "首板挖掘",
 		// 湖里大道
-		"兴业证券厦门湖里大道":            "湖里大道",
-		"兴业证券股份有限公司厦门湖里大道":      "湖里大道",
+		"兴业证券厦门湖里大道":       "湖里大道",
+		"兴业证券股份有限公司厦门湖里大道": "湖里大道",
 		// 湖州劳动路
 		"华鑫证券湖州劳动路浙北金融中心":       "湖州劳动路",
 		"华鑫证券有限责任公司湖州劳动路浙北金融中心": "湖州劳动路",
@@ -1978,10 +2009,10 @@ func getHotMoneySeatsMap() map[string]string {
 		"华鑫证券南京清凉门大街":           "湖州劳动路",
 		"华鑫证券有限责任公司南京清凉门大街":     "湖州劳动路",
 		// 涪陵广场路
-		"方正证券重庆金开大道":            "涪陵广场路",
-		"方正证券股份有限公司重庆金开大道":      "涪陵广场路",
-		"中信建投重庆涪陵":              "涪陵广场路",
-		"中信建投证券股份有限公司重庆涪陵":      "涪陵广场路",
+		"方正证券重庆金开大道":       "涪陵广场路",
+		"方正证券股份有限公司重庆金开大道": "涪陵广场路",
+		"中信建投重庆涪陵":         "涪陵广场路",
+		"中信建投证券股份有限公司重庆涪陵": "涪陵广场路",
 		// 红岭路
 		"平安证券深圳蛇口招商路招商大厦":       "红岭路",
 		"平安证券股份有限公司深圳蛇口招商路招商大厦": "红岭路",
@@ -1990,206 +2021,206 @@ func getHotMoneySeatsMap() map[string]string {
 		"华泰证券深圳彩田路":             "红岭路",
 		"华泰证券股份有限公司深圳彩田路":       "红岭路",
 		// 玉兰路
-		"东莞证券南京分公司":             "玉兰路",
-		"东莞证券股份有限公司南京分公司":       "玉兰路",
+		"东莞证券南京分公司":       "玉兰路",
+		"东莞证券股份有限公司南京分公司": "玉兰路",
 		// 毛老板
-		"申万宏源深圳金田路":             "毛老板",
-		"申万宏源证券有限公司深圳金田路":       "毛老板",
-		"广发证券上海东方路":             "毛老板",
-		"广发证券股份有限公司上海东方路":       "毛老板",
-		"国泰君安北京光华路":             "毛老板",
-		"国泰君安证券股份有限公司北京光华路":     "毛老板",
-		"万和证券成都通盈街":             "毛老板",
-		"万和证券股份有限公司成都通盈街":       "毛老板",
+		"申万宏源深圳金田路":         "毛老板",
+		"申万宏源证券有限公司深圳金田路":   "毛老板",
+		"广发证券上海东方路":         "毛老板",
+		"广发证券股份有限公司上海东方路":   "毛老板",
+		"国泰君安北京光华路":         "毛老板",
+		"国泰君安证券股份有限公司北京光华路": "毛老板",
+		"万和证券成都通盈街":         "毛老板",
+		"万和证券股份有限公司成都通盈街":   "毛老板",
 
 		// ========== 知名团队/帮派 ==========
 		// 成都帮(成都系) - 西南游资团体
-		"华西证券成都高新":              "成都帮",
-		"国盛证券成都二环路":             "成都帮",
-		"华鑫证券成都二环路":             "成都帮",
-		"中信证券成都交子大道":            "成都帮",
-		"华西证券成都":               "成都帮",
-		"国金证券成都":               "成都帮",
-		"宏信证券成都紫竹北街":            "成都系",
-		"宏信证券有限责任公司成都紫竹北街":      "成都系",
-		"国融证券青岛分公司":             "成都系",
-		"国融证券股份有限公司青岛分公司":       "成都系",
-		"国联证券成都锦城大道":            "成都系",
-		"国联证券股份有限公司成都锦城大道":      "成都系",
-		"国泰君安成都天府二街":            "成都系",
-		"国泰君安证券股份有限公司成都天府二街":    "成都系",
-		"国泰君安成都北一环路":            "成都系",
-		"国泰君安证券股份有限公司成都北一环路":    "成都系",
-		"华泰证券成都天府广场":            "成都系",
-		"华泰证券股份有限公司成都天府广场":      "成都系",
+		"华西证券成都高新":           "成都帮",
+		"国盛证券成都二环路":          "成都帮",
+		"华鑫证券成都二环路":          "成都帮",
+		"中信证券成都交子大道":         "成都帮",
+		"华西证券成都":             "成都帮",
+		"国金证券成都":             "成都帮",
+		"宏信证券成都紫竹北街":         "成都系",
+		"宏信证券有限责任公司成都紫竹北街":   "成都系",
+		"国融证券青岛分公司":          "成都系",
+		"国融证券股份有限公司青岛分公司":    "成都系",
+		"国联证券成都锦城大道":         "成都系",
+		"国联证券股份有限公司成都锦城大道":   "成都系",
+		"国泰君安成都天府二街":         "成都系",
+		"国泰君安证券股份有限公司成都天府二街": "成都系",
+		"国泰君安成都北一环路":         "成都系",
+		"国泰君安证券股份有限公司成都北一环路": "成都系",
+		"华泰证券成都天府广场":         "成都系",
+		"华泰证券股份有限公司成都天府广场":   "成都系",
 		// 拉萨帮(小鳄鱼) - 东方财富系拉萨席位
-		"东方财富拉萨团结路":             "拉萨帮",
-		"东方财富拉萨东环路":             "拉萨帮",
-		"东方财富拉萨东环路第二":           "拉萨帮",
-		"东方财富拉萨金融城南环路":          "拉萨帮",
-		"东方财富拉萨金珠西路":            "拉萨帮",
-		"东方财富证券拉萨":              "拉萨帮",
-		"东方财富证券股份有限公司拉萨团结路":     "拉萨帮",
-		"东方财富证券股份有限公司拉萨东环路":     "拉萨帮",
-		"东方财富证券股份有限公司拉萨东环路第二":   "拉萨帮",
-		"东方财富证券股份有限公司拉萨金融城南环路":  "拉萨帮",
-		"东方财富证券股份有限公司拉萨金珠西路":    "拉萨帮",
+		"东方财富拉萨团结路":            "拉萨帮",
+		"东方财富拉萨东环路":            "拉萨帮",
+		"东方财富拉萨东环路第二":          "拉萨帮",
+		"东方财富拉萨金融城南环路":         "拉萨帮",
+		"东方财富拉萨金珠西路":           "拉萨帮",
+		"东方财富证券拉萨":             "拉萨帮",
+		"东方财富证券股份有限公司拉萨团结路":    "拉萨帮",
+		"东方财富证券股份有限公司拉萨东环路":    "拉萨帮",
+		"东方财富证券股份有限公司拉萨东环路第二":  "拉萨帮",
+		"东方财富证券股份有限公司拉萨金融城南环路": "拉萨帮",
+		"东方财富证券股份有限公司拉萨金珠西路":   "拉萨帮",
 		// 温州帮
-		"华鑫证券温州":               "温州帮",
-		"中银国际温州":               "温州帮",
-		"银河证券温州":               "温州帮",
-		"华鑫证券乐清双雁路":            "温州帮",
-		"华鑫证券有限责任公司乐清双雁路":      "温州帮",
-		"申万宏源温州车站大道":            "温州帮",
-		"申万宏源证券有限公司温州车站大道":      "温州帮",
-		"西南证券温州汤家桥路":            "温州帮",
-		"西南证券股份有限公司温州汤家桥路":      "温州帮",
-		"平安证券上海常熟路":             "温州帮",
-		"平安证券股份有限公司上海常熟路":       "温州帮",
+		"华鑫证券温州":           "温州帮",
+		"中银国际温州":           "温州帮",
+		"银河证券温州":           "温州帮",
+		"华鑫证券乐清双雁路":        "温州帮",
+		"华鑫证券有限责任公司乐清双雁路":  "温州帮",
+		"申万宏源温州车站大道":       "温州帮",
+		"申万宏源证券有限公司温州车站大道": "温州帮",
+		"西南证券温州汤家桥路":       "温州帮",
+		"西南证券股份有限公司温州汤家桥路": "温州帮",
+		"平安证券上海常熟路":        "温州帮",
+		"平安证券股份有限公司上海常熟路":  "温州帮",
 		// 苏南帮
-		"长江证券武汉友谊路":             "苏南帮",
-		"长江证券股份有限公司武汉友谊路":       "苏南帮",
-		"长江证券南京中山东路":            "苏南帮",
-		"长江证券股份有限公司南京中山东路":      "苏南帮",
-		"华泰证券南京江宁天元东路":          "苏南帮",
-		"华泰证券股份有限公司南京江宁天元东路":    "苏南帮",
-		"华泰证券南京庐山路":             "苏南帮",
-		"华泰证券股份有限公司南京庐山路":       "苏南帮",
-		"华泰证券镇江句容华阳北路":          "苏南帮",
-		"华泰证券股份有限公司镇江句容华阳北路":    "苏南帮",
-		"华泰证券无锡金融一街":            "苏南帮",
-		"华泰证券股份有限公司无锡金融一街":      "苏南帮",
-		"东海证券南京洪武北路":            "苏南帮",
-		"东海证券股份有限公司南京洪武北路":      "苏南帮",
+		"长江证券武汉友谊路":          "苏南帮",
+		"长江证券股份有限公司武汉友谊路":    "苏南帮",
+		"长江证券南京中山东路":         "苏南帮",
+		"长江证券股份有限公司南京中山东路":   "苏南帮",
+		"华泰证券南京江宁天元东路":       "苏南帮",
+		"华泰证券股份有限公司南京江宁天元东路": "苏南帮",
+		"华泰证券南京庐山路":          "苏南帮",
+		"华泰证券股份有限公司南京庐山路":    "苏南帮",
+		"华泰证券镇江句容华阳北路":       "苏南帮",
+		"华泰证券股份有限公司镇江句容华阳北路": "苏南帮",
+		"华泰证券无锡金融一街":         "苏南帮",
+		"华泰证券股份有限公司无锡金融一街":   "苏南帮",
+		"东海证券南京洪武北路":         "苏南帮",
+		"东海证券股份有限公司南京洪武北路":   "苏南帮",
 		// 苏州帮
-		"广发证券苏州东吴北路":            "苏州帮",
-		"广发证券股份有限公司苏州东吴北路":      "苏州帮",
-		"华泰证券苏州人民路":             "苏州帮",
-		"华泰证券股份有限公司苏州人民路":       "苏州帮",
-		"东吴证券苏州西北街":             "苏州帮",
-		"东吴证券股份有限公司苏州西北街":       "苏州帮",
-		"海通证券杭州市心北路":            "苏州帮",
-		"海通证券股份有限公司杭州市心北路":      "苏州帮",
+		"广发证券苏州东吴北路":       "苏州帮",
+		"广发证券股份有限公司苏州东吴北路": "苏州帮",
+		"华泰证券苏州人民路":        "苏州帮",
+		"华泰证券股份有限公司苏州人民路":  "苏州帮",
+		"东吴证券苏州西北街":        "苏州帮",
+		"东吴证券股份有限公司苏州西北街":  "苏州帮",
+		"海通证券杭州市心北路":       "苏州帮",
+		"海通证券股份有限公司杭州市心北路": "苏州帮",
 		// 杭州帮
-		"浙商证券杭州萧山永久路":           "杭州帮",
-		"浙商证券股份有限公司杭州萧山永久路":     "杭州帮",
-		"光大证券杭州延安路":             "杭州帮",
-		"光大证券股份有限公司杭州延安路":       "杭州帮",
-		"中国银河证券杭州景芳":            "杭州帮",
-		"中国银河证券股份有限公司杭州景芳":      "杭州帮",
-		"中国银河证券杭州天城东路":          "杭州帮",
-		"中国银河证券股份有限公司杭州天城东路":    "杭州帮",
-		"中国银河证券杭州凤起路":           "杭州帮",
-		"中国银河证券股份有限公司杭州凤起路":     "杭州帮",
-		"中信证券杭州庆春路":             "杭州帮",
-		"中信证券股份有限公司杭州庆春路":       "杭州帮",
-		"中信建投杭州庆春路":             "杭州帮",
-		"中信建投证券股份有限公司杭州庆春路":     "杭州帮",
+		"浙商证券杭州萧山永久路":        "杭州帮",
+		"浙商证券股份有限公司杭州萧山永久路":  "杭州帮",
+		"光大证券杭州延安路":          "杭州帮",
+		"光大证券股份有限公司杭州延安路":    "杭州帮",
+		"中国银河证券杭州景芳":         "杭州帮",
+		"中国银河证券股份有限公司杭州景芳":   "杭州帮",
+		"中国银河证券杭州天城东路":       "杭州帮",
+		"中国银河证券股份有限公司杭州天城东路": "杭州帮",
+		"中国银河证券杭州凤起路":        "杭州帮",
+		"中国银河证券股份有限公司杭州凤起路":  "杭州帮",
+		"中信证券杭州庆春路":          "杭州帮",
+		"中信证券股份有限公司杭州庆春路":    "杭州帮",
+		"中信建投杭州庆春路":          "杭州帮",
+		"中信建投证券股份有限公司杭州庆春路":  "杭州帮",
 		// 武汉帮
-		"国泰海通武汉紫阳东路":            "武汉帮",
-		"国泰君安武汉紫阳东路":            "武汉帮",
-		"国泰君安证券股份有限公司武汉紫阳东路":    "武汉帮",
+		"国泰海通武汉紫阳东路":         "武汉帮",
+		"国泰君安武汉紫阳东路":         "武汉帮",
+		"国泰君安证券股份有限公司武汉紫阳东路": "武汉帮",
 		// 南京帮
-		"华泰证券南京中华路":             "南京帮",
-		"华泰证券股份有限公司南京中华路":       "南京帮",
+		"华泰证券南京中华路":       "南京帮",
+		"华泰证券股份有限公司南京中华路": "南京帮",
 		// 绍兴帮 - 浙江系
-		"中国银河绍兴":               "绍兴帮",
-		"财通证券绍兴":               "绍兴帮",
+		"中国银河绍兴": "绍兴帮",
+		"财通证券绍兴": "绍兴帮",
 		// 深圳帮
-		"恒泰证券深圳梅林路":             "深圳帮",
-		"恒泰证券股份有限公司深圳梅林路":       "深圳帮",
-		"华龙证券深圳民田路":             "深圳帮",
-		"华龙证券股份有限公司深圳民田路":       "深圳帮",
-		"华泰证券福州五一北路":            "深圳帮",
-		"华泰证券股份有限公司福州五一北路":      "深圳帮",
+		"恒泰证券深圳梅林路":        "深圳帮",
+		"恒泰证券股份有限公司深圳梅林路":  "深圳帮",
+		"华龙证券深圳民田路":        "深圳帮",
+		"华龙证券股份有限公司深圳民田路":  "深圳帮",
+		"华泰证券福州五一北路":       "深圳帮",
+		"华泰证券股份有限公司福州五一北路": "深圳帮",
 		// 浙江帮
-		"西部证券西安高新路":             "浙江帮",
-		"西部证券股份有限公司西安高新路":       "浙江帮",
-		"申万宏源瑞安罗阳大道":            "浙江帮",
-		"申万宏源证券有限公司瑞安罗阳大道":      "浙江帮",
-		"浙商证券路桥数码街":             "浙江帮",
-		"浙商证券股份有限公司路桥数码街":       "浙江帮",
+		"西部证券西安高新路":        "浙江帮",
+		"西部证券股份有限公司西安高新路":  "浙江帮",
+		"申万宏源瑞安罗阳大道":       "浙江帮",
+		"申万宏源证券有限公司瑞安罗阳大道": "浙江帮",
+		"浙商证券路桥数码街":        "浙江帮",
+		"浙商证券股份有限公司路桥数码街":  "浙江帮",
 
 		// ========== 量化/基金 ==========
 		// 量化基金
 		"华泰证券总部":               "量化基金",
-		"华泰证券股份有限公司总部":          "量化基金",
-		"中国国际金融上海黄浦区湖滨路":        "量化基金",
-		"中国国际金融股份有限公司上海黄浦区湖滨路":  "量化基金",
-		"中国国际金融上海分公司":           "量化基金",
-		"中国国际金融股份有限公司上海分公司":     "量化基金",
-		"中国中金财富北京宋庄路":           "量化基金",
-		"中国中金财富证券有限公司北京宋庄路":     "量化基金",
-		"东北证券绍兴金柯桥大道":           "量化基金",
-		"东北证券股份有限公司绍兴金柯桥大道":     "量化基金",
+		"华泰证券股份有限公司总部":         "量化基金",
+		"中国国际金融上海黄浦区湖滨路":       "量化基金",
+		"中国国际金融股份有限公司上海黄浦区湖滨路": "量化基金",
+		"中国国际金融上海分公司":          "量化基金",
+		"中国国际金融股份有限公司上海分公司":    "量化基金",
+		"中国中金财富北京宋庄路":          "量化基金",
+		"中国中金财富证券有限公司北京宋庄路":    "量化基金",
+		"东北证券绍兴金柯桥大道":          "量化基金",
+		"东北证券股份有限公司绍兴金柯桥大道":    "量化基金",
 		// 新生代
-		"银泰证券成都顺城大街":            "新生代",
-		"银泰证券有限责任公司成都顺城大街":      "新生代",
-		"安信证券广州猎德大道":            "新生代",
-		"安信证券股份有限公司广州猎德大道":      "新生代",
-		"华泰证券上海牡丹江路":            "新生代",
-		"华泰证券股份有限公司上海牡丹江路":      "新生代",
-		"中国银河证券上海新闸路":           "新生代",
-		"中国银河证券股份有限公司上海新闸路":     "新生代",
+		"银泰证券成都顺城大街":        "新生代",
+		"银泰证券有限责任公司成都顺城大街":  "新生代",
+		"安信证券广州猎德大道":        "新生代",
+		"安信证券股份有限公司广州猎德大道":  "新生代",
+		"华泰证券上海牡丹江路":        "新生代",
+		"华泰证券股份有限公司上海牡丹江路":  "新生代",
+		"中国银河证券上海新闸路":       "新生代",
+		"中国银河证券股份有限公司上海新闸路": "新生代",
 
 		// ========== 其他著名游资 ==========
 		// 涅槃重生
-		"华泰证券上海奉贤区碧秀路":          "涅槃重生",
-		"华泰证券上海碧秀路":             "涅槃重生",
-		"华泰证券股份有限公司上海奉贤区碧秀路":    "涅槃重生",
+		"华泰证券上海奉贤区碧秀路":       "涅槃重生",
+		"华泰证券上海碧秀路":          "涅槃重生",
+		"华泰证券股份有限公司上海奉贤区碧秀路": "涅槃重生",
 		// 小沈阳(锦州帮)
-		"华泰证券锦州":               "小沈阳",
-		"华泰证券股份有限公司锦州解放路":       "小沈阳",
+		"华泰证券锦州":          "小沈阳",
+		"华泰证券股份有限公司锦州解放路": "小沈阳",
 		// 职业炒手
-		"中信建投北京朝阳门北大街":          "职业炒手",
-		"中信建投证券北京朝阳门":           "职业炒手",
-		"中信建投证券股份有限公司北京朝阳门北大街":  "职业炒手",
+		"中信建投北京朝阳门北大街":         "职业炒手",
+		"中信建投证券北京朝阳门":          "职业炒手",
+		"中信建投证券股份有限公司北京朝阳门北大街": "职业炒手",
 		// 深圳帮(瑞银)
-		"瑞银证券上海花园石桥路":           "深圳帮(瑞银)",
-		"瑞银证券有限责任公司上海花园石桥路":     "深圳帮(瑞银)",
+		"瑞银证券上海花园石桥路":       "深圳帮(瑞银)",
+		"瑞银证券有限责任公司上海花园石桥路": "深圳帮(瑞银)",
 		// 上海帮
-		"光大证券上海番禺路":             "上海帮",
-		"光大证券股份有限公司上海番禺路":       "上海帮",
+		"光大证券上海番禺路":       "上海帮",
+		"光大证券股份有限公司上海番禺路": "上海帮",
 		// 北京帮
-		"中信证券北京总部":              "北京帮",
-		"中信建投北京三里河路":            "北京帮",
-		"中信建投证券股份有限公司北京三里河路":    "北京帮",
+		"中信证券北京总部":           "北京帮",
+		"中信建投北京三里河路":         "北京帮",
+		"中信建投证券股份有限公司北京三里河路": "北京帮",
 		// 宁波桶 - 宁波解放南路系
-		"银河证券宁波解放南路":            "宁波桶",
-		"华鑫证券宁波":               "宁波桶",
+		"银河证券宁波解放南路": "宁波桶",
+		"华鑫证券宁波":     "宁波桶",
 		// 炒新一族
-		"华泰证券无锡解放西路":            "炒新一族",
-		"华泰证券股份有限公司无锡解放西路":      "炒新一族",
-		"华泰证券上海静安区广中西路":         "炒新一族",
-		"华泰证券股份有限公司上海静安区广中西路":   "炒新一族",
-		"华泰证券上海普陀区江宁路":          "炒新一族",
-		"华泰证券股份有限公司上海普陀区江宁路":    "炒新一族",
+		"华泰证券无锡解放西路":          "炒新一族",
+		"华泰证券股份有限公司无锡解放西路":    "炒新一族",
+		"华泰证券上海静安区广中西路":       "炒新一族",
+		"华泰证券股份有限公司上海静安区广中西路": "炒新一族",
+		"华泰证券上海普陀区江宁路":        "炒新一族",
+		"华泰证券股份有限公司上海普陀区江宁路":  "炒新一族",
 		// 敢死队
-		"平安证券深圳深南东路罗湖商务中心":      "敢死队",
+		"平安证券深圳深南东路罗湖商务中心":       "敢死队",
 		"平安证券股份有限公司深圳深南东路罗湖商务中心": "敢死队",
-		"中泰证券上海建国中路":            "敢死队",
-		"中泰证券股份有限公司上海建国中路":      "敢死队",
+		"中泰证券上海建国中路":             "敢死队",
+		"中泰证券股份有限公司上海建国中路":       "敢死队",
 		// 撬板王
-		"兴业证券苏州分公司":             "撬板王",
-		"兴业证券股份有限公司苏州分公司":       "撬板王",
-		"兴业证券深圳分公司":             "撬板王",
-		"兴业证券股份有限公司深圳分公司":       "撬板王",
+		"兴业证券苏州分公司":       "撬板王",
+		"兴业证券股份有限公司苏州分公司": "撬板王",
+		"兴业证券深圳分公司":       "撬板王",
+		"兴业证券股份有限公司深圳分公司": "撬板王",
 		// 高毅邻山(冯柳)
-		"国信证券深圳罗湖宝安北路":          "高毅邻山(冯柳)",
-		"国信证券股份有限公司深圳罗湖宝安北路":    "高毅邻山(冯柳)",
+		"国信证券深圳罗湖宝安北路":       "高毅邻山(冯柳)",
+		"国信证券股份有限公司深圳罗湖宝安北路": "高毅邻山(冯柳)",
 		// 葛卫东
-		"国泰君安上海分公司":             "葛卫东",
-		"国泰君安证券股份有限公司上海分公司":     "葛卫东",
+		"国泰君安上海分公司":         "葛卫东",
+		"国泰君安证券股份有限公司上海分公司": "葛卫东",
 
 		// ========== 机构/北向资金 ==========
-		"沪股通专用":                "沪股通",
-		"深股通专用":                "深股通",
-		"机构专用":                 "机构",
-		"机构专用1":                "机构",
-		"机构专用2":                "机构",
-		"机构专用3":                "机构",
-		"机构专用4":                "机构",
-		"机构专用5":                "机构",
+		"沪股通专用": "沪股通",
+		"深股通专用": "深股通",
+		"机构专用":  "机构",
+		"机构专用1": "机构",
+		"机构专用2": "机构",
+		"机构专用3": "机构",
+		"机构专用4": "机构",
+		"机构专用5": "机构",
 	}
 }
 
@@ -2292,6 +2323,9 @@ func (h *Handler) GetRealDashboardData(c *gin.Context) {
 // ==================== Helper Functions ====================
 
 func buildSecID(code string) string {
+	if marketOf(code) == "hk" {
+		return "116." + normalizeHKCode(code)
+	}
 	if strings.HasPrefix(code, "6") {
 		return "1." + code
 	}
@@ -2299,13 +2333,60 @@ func buildSecID(code string) string {
 }
 
 // fetchEastmoneyAPI fetches data from Eastmoney push APIs with redirect support
+// ---- 东财调用熔断：同一 host 连续失败后短时间内直接失败，避免页面白等超时 ----
+type emBreaker struct {
+	fails     int
+	openUntil time.Time
+}
+
+var (
+	emBreakerMu sync.Mutex
+	emBreakers  = map[string]*emBreaker{}
+	emHTTP      = &http.Client{
+		Timeout:   8 * time.Second,
+		Transport: &http.Transport{MaxIdleConns: 50, MaxIdleConnsPerHost: 10, IdleConnTimeout: 60 * time.Second, ResponseHeaderTimeout: 7 * time.Second},
+	}
+)
+
+func emHostOf(rawURL string) string {
+	if u, err := neturl.Parse(rawURL); err == nil {
+		return u.Host
+	}
+	return rawURL
+}
+
+func emBreakerAllow(host string) bool {
+	emBreakerMu.Lock()
+	defer emBreakerMu.Unlock()
+	b := emBreakers[host]
+	return b == nil || time.Now().After(b.openUntil)
+}
+
+func emBreakerRecord(host string, ok bool) {
+	emBreakerMu.Lock()
+	defer emBreakerMu.Unlock()
+	b := emBreakers[host]
+	if b == nil {
+		b = &emBreaker{}
+		emBreakers[host] = b
+	}
+	if ok {
+		b.fails = 0
+		b.openUntil = time.Time{}
+		return
+	}
+	b.fails++
+	if b.fails >= 3 {
+		b.openUntil = time.Now().Add(60 * time.Second)
+		b.fails = 0
+		log.Printf("[EastmoneyAPI] host %s 连续失败，熔断 60s", host)
+	}
+}
+
 func fetchEastmoneyAPI(url string) ([]byte, error) {
-	client := &http.Client{
-		Timeout: 15 * time.Second,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			// Follow redirects (push2 -> push2delay)
-			return nil
-		},
+	host := emHostOf(url)
+	if !emBreakerAllow(host) {
+		return nil, fmt.Errorf("circuit open for %s", host)
 	}
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -2314,21 +2395,27 @@ func fetchEastmoneyAPI(url string) ([]byte, error) {
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 	req.Header.Set("Referer", "https://quote.eastmoney.com")
 
-	resp, err := client.Do(req)
+	resp, err := emHTTP.Do(req)
 	if err != nil {
+		emBreakerRecord(host, false)
 		return nil, err
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
+		emBreakerRecord(host, false)
 		return nil, err
 	}
-
+	if resp.StatusCode >= 500 {
+		emBreakerRecord(host, false)
+		return nil, fmt.Errorf("http %d from %s", resp.StatusCode, host)
+	}
 	if len(body) == 0 {
+		emBreakerRecord(host, false)
 		return nil, fmt.Errorf("empty response from %s", url)
 	}
-
+	emBreakerRecord(host, true)
 	return body, nil
 }
 
@@ -2343,6 +2430,9 @@ func fetchEastmoneyAPIWithRetry(url string, maxRetries int) ([]byte, error) {
 		lastErr = err
 		if lastErr == nil {
 			lastErr = fmt.Errorf("empty response")
+		}
+		if strings.Contains(lastErr.Error(), "circuit open") {
+			break
 		}
 		if attempt < maxRetries {
 			log.Printf("[EastmoneyAPI] Attempt %d failed: %v, retrying in %dms...", attempt, lastErr, attempt*500)
@@ -2391,26 +2481,126 @@ func fetchDatacenterAPIWithRetry(url string, maxRetries int) ([]byte, error) {
 	return nil, fmt.Errorf("datacenter API failed after %d retries: %v", maxRetries, lastErr)
 }
 
-// fetchBatchQuotes fetches multiple stock quotes using Tushare (primary) with Eastmoney fallback
+// fetchBatchQuotes fetches multiple stock quotes：
+//   A 股：Tushare →（失败）数据微服务(腾讯/新浪) →（失败）东财
+//   港股/美股：数据微服务(腾讯/新浪/Yahoo) →（失败）东财（仅港股）
 func fetchBatchQuotes(codes []string) map[string]*model.StockQuote {
-	// Use Tushare as primary data source to fix price bugs
-	result := fetchBatchQuotesTushare(codes)
+	result := make(map[string]*model.StockQuote)
 
-	// Check if we got valid data for at least some codes
-	validCount := 0
-	for _, q := range result {
-		if q.Price > 0 {
-			validCount++
+	cnCodes := []string{}
+	for _, code := range codes {
+		if isCNCode(code) {
+			cnCodes = append(cnCodes, code)
 		}
 	}
 
-	if validCount > 0 {
-		return result
+	if len(cnCodes) > 0 {
+		for k, v := range fetchBatchQuotesTushare(cnCodes) {
+			result[k] = v
+		}
 	}
 
-	// Fallback to Eastmoney only if Tushare returned nothing
-	log.Printf("[fetchBatchQuotes] Tushare returned no data, falling back to Eastmoney")
-	return fetchBatchQuotesEastmoney(codes)
+	// 找出还没有有效价格的代码，交给数据微服务补齐（A/港/美通用）
+	missing := []string{}
+	for _, code := range codes {
+		if q, ok := result[code]; !ok || q == nil || q.Price <= 0 {
+			missing = append(missing, code)
+		}
+	}
+	if len(missing) > 0 {
+		for k, v := range fetchBatchQuotesDataService(missing) {
+			result[k] = v
+		}
+	}
+
+	// 仍然缺失的 A 股/港股再试东财（海外服务器多半被熔断，仅作最后兜底）
+	still := []string{}
+	for _, code := range codes {
+		if q, ok := result[code]; (!ok || q == nil || q.Price <= 0) && marketOf(code) != "us" {
+			still = append(still, code)
+		}
+	}
+	if len(still) > 0 {
+		log.Printf("[fetchBatchQuotes] Tushare/数据微服务无数据 %v，回退东财", still)
+		for k, v := range fetchBatchQuotesEastmoney(still) {
+			if q, ok := result[k]; !ok || q == nil || q.Price <= 0 {
+				result[k] = v
+			}
+		}
+	}
+
+	for _, code := range codes {
+		if _, ok := result[code]; !ok {
+			result[code] = &model.StockQuote{Code: code, Name: "获取中"}
+		}
+	}
+	return result
+}
+
+// fetchBatchQuotesDataService 通过数据微服务 /quote 批量取行情（支持 A/港/美，结果以调用方传入的原始代码为 key）
+func fetchBatchQuotesDataService(codes []string) map[string]*model.StockQuote {
+	result := make(map[string]*model.StockQuote)
+	if len(codes) == 0 {
+		return result
+	}
+	// 数据微服务不一定认得所有简写，统一规范化后请求，再映射回原始代码
+	canon := make(map[string]string, len(codes)) // 规范码(小写) -> 原始码
+	qs := make([]string, 0, len(codes))
+	for _, code := range codes {
+		cc := canonicalStockCode(code)
+		canon[strings.ToLower(cc)] = code
+		qs = append(qs, cc)
+	}
+	list, err := fetchServiceDataArray("/quote?codes="+neturlQueryEscape(strings.Join(qs, ",")), 15*time.Second)
+	if err != nil {
+		log.Printf("[fetchBatchQuotesDataService] error: %v", err)
+		return result
+	}
+	today := time.Now().Format("2006-01-02")
+	for _, it := range list {
+		d, ok := it.(map[string]interface{})
+		if !ok || safeFloat(d, "price") <= 0 {
+			continue
+		}
+		rc := strings.ToLower(safeString(d, "code"))
+		orig, found := canon[rc]
+		if !found {
+			// 返回的 code 可能不带 hk 前缀 / 大小写不同，做宽松匹配
+			for ck, ov := range canon {
+				if ck == rc || strings.TrimPrefix(ck, "hk") == strings.TrimPrefix(rc, "hk") {
+					orig, found = ov, true
+					break
+				}
+			}
+		}
+		if !found {
+			continue
+		}
+		src := safeString(d, "source")
+		if src == "" {
+			src = "tencent"
+		}
+		result[orig] = &model.StockQuote{
+			Code:      orig,
+			Name:      safeString(d, "name"),
+			Price:     safeFloat(d, "price"),
+			Change:    safeFloat(d, "change"),
+			ChangePct: safeFloat(d, "change_pct"),
+			Volume:    safeFloat(d, "volume"),
+			Amount:    safeFloat(d, "amount") * 10000,
+			High:      safeFloat(d, "high"),
+			Low:       safeFloat(d, "low"),
+			Open:      safeFloat(d, "open"),
+			PreClose:  safeFloat(d, "pre_close"),
+			Turnover:  safeFloat(d, "turnover_rate"),
+			PE:        safeFloat(d, "pe_ttm"),
+			PB:        safeFloat(d, "pb"),
+			MarketCap: safeFloat(d, "mcap_yi") * 1e8,
+			Source:    src,
+			TradeDate: today,
+		}
+	}
+	return result
 }
 
 // fetchBatchQuotesEastmoney is the original Eastmoney implementation (kept as fallback)
@@ -2504,13 +2694,30 @@ func fetchBatchQuotesEastmoney(codes []string) map[string]*model.StockQuote {
 
 // fetch5DayClose fetches recent 5 trading day close prices via Tushare (with Eastmoney fallback)
 func fetch5DayClose(code string) []gin.H {
-	// Try Tushare first
-	result := fetch5DayCloseTushare(code)
-	if len(result) > 0 {
-		return result
+	// A 股优先 Tushare
+	if isCNCode(code) {
+		if result := fetch5DayCloseTushare(code); len(result) > 0 {
+			return result
+		}
 	}
 
-	// Fallback to Eastmoney
+	// 数据微服务日 K（A/港/美通用，服务器可达）
+	if rows, err := fetchServiceDataArray("/kline?code="+neturlQueryEscape(canonicalStockCode(code))+"&freq=daily&count=5", 12*time.Second); err == nil && len(rows) > 0 {
+		out := []gin.H{}
+		for _, r := range rows {
+			if m, ok := r.(map[string]interface{}); ok && safeFloat(m, "close") > 0 {
+				out = append(out, gin.H{"date": safeString(m, "date"), "close": safeFloat(m, "close")})
+			}
+		}
+		if len(out) > 5 {
+			out = out[len(out)-5:]
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+
+	// 最后兜底：东财
 	return fetch5DayCloseEastmoney(code)
 }
 
@@ -2607,8 +2814,8 @@ func (h *Handler) GetMarketHotList(c *gin.Context) {
 	listType := c.DefaultQuery("type", "hour") // "hour" or "day"
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
-	sortField := c.DefaultQuery("sort_field", "rank")   // rank, heat, change_pct, market_cap
-	sortOrder := c.DefaultQuery("sort_order", "asc")     // asc or desc
+	sortField := c.DefaultQuery("sort_field", "rank") // rank, heat, change_pct, market_cap
+	sortOrder := c.DefaultQuery("sort_order", "asc")  // asc or desc
 	if page < 1 {
 		page = 1
 	}
@@ -3059,9 +3266,12 @@ func (h *Handler) GetKLineRealtime(c *gin.Context) {
 		limit = 120
 	}
 
-	// For daily/weekly/monthly, use Tushare
+	// For daily/weekly/monthly, use Tushare（仅 A 股）
 	switch period {
 	case "day", "daily", "101", "week", "weekly", "102", "month", "monthly", "103":
+		if !isCNCode(code) {
+			break
+		}
 		result := fetchKLineTushare(code, period, limit)
 		// Check if tushare returned data
 		if klines, ok := result["klines"].([]gin.H); ok && len(klines) > 0 {
@@ -3071,7 +3281,17 @@ func (h *Handler) GetKLineRealtime(c *gin.Context) {
 		log.Printf("[GetKLineRealtime] Tushare returned no data for %s period=%s, falling back to Eastmoney", code, period)
 	}
 
-	// Fallback to Eastmoney for intraday or when Tushare fails
+	// 腾讯(数据微服务)：覆盖日/周/月以及分钟K，境外机房可用
+	if r := klineFromDataService(code, period, limit); r != nil {
+		response.Success(c, r)
+		return
+	}
+
+	if marketOf(code) == "us" {
+		response.InternalError(c, "获取K线数据失败: 所有数据源均无返回（"+code+"）")
+		return
+	}
+	// Fallback to Eastmoney
 	h.getKLineRealtimeEastmoney(c, code, period, limit)
 }
 

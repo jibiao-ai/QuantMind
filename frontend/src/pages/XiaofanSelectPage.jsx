@@ -11,6 +11,7 @@ import {
   Maximize2, Minimize2, Play, Pause, Clock, BookOpen, ChevronDown, AlertTriangle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
 // ==================== K线图组件 ====================
 function KlineChart({ klines, title, compact = false, darkMode = true }) {
@@ -610,8 +611,8 @@ export default function XiaofanSelectPage() {
   // === Add stock with validation ===
   const handleAddStock = async () => {
     if (!activeCategoryId) { toast.error('请先选择一个分类'); return }
-    const code = addStockCode.replace(/\D/g, '')
-    if (!code || code.length !== 6) { toast.error('请输入6位股票代码'); return }
+    const { code, valid } = normalizeStockCode(addStockCode)
+    if (!valid) { toast.error(`请输入正确的股票代码（${STOCK_CODE_HINT}）`); return }
 
     setAddingStock(true)
     try {
@@ -840,7 +841,7 @@ export default function XiaofanSelectPage() {
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input type="text" value={addStockCode} onChange={e => setAddStockCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleAddStock()}
-                placeholder="输入6位股票代码"
+                placeholder="输入股票代码 如 600519 / h01164 / AAPL"
                 className={`w-full pl-8 pr-3 py-2 text-xs border rounded-lg focus:border-[#513CC8] focus:outline-none ${
                   isFullscreen ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500' : 'border-gray-200'}`} />
             </div>

@@ -39,12 +39,12 @@ func fetchAllMarketData(date string) {
 // fetchSectorHeatFromEastmoney fetches sector data from East Money API
 func fetchSectorHeatFromEastmoney(date string) {
 	url := "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=30&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:3&fields=f2,f3,f12,f14,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205"
-	
+
 	client := &http.Client{Timeout: 15 * time.Second}
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
 	req.Header.Set("Referer", "https://data.eastmoney.com")
-	
+
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Printf("[MarketFetch] Sector heat fetch error: %v", err)
@@ -95,13 +95,13 @@ func fetchSectorHeatFromEastmoney(date string) {
 // fetchLimitUpFromEastmoney fetches limit-up board data
 func fetchLimitUpFromEastmoney(date string) {
 	// Eastmoney limit-up API
-	url := "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cb3f&dpt=wz.ztzt&Ession=" + date + "&fields=f1,f2,f3,f4,f6,f8,f12,f14,f15,f17,f22,f136,f224,f225"
-	
+	url := "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&date=" + strings.ReplaceAll(date, "-", "") + "&Pageindex=0&pagesize=200&sort=fbt%3Aasc"
+
 	client := &http.Client{Timeout: 15 * time.Second}
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("User-Agent", "Mozilla/5.0")
 	req.Header.Set("Referer", "https://quote.eastmoney.com")
-	
+
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Printf("[MarketFetch] Limit-up fetch error: %v", err)
@@ -155,12 +155,12 @@ func fetchLimitUpFromEastmoney(date string) {
 func fetchDragonTigerFromEastmoney(date string) {
 	dateParam := strings.ReplaceAll(date, "-", "")
 	url := fmt.Sprintf("https://datacenter-web.eastmoney.com/api/data/v1/get?sortColumns=SECURITY_CODE&sortTypes=1&pageSize=20&pageNumber=1&reportName=RPT_DAILYBILLBOARD_DETAILSNEW&columns=ALL&filter=(TRADE_DATE='%s')", date)
-	
+
 	client := &http.Client{Timeout: 15 * time.Second}
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("User-Agent", "Mozilla/5.0")
 	req.Header.Set("Referer", "https://data.eastmoney.com/stock/tradedetail.html")
-	
+
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Printf("[MarketFetch] Dragon-tiger fetch error: %v (date: %s)", err, dateParam)
@@ -380,7 +380,7 @@ func SeedDemoMarketData() {
 	for dayOffset := 6; dayOffset >= 0; dayOffset-- {
 		d := now.AddDate(0, 0, -dayOffset)
 		// Skip weekends
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		dateStr := d.Format("2006-01-02")

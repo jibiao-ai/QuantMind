@@ -37,7 +37,7 @@ func InitDB(cfg *config.Config) {
 
 	for i := 0; i < maxRetries; i++ {
 		DB, err = gorm.Open(dialector, &gorm.Config{
-			Logger: logger.Default.LogMode(logger.Info),
+			Logger: logger.Default.LogMode(logger.Warn),
 		})
 		if err == nil {
 			// Verify the connection is actually alive

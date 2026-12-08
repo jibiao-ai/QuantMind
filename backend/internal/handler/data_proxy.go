@@ -81,6 +81,8 @@ func (h *Handler) GetDataKline(c *gin.Context) {
 		"daily":   "daily",
 		"weekly":  "weekly",
 		"monthly": "monthly",
+		// 分钟K（A/港/美均支持）
+		"1min": "5min", "5min": "5min", "15min": "15min", "30min": "30min", "60min": "60min",
 	}
 
 	freq := freqMap[period]
@@ -94,9 +96,11 @@ func (h *Handler) GetDataKline(c *gin.Context) {
 	}
 
 	proxyToDataService(c, "/kline", map[string]string{
-		"code":  c.Query("code"),
-		"freq":  freq,
-		"count": count,
+		"code":   c.Query("code"),
+		"freq":   freq,
+		"count":  count,
+		"index":  c.Query("index"),
+		"adjust": c.Query("adjust"),
 	})
 }
 
@@ -209,4 +213,57 @@ func (h *Handler) ValidateStockCode(c *gin.Context) {
 
 	log.Printf("[DataProxy] ValidateStock invalid: code=%s", code)
 	c.JSON(http.StatusOK, gin.H{"code": 0, "valid": false, "error": "无效的股票代码"})
+}
+
+// GetDataSearch 股票搜索（A股/港股/美股；腾讯 smartbox → 东财 suggest 兜底）
+func (h *Handler) GetDataSearch(c *gin.Context) {
+	q := c.Query("q")
+	if q == "" {
+		q = c.Query("keyword")
+	}
+	proxyToDataService(c, "/search", map[string]string{"q": q})
+}
+
+// GetDataIndices 指数行情：market=cn|hk|us|all
+func (h *Handler) GetDataIndices(c *gin.Context) {
+	proxyToDataService(c, "/indices", map[string]string{"market": c.DefaultQuery("market", "cn")})
+}
+
+// GetDataFinancials 财务三表（A股/港股）
+func (h *Handler) GetDataFinancials(c *gin.Context) {
+	proxyToDataService(c, "/financial_statements", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataDividend 分红送转（A股/港股）
+func (h *Handler) GetDataDividend(c *gin.Context) {
+	proxyToDataService(c, "/dividend", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataMargin 融资融券：带 code 返回个股明细，不带返回全市场
+func (h *Handler) GetDataMargin(c *gin.Context) {
+	proxyToDataService(c, "/margin", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataBlockTrade 大宗交易
+func (h *Handler) GetDataBlockTrade(c *gin.Context) {
+	proxyToDataService(c, "/block_trade", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataLockup 限售解禁：带 code 为个股历史+未来；不带 code 为全市场未来N天日历
+func (h *Handler) GetDataLockup(c *gin.Context) {
+	if c.Query("code") == "" {
+		proxyToDataService(c, "/lockup_upcoming", map[string]string{"days": c.DefaultQuery("days", "30")})
+		return
+	}
+	proxyToDataService(c, "/lockup_expiry", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataShareholders 股东户数
+func (h *Handler) GetDataShareholders(c *gin.Context) {
+	proxyToDataService(c, "/shareholder_count", map[string]string{"code": c.Query("code")})
+}
+
+// GetDataHealth 数据服务健康状态与各数据源成功/失败统计
+func (h *Handler) GetDataHealth(c *gin.Context) {
+	proxyToDataService(c, "/health", nil)
 }

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -102,11 +104,11 @@ func (h *Handler) GetDashboard(c *gin.Context) {
 
 	response.Success(c, gin.H{
 		"stats": gin.H{
-			"agents":        agentCount,
-			"users":         userCount,
-			"conversations": conversationCount,
-			"stock_quotes":  quoteCount,
-			"audit_logs":    auditCount,
+			"agents":           agentCount,
+			"users":            userCount,
+			"conversations":    conversationCount,
+			"stock_quotes":     quoteCount,
+			"audit_logs":       auditCount,
 			"strategy_signals": signalCount,
 		},
 		"market_sentiment": sentiment,
@@ -177,8 +179,56 @@ func (h *Handler) GetSectorHeat(c *gin.Context) {
 	})
 }
 
+// limitBoardFromService 从数据服务(push2ex池)取涨停/跌停/炸板列表，转为 LimitUpBoard
+func limitBoardFromService(limitType string) []model.LimitUpBoard {
+	path := map[string]string{"limit_up": "/limit_up", "limit_down": "/limit_down", "broken": "/broken_board"}[limitType]
+	if path == "" {
+		return nil
+	}
+	data, err := fetchAkShareJSONTimeout(path, 20*time.Second)
+	if err != nil {
+		return nil
+	}
+	arr, _ := data["stocks"].([]interface{})
+	td := safeString(data, "trade_date")
+	if len(td) == 8 {
+		td = td[:4] + "-" + td[4:6] + "-" + td[6:]
+	}
+	out := make([]model.LimitUpBoard, 0, len(arr))
+	for _, it := range arr {
+		m, ok := it.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		bc := int(safeFloat(m, "limit_times"))
+		if limitType == "limit_up" && bc < 1 {
+			bc = 1
+		}
+		out = append(out, model.LimitUpBoard{
+			Code: safeString(m, "code"), Name: safeString(m, "name"),
+			Price: safeFloat(m, "close"), ChangePct: safeFloat(m, "pct_chg"),
+			LimitType: limitType, BoardCount: bc,
+			FirstTime: safeString(m, "first_time"), LastTime: safeString(m, "last_time"),
+			OpenCount: int(safeFloat(m, "open_times")),
+			Concept:   safeString(m, "tag"), FundAmount: safeFloat(m, "seal_amount") / 1e8,
+			TradeDate: td,
+		})
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].BoardCount != out[j].BoardCount {
+			return out[i].BoardCount > out[j].BoardCount
+		}
+		return out[i].FundAmount > out[j].FundAmount
+	})
+	return out
+}
+
 func (h *Handler) GetLimitUpBoard(c *gin.Context) {
-	date := c.DefaultQuery("date", time.Now().Format("2006-01-02"))
+	dateQ := c.Query("date")
+	date := dateQ
+	if date == "" {
+		date = time.Now().Format("2006-01-02")
+	}
 	limitType := c.DefaultQuery("type", "")
 	query := repository.DB.Where("trade_date = ?", date)
 	if limitType != "" {
@@ -186,6 +236,17 @@ func (h *Handler) GetLimitUpBoard(c *gin.Context) {
 	}
 	var boards []model.LimitUpBoard
 	query.Order("board_count desc, fund_amount desc").Find(&boards)
+
+	// 库中无数据（默认当天/最近交易日）时，实时从数据服务获取
+	if len(boards) == 0 {
+		types := []string{"limit_up", "limit_down", "broken"}
+		if limitType != "" {
+			types = []string{limitType}
+		}
+		for _, t := range types {
+			boards = append(boards, limitBoardFromService(t)...)
+		}
+	}
 	response.Success(c, boards)
 }
 
@@ -201,6 +262,9 @@ func (h *Handler) GetBoardLadder(c *gin.Context) {
 	var boards []model.LimitUpBoard
 	repository.DB.Where("trade_date = ? AND limit_type = ?", date, "limit_up").
 		Order("board_count desc").Find(&boards)
+	if len(boards) == 0 {
+		boards = limitBoardFromService("limit_up")
+	}
 
 	// Build ladder structure
 	ladder := make(map[int][]model.LimitUpBoard)
@@ -227,7 +291,7 @@ func (h *Handler) GetStockQuote(c *gin.Context) {
 	// Try to get from database first (cached)
 	var quote model.StockQuote
 	today := time.Now().Format("2006-01-02")
-	err := repository.DB.Where("code = ? AND trade_date = ?", code, today).
+	err := repository.DB.Where("code = ? AND trade_date = ? AND created_at > ?", code, today, time.Now().Add(-30*time.Second)).
 		Order("created_at desc").First(&quote).Error
 
 	if err == nil {
@@ -235,13 +299,51 @@ func (h *Handler) GetStockQuote(c *gin.Context) {
 		return
 	}
 
-	// Try Tushare first
-	tushareQuote := fetchSingleStockQuoteTushare(code)
-	if tushareQuote != nil && tushareQuote.Price > 0 {
-		tushareQuote.Source = "tushare"
-		tushareQuote.TradeDate = today
-		repository.DB.Create(tushareQuote)
-		response.Success(c, tushareQuote)
+	// Try Tushare first（仅 A 股；港股/美股直接走数据微服务）
+	if isCNCode(code) {
+		tushareQuote := fetchSingleStockQuoteTushare(code)
+		if tushareQuote != nil && tushareQuote.Price > 0 {
+			tushareQuote.Source = "tushare"
+			tushareQuote.TradeDate = today
+			repository.DB.Create(tushareQuote)
+			response.Success(c, tushareQuote)
+			return
+		}
+	}
+
+	// 数据微服务(腾讯→新浪→Yahoo)：服务器可达，字段完整，支持 A/港/美
+	if list, err := fetchServiceDataArray("/quote?codes="+url.QueryEscape(code), 12*time.Second); err == nil && len(list) > 0 {
+		if d, ok := list[0].(map[string]interface{}); ok && safeFloat(d, "price") > 0 {
+			src := safeString(d, "source")
+			if src == "" {
+				src = "tencent"
+			}
+			q := &model.StockQuote{
+				Code:      code,
+				Name:      safeString(d, "name"),
+				Price:     safeFloat(d, "price"),
+				Change:    safeFloat(d, "change"),
+				ChangePct: safeFloat(d, "change_pct"),
+				Volume:    safeFloat(d, "volume"),
+				Amount:    safeFloat(d, "amount") * 10000,
+				High:      safeFloat(d, "high"),
+				Low:       safeFloat(d, "low"),
+				Open:      safeFloat(d, "open"),
+				PreClose:  safeFloat(d, "pre_close"),
+				Turnover:  safeFloat(d, "turnover_rate"),
+				PE:        safeFloat(d, "pe_ttm"),
+				PB:        safeFloat(d, "pb"),
+				MarketCap: safeFloat(d, "mcap_yi") * 1e8,
+				Source:    src,
+				TradeDate: today,
+			}
+			repository.DB.Create(q)
+			response.Success(c, q)
+			return
+		}
+	}
+	if !isCNCode(code) {
+		response.InternalError(c, "获取行情数据失败: 所有数据源均无返回（"+code+"）")
 		return
 	}
 
@@ -271,8 +373,27 @@ func (h *Handler) GetKLine(c *gin.Context) {
 	}
 
 	var klines []model.KLineData
-	repository.DB.Where("code = ? AND period = ?", code, period).
-		Order("trade_date desc").Limit(limit).Find(&klines)
+	if isCNCode(code) {
+		repository.DB.Where("code = ? AND period = ?", code, period).
+			Order("trade_date desc").Limit(limit).Find(&klines)
+	}
+
+	// 本地库没有K线时，实时从数据微服务(腾讯)获取
+	if len(klines) == 0 {
+		if r := klineFromDataService(code, period, limit); r != nil {
+			if arr, ok := r["klines"].([]gin.H); ok {
+				out := make([]gin.H, 0, len(arr))
+				for i := len(arr) - 1; i >= 0; i-- { // 与 DB 查询一致：日期倒序
+					k := arr[i]
+					out = append(out, gin.H{"code": code, "period": period, "trade_date": k["date"],
+						"open": k["open"], "close": k["close"], "high": k["high"], "low": k["low"],
+						"volume": k["volume"], "amount": k["amount"]})
+				}
+				response.Success(c, out)
+				return
+			}
+		}
+	}
 
 	response.Success(c, klines)
 }

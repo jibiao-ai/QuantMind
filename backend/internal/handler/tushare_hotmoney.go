@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -51,7 +50,7 @@ func hotMoneySchedulerRun() {
 	now := time.Now().In(loc)
 
 	// Skip weekends
-	if now.Weekday() == time.Saturday || now.Weekday() == time.Sunday {
+	if !isTradingDay(now) {
 		return
 	}
 
@@ -108,7 +107,7 @@ func BackfillHotMoneyData(days int) {
 
 	for i := 0; i < days*2 && filled < days; i++ {
 		d := now.AddDate(0, 0, -i)
-		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		if !isTradingDay(d) {
 			continue
 		}
 		tradeDate := d.Format("20060102")
@@ -187,14 +186,7 @@ func fetchAndSaveDragonTigerFromAkShare(tradeDate string) bool {
 			continue
 		}
 		// Convert code to ts_code format (000001 -> 000001.SZ)
-		tsCode := code
-		if !strings.Contains(code, ".") {
-			if strings.HasPrefix(code, "6") {
-				tsCode = code + ".SH"
-			} else {
-				tsCode = code + ".SZ"
-			}
-		}
+		tsCode := codeToTsCode(code)
 
 		items = append(items, TsDragonTiger{
 			TradeDate:    tradeDate,
@@ -240,14 +232,7 @@ func fetchAndSaveDragonTigerFromAkShare(tradeDate string) bool {
 		instItems := make([]TsDragonTigerInst, 0, len(result.Data.Institutions))
 		for _, inst := range result.Data.Institutions {
 			code := safeStringFromMap(inst, "code")
-			tsCode := code
-			if !strings.Contains(code, ".") {
-				if strings.HasPrefix(code, "6") {
-					tsCode = code + ".SH"
-				} else {
-					tsCode = code + ".SZ"
-				}
-			}
+			tsCode := codeToTsCode(code)
 			instItems = append(instItems, TsDragonTigerInst{
 				TradeDate: tradeDate,
 				TsCode:    tsCode,
@@ -318,7 +303,7 @@ func (h *Handler) GetHotMoneyBoard(c *gin.Context) {
 			now := time.Now()
 			for i := 1; i <= 7; i++ {
 				d := now.AddDate(0, 0, -i)
-				if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+				if !isTradingDay(d) {
 					continue
 				}
 				candidate := d.Format("20060102")
@@ -518,12 +503,12 @@ func (h *Handler) GetHotMoneyBoard(c *gin.Context) {
 			amt = s.SellAmt
 		}
 		scrollList = append(scrollList, gin.H{
-			"trader":  s.TraderName,
-			"stock":   s.StockName,
-			"code":    s.StockCode,
-			"action":  action,
-			"amount":  amt,
-			"net_amt": s.NetAmt,
+			"trader":   s.TraderName,
+			"stock":    s.StockName,
+			"code":     s.StockCode,
+			"action":   action,
+			"amount":   amt,
+			"net_amt":  s.NetAmt,
 			"is_known": s.IsKnown,
 		})
 	}

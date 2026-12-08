@@ -3,6 +3,7 @@ import { getStockQuote, getTrendChart, getChipDistribution, getStockFundFlow } f
 import { Search, TrendingUp, RefreshCw, Database, BarChart3, Activity } from 'lucide-react'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid, Cell } from 'recharts'
 import toast from 'react-hot-toast'
+import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
 const SOURCES = [
   { key: 'eastmoney', label: '东方财富', color: '#513CC8' },
@@ -23,7 +24,8 @@ export default function RealtimePage() {
 
   const fetchQuote = async () => {
     if (!code) { toast.error('请输入股票代码'); return }
-    const cleanCode = code.replace(/\D/g, '')
+    const { code: cleanCode, valid } = normalizeStockCode(code)
+    if (!valid) { toast.error(`请输入正确的股票代码（${STOCK_CODE_HINT}）`); return }
     setLoading(true)
     try {
       const res = await getStockQuote({ code: cleanCode, source })
@@ -78,7 +80,7 @@ export default function RealtimePage() {
             <input
               type="text" value={code} onChange={e => setCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && fetchQuote()}
-              placeholder="输入股票代码 如 600519、000001、300750"
+              placeholder="输入股票代码 如 600519、h01164、AAPL"
               className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none text-sm"
             />
           </div>

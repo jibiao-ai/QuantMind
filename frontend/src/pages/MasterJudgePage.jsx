@@ -4,6 +4,7 @@ import {
   Search, Loader2, Lightbulb, TrendingUp, TrendingDown, Minus,
   Clock, BarChart3, Shield, Zap, Users, Activity, History, X
 } from 'lucide-react'
+import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 import toast from 'react-hot-toast'
 
 // ==================== 65位投资大师数据 ====================
@@ -537,8 +538,8 @@ export default function MasterJudgePage() {
   }
 
   const runAnalysis = async () => {
-    const code = stockCode.replace(/\D/g, '')
-    if (!code || code.length !== 6) { toast.error('请输入6位股票代码'); return }
+    const { code, valid } = normalizeStockCode(stockCode)
+    if (!valid) { toast.error(`请输入正确的股票代码（${STOCK_CODE_HINT}）`); return }
 
     setAnalyzing(true); setProgress(0); setTimeline([]); setVerdicts({}); setResult(null); setCurrentStep(0)
     const analysisSteps = [
@@ -622,7 +623,7 @@ export default function MasterJudgePage() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input type="text" value={stockCode} onChange={e => setStockCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && runAnalysis()}
-                placeholder="输入6位股票代码"
+                placeholder="输入股票代码 如 600519 / h01164 / AAPL"
                 className="pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/20 focus:outline-none w-48 md:w-56" />
             </div>
             <button onClick={runAnalysis}
