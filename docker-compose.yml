@@ -157,6 +157,8 @@ services:
     container_name: quantmind-frontend
     ports:
       - "80:80"
+    volumes:
+      - ./downloads:/usr/share/nginx/html/downloads:ro
     depends_on:
       - backend
     networks:

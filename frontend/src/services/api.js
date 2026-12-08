@@ -18,7 +18,9 @@ export const normalizeServerUrl = (raw) => {
   if (!/^https?:\/\//i.test(v)) v = 'http://' + v
   return v.replace(/\/api$/i, '')
 }
-export const getServerUrl = () => localStorage.getItem(SERVER_KEY) || ''
+// 客户端构建时可通过 VITE_DEFAULT_SERVER_URL 预置默认服务器地址（用户仍可在登录页修改）
+const DEFAULT_SERVER = import.meta.env.VITE_DEFAULT_SERVER_URL || ''
+export const getServerUrl = () => localStorage.getItem(SERVER_KEY) || DEFAULT_SERVER
 export const setServerUrl = (url) => localStorage.setItem(SERVER_KEY, normalizeServerUrl(url))
 export const getApiBase = () => (isClientApp() ? `${getServerUrl()}/api` : '/api')
 

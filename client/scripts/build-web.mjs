@@ -8,7 +8,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const frontend = resolve(root, '..', 'frontend')
 const out = resolve(root, 'web')
 
-const run = (cmd) => execSync(cmd, { cwd: frontend, stdio: 'inherit', env: { ...process.env, CLIENT_BUILD: '1' } })
+// 默认连接生产环境；可用环境变量 QUANTMIND_SERVER_URL 覆盖（例如私有化部署）
+const defaultServer = process.env.QUANTMIND_SERVER_URL || 'http://www.quantmind.ltd'
+const run = (cmd) => execSync(cmd, {
+  cwd: frontend, stdio: 'inherit',
+  env: { ...process.env, CLIENT_BUILD: '1', VITE_DEFAULT_SERVER_URL: defaultServer },
+})
+console.log('[build-web] 默认服务器地址 =', defaultServer)
 
 if (!existsSync(resolve(frontend, 'node_modules'))) run('npm ci --no-audit --no-fund')
 run('npm run build')

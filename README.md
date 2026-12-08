@@ -523,7 +523,18 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 ## 桌面 / 安卓客户端
 
-`client/` 目录提供 **Windows（.exe 安装包）、macOS（.dmg，通用架构）、Android（.apk）** 客户端。客户端是「瘦客户端」：不内置后端，启动后在**登录页填写服务器地址**（如 `http://192.168.1.10` 或 `https://quant.example.com`），点「测试」校验（请求 `GET /api/health`）后用账号登录；地址会本地保存。
+`client/` 目录提供 **Windows、macOS、Android** 客户端。客户端是「瘦客户端」：不内置后端，登录页的「服务器地址」默认预置为生产站 `http://www.quantmind.ltd`（构建时通过环境变量 `QUANTMIND_SERVER_URL` 可改），也可手动修改并点「测试」校验（请求 `GET /api/health`），地址会本地保存。
+
+**生产站直接下载**（由 nginx 提供 `/downloads/`，文件放在服务器 `/root/astock/downloads/`，同目录有 `SHA256SUMS.txt`）：
+
+| 平台 | 文件 |
+|---|---|
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-mac-arm64.zip` |
+
+> Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
 **获取安装包（GitHub Actions 流水线，需你手动启用一次）**：
 流水线文件在 `client/ci/client-release.yml`。因自动推送使用的 GitHub App 没有 `workflows` 权限，无法由它写入 `.github/workflows/`，请你本地执行一次：
@@ -538,8 +549,10 @@ mkdir -p .github/workflows && cp client/ci/client-release.yml .github/workflows/
 
 ```bash
 cd client && npm ci
-npm run dist:win        # 需在 Windows 上执行 -> release/*.exe
-npm run dist:mac        # 需在 macOS 上执行 -> release/*.dmg
+npm run dist:win:portable   # 任意系统 -> release/*-win-x64-portable.exe
+npm run dist:mac:zip        # 任意系统 -> release/*-mac-{x64,arm64}.zip
+npm run dist:win        # NSIS 安装包，需在 Windows（或带 wine 的 Linux）上执行
+npm run dist:mac        # .dmg，需在 macOS 上执行
 npm run android:init    # 首次：生成 Android 工程（需 JDK17 + Android SDK）
 npm run android:apk     # -> android/app/build/outputs/apk/debug/app-debug.apk
 npm run electron        # 本机直接运行桌面端调试（先 npm run build:web）
@@ -768,6 +781,7 @@ docker-compose up -d
 - docker-compose 新增 `akshare-mcp` 服务（及可选 `china-stock-mcp`）
 - 新增 Windows / macOS / Android 客户端（登录页配置服务器地址）及 GitHub Actions 构建发布流水线
 - 新增公开接口 `GET /api/health`
+- 生产部署（docker compose）：frontend 挂载 `./downloads` 并通过 `/downloads/` 提供客户端安装包下载
 
 ### v2.1（2026-05-03）
 
