@@ -239,6 +239,9 @@ export default function DashboardPage() {
   const loadData = async () => {
     setLoading(true)
     setMoneyflowPage(1)
+    // 切换日期时先清空上一个日期的大盘速览，避免加载期间(历史日期首次约 5~15 秒)仍显示旧数据，
+    // 让人误以为"换了日期数据没变"
+    setOverview(null)
     try {
       const [dashRes, conceptRes, sectorFlowRes, conceptFlowRes, sectorHeatRes,
              overviewRes, tsStatsRes, tsLimitRes, tsStepRes, tsMoneyflowRes] = await Promise.all([
