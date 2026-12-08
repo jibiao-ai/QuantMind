@@ -129,9 +129,8 @@ services:
       - 223.5.5.5
       - 8.8.8.8
 
-  # china-stock-mcp: https://github.com/xinkuang/china-stock-mcp  （可选：docker compose --profile extra up -d）
+  # china-stock-mcp: https://github.com/xinkuang/china-stock-mcp  （A/B/H 股，免 Token，默认启用）
   china-stock-mcp:
-    profiles: ["extra"]
     build:
       context: ./backend/mcp_service
       dockerfile: Dockerfile
@@ -142,6 +141,25 @@ services:
     container_name: quantmind-china-stock-mcp
     expose:
       - "8081"
+    networks:
+      - quantmind-net
+    restart: unless-stopped
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
+
+  # tushare-mcp-server: https://pypi.org/project/tushare-mcp-server/ （社区版仅 stdio，用 mcp-proxy 桥接成 HTTP）
+  # 需要 TUSHARE_TOKEN：在服务器 .env 里写 TUSHARE_TOKEN=xxx（.env 已被 gitignore，不会入库）
+  tushare-mcp:
+    build:
+      context: ./backend/mcp_service
+      dockerfile: Dockerfile.tushare
+      network: host
+    container_name: quantmind-tushare-mcp
+    environment:
+      TUSHARE_TOKEN: "${TUSHARE_TOKEN:-}"
+    expose:
+      - "8000"
     networks:
       - quantmind-net
     restart: unless-stopped

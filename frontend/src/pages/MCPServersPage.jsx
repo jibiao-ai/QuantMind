@@ -271,7 +271,22 @@ export default function MCPServersPage() {
                   <p className="text-xs text-gray-500 mt-1">{s.description}</p>
                   <p className="text-xs text-gray-400 mt-1 font-mono break-all">{s.url}</p>
                   {s.status === 'online' && <p className="text-xs text-gray-400 mt-0.5">{s.server_info} · {s.tool_count} 个工具</p>}
-                  {s.status === 'offline' && s.last_error && <p className="text-xs text-red-500 mt-0.5 break-all">{s.last_error}</p>}
+                  {s.status === 'offline' && s.last_error && (() => {
+                    // 需要 OAuth 授权的服务（如富途官方托管 MCP）：给出可操作的提示，而不是一串 401 JSON
+                    const m = s.last_error.match(/"authorization_url":"([^"]+)"/)
+                    if (/HTTP 401/.test(s.last_error) && m) {
+                      return (
+                        <div className="text-xs mt-1 p-2 rounded-lg bg-amber-50 text-amber-700 leading-relaxed">
+                          该服务需要你自己的授权令牌（OAuth）。请先在
+                          <a href={m[1]} target="_blank" rel="noreferrer" className="underline mx-1">富途授权页</a>
+                          完成授权，拿到 Bearer Token 后，点右侧「编辑」，在请求头里填
+                          <code className="mx-1 px-1 bg-amber-100 rounded">Authorization: Bearer 你的令牌</code>
+                          再点「检测」。未授权前保持离线属正常现象。
+                        </div>
+                      )
+                    }
+                    return <p className="text-xs text-red-500 mt-0.5 break-all">{s.last_error}</p>
+                  })()}
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button onClick={() => test(s)} disabled={testing === s.id} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50">

@@ -775,6 +775,13 @@ docker-compose up -d
 
 ## 版本记录
 
+### v2.3
+
+- MCP 数据源：生产环境 akshare-one-mcp / china-stock-mcp(30 工具) / tushare-mcp-server(48 工具) 均在线；tushare 社区版仅支持 stdio，通过 `backend/mcp_service/Dockerfile.tushare`（mcp-proxy 桥接，并修复上游缺依赖 six、缺 tools capability、Host 校验 421 等问题）转成 HTTP
+- china-stock-mcp 默认启用（不再需要 `--profile extra`）；tushare-mcp 的 `TUSHARE_TOKEN` 从服务器 `.env` 注入（`.env` 已 gitignore）
+- 富途官方托管 MCP 需用户自己的 OAuth Bearer Token，未授权时页面给出授权指引而非原始 401
+- 新增「客户端下载」页面（侧边栏「客户端」分组），提供 Android / Windows / macOS 安装包下载，自动显示文件大小与 SHA-256
+
 ### v2.2
 
 - 新增 MCP 数据源：内置 Go 版 MCP(Streamable HTTP) 客户端，默认接入 akshare-one-mcp，提供管理页、工具浏览、调试台与行情便捷接口

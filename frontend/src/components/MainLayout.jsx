@@ -25,6 +25,7 @@ import XiaofanSelectPage from '../pages/XiaofanSelectPage'
 import JinCeCompassPage from '../pages/JinCeCompassPage'
 import InvestmentNewsPage from '../pages/InvestmentNewsPage'
 import MCPServersPage from '../pages/MCPServersPage'
+import ClientDownloadPage from '../pages/ClientDownloadPage'
 import { Menu } from 'lucide-react'
 
 const pageMap = {
@@ -41,6 +42,7 @@ const pageMap = {
   'jince-compass': JinCeCompassPage,
   'investment-news': InvestmentNewsPage,
   'mcp-servers': MCPServersPage,
+  'client-download': ClientDownloadPage,
   // === AI智能体功能已隐藏（暂时关闭） ===
   // 'smart-ask': () => <ChatPage agentType="smart_ask" />,
   // 'smart-diagnose': () => <ChatPage agentType="smart_diagnose" />,
@@ -72,6 +74,7 @@ const pageTitles = {
   'jince-compass': '金策罗盘',
   'investment-news': '投资资讯',
   'mcp-servers': 'MCP数据源',
+  'client-download': '客户端下载',
   'stock-picks': '今日推荐',
   'users': '用户管理',
   'audit-logs': '审计日志',

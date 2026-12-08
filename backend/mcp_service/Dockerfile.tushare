@@ -1,0 +1,24 @@
+# tushare-mcp-server（社区版，仅支持 stdio）→ 通过 mcp-proxy 桥接为 Streamable HTTP。
+#   https://pypi.org/project/tushare-mcp-server/   (入口 tushare-mcp，需要 TUSHARE_TOKEN)
+# 已知问题与处理（均已实测）：
+#   1) 包漏声明依赖 six/setuptools           -> 额外安装
+#   2) 包初始化时 capabilities={} 导致 tools/list 返回 "Method not found" -> 构建时 sed 补上 tools 能力
+#   3) mcp 2.x 与 mcp-proxy 不兼容            -> 固定 mcp<2
+#   4) mcp-proxy 默认做 Host 校验，容器间用服务名访问会 421 -> --allowed-host
+FROM python:3.12-slim
+
+ARG PIP_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+ENV PYTHONUNBUFFERED=1 MCP_PORT=8000
+
+RUN pip install --no-cache-dir -i ${PIP_INDEX} "mcp>=1.30,<2" mcp-proxy tushare-mcp-server six setuptools \
+ && SRV="$(python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')/server.py" \
+ && sed -i 's/capabilities={}/capabilities=types.ServerCapabilities(tools=types.ToolsCapability(listChanged=False))/' "$SRV" \
+ && grep -q "ToolsCapability" "$SRV"
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=8s --retries=5 --start-period=30s \
+  CMD python -c "import urllib.request,json;r=urllib.request.Request('http://127.0.0.1:8000/mcp',data=json.dumps({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'hc','version':'1'}}}).encode(),headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'});urllib.request.urlopen(r,timeout=6)" || exit 1
+
+# TUSHARE_TOKEN 由 compose 注入，--pass-environment 让 stdio 子进程继承
+CMD ["mcp-proxy", "--transport", "streamablehttp", "--host", "0.0.0.0", "--port", "8000", "--pass-environment", "--allowed-host", "tushare-mcp:8000", "--allowed-host", "tushare-mcp", "--", "tushare-mcp"]
