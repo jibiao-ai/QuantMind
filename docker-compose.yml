@@ -65,6 +65,8 @@ services:
       ADMIN_USER: admin
       ADMIN_PASSWORD: "Admin@2026!"
       AKSHARE_SERVICE_URL: "http://akshare:9090"
+      # MCP 数据源（开源社区 akshare-one-mcp，Streamable HTTP）
+      MCP_AKSHARE_URL: "http://akshare-mcp:8081/mcp"
     ports:
       - "8080:8080"
     depends_on:
@@ -74,6 +76,8 @@ services:
         condition: service_healthy
       akshare:
         condition: service_healthy
+      akshare-mcp:
+        condition: service_started   # MCP 不可用不应阻塞主服务，页面里会显示离线状态
     networks:
       - quantmind-net
     restart: unless-stopped
@@ -103,6 +107,47 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  # ===== MCP 数据源（开源社区）=====
+  # akshare-one-mcp: https://github.com/zwldarren/akshare-one-mcp  （默认启用，免 Token）
+  # 仅在内部网络暴露 8081，不映射到宿主机：MCP 本身没有鉴权，统一由后端 /api/mcp/* 代理并做 JWT 校验。
+  akshare-mcp:
+    build:
+      context: ./backend/mcp_service
+      dockerfile: Dockerfile
+      network: host
+      args:
+        PACKAGE: akshare-one-mcp
+        ENTRY: akshare-one-mcp
+    container_name: quantmind-akshare-mcp
+    expose:
+      - "8081"
+    networks:
+      - quantmind-net
+    restart: unless-stopped
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
+
+  # china-stock-mcp: https://github.com/xinkuang/china-stock-mcp  （可选：docker compose --profile extra up -d）
+  china-stock-mcp:
+    profiles: ["extra"]
+    build:
+      context: ./backend/mcp_service
+      dockerfile: Dockerfile
+      network: host
+      args:
+        PACKAGE: china-stock-mcp
+        ENTRY: python -m china_stock_mcp
+    container_name: quantmind-china-stock-mcp
+    expose:
+      - "8081"
+    networks:
+      - quantmind-net
+    restart: unless-stopped
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
 
   frontend:
     build:

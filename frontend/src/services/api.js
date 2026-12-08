@@ -1,5 +1,36 @@
 import axios from 'axios'
 
+// ===== 运行环境 =====
+// Web：同源 /api（nginx / vite 代理）
+// 客户端（Windows/macOS Electron、Android Capacitor）：页面来自本地文件，
+// API 必须指向用户在登录页填写的「服务器地址」。
+export const isClientApp = () =>
+  typeof window !== 'undefined' &&
+  (!!window.electronAPI ||
+    !!window.Capacitor?.isNativePlatform?.() ||
+    window.location.protocol === 'file:')
+
+const SERVER_KEY = 'server_url'
+
+export const normalizeServerUrl = (raw) => {
+  let v = (raw || '').trim().replace(/\/+$/, '')
+  if (!v) return ''
+  if (!/^https?:\/\//i.test(v)) v = 'http://' + v
+  return v.replace(/\/api$/i, '')
+}
+export const getServerUrl = () => localStorage.getItem(SERVER_KEY) || ''
+export const setServerUrl = (url) => localStorage.setItem(SERVER_KEY, normalizeServerUrl(url))
+export const getApiBase = () => (isClientApp() ? `${getServerUrl()}/api` : '/api')
+
+// 校验服务器地址：请求 /api/health（公开接口）
+export const checkServer = async (rawUrl) => {
+  const base = normalizeServerUrl(rawUrl)
+  if (!base) throw new Error('请输入服务器地址')
+  const res = await axios.get(`${base}/api/health`, { timeout: 8000 })
+  if (res.data?.service !== 'quantmind') throw new Error('该地址不是 QuantMind 服务')
+  return base
+}
+
 const api = axios.create({
   baseURL: '/api',
   timeout: 60000,
@@ -7,6 +38,8 @@ const api = axios.create({
 })
 
 api.interceptors.request.use(config => {
+  // 每次请求动态取地址：客户端改了服务器地址无需重启
+  config.baseURL = getApiBase()
   const token = localStorage.getItem('token')
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
@@ -15,9 +48,15 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(
   res => res.data,
   err => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && !String(err.config?.url || '').includes('/login')) {
       localStorage.removeItem('token')
-      window.location.href = '/login'
+      localStorage.removeItem('user')
+      if (isClientApp()) {
+        window.location.hash = '#/login'
+        window.location.reload()
+      } else {
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(err)
   }
@@ -181,5 +220,19 @@ export const getInvestmentNews = (params) => api.get('/news/investment', { param
 export const getInvestmentHighlights = (params) => api.get('/news/investment/highlights', { params })
 export const getNewsDates = () => api.get('/news/investment/dates')
 export const refreshInvestmentNews = () => api.post('/news/investment/refresh')
+
+// MCP 数据源 (akshare-one-mcp 等开源社区 MCP 服务)
+export const listMCPServers = () => api.get('/mcp/servers')
+export const createMCPServer = (data) => api.post('/mcp/servers', data)
+export const updateMCPServer = (id, data) => api.put(`/mcp/servers/${id}`, data)
+export const deleteMCPServer = (id) => api.delete(`/mcp/servers/${id}`)
+export const testMCPServer = (id) => api.post(`/mcp/servers/${id}/test`)
+export const listMCPTools = (id) => api.get(`/mcp/servers/${id}/tools`)
+export const callMCPTool = (id, data) => api.post(`/mcp/servers/${id}/call`, data, { timeout: 120000 })
+export const getMCPRealtime = (params) => api.get('/mcp/market/realtime', { params })
+export const getMCPHist = (params) => api.get('/mcp/market/hist', { params })
+export const getMCPNews = (params) => api.get('/mcp/market/news', { params })
+export const getMCPValuation = (params) => api.get('/mcp/market/valuation', { params })
+export const getMCPFinancial = (params) => api.get('/mcp/market/financial', { params })
 
 export default api

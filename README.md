@@ -490,6 +490,68 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 ---
 
+## MCP 数据源（开源社区）
+
+平台内置 MCP（Model Context Protocol）客户端，以 **Streamable HTTP** 接入开源社区的 A 股行情 MCP 服务。侧边栏「数据源 → MCP数据源」可管理服务、浏览工具、在调试台直接调用。
+
+| 服务 | 仓库 | 状态 | 说明 |
+|------|------|------|------|
+| **akshare-one-mcp** | [zwldarren/akshare-one-mcp](https://github.com/zwldarren/akshare-one-mcp) | **默认内置并启用** | 免 Token。历史K线、实时行情、新闻、财报、估值、30+ 技术指标。已实测 10 个工具可用 |
+| china-stock-mcp | [xinkuang/china-stock-mcp](https://github.com/xinkuang/china-stock-mcp) | 可选 | 基于 akshare-one，A/B/H 股。`docker compose --profile extra up -d china-stock-mcp` |
+| tushare-mcp-server | [erwanjun/tushare-mcp-server](https://github.com/erwanjun/tushare-mcp-server) | 需自行桥接 | 该项目只有 stdio(npx) 模式，需用 mcp-proxy / supergateway 转成 HTTP 后在页面添加；需 `TUSHARE_TOKEN` |
+| 富途官方托管 MCP | `https://mcp.futunn.com/mcp` | 需授权 | OAuth/Token 授权，125 个工具（行情+账户+下单）。默认模拟盘，真实下单需显式 `env=real` |
+
+> 清单中的 `yunjie/astock-mcp-server` 在 GitHub 上不存在（404），PyPI 也无同名包，因此**未接入**。
+
+**部署**：`docker compose up -d` 会同时启动 `akshare-mcp` 容器（仅内网暴露 8081，不映射宿主机；MCP 本身无鉴权，统一由后端 `/api/mcp/*` 做 JWT 校验后代理）。
+
+**行情便捷接口**（登录后可用，走默认行情 MCP）：
+
+| 接口 | 参数 |
+|------|------|
+| `GET /api/mcp/market/realtime` | `symbol` |
+| `GET /api/mcp/market/hist` | `symbol` `interval` `adjust` `recent_n` `indicators=MACD,RSI` |
+| `GET /api/mcp/market/news` | `symbol` `recent_n` |
+| `GET /api/mcp/market/valuation` | `symbol` `recent_n` |
+| `GET /api/mcp/market/financial` | `symbol` `type=metrics\|balance\|income\|cashflow` |
+
+**管理接口**：`GET /api/mcp/servers`、`POST /api/mcp/servers/:id/test`、`GET /api/mcp/servers/:id/tools`（登录用户）；增删改与 `POST /api/mcp/servers/:id/call` 调试台**仅管理员**（调试台可触达交易类工具，且服务地址由管理员配置，需防范 SSRF/误下单）。请求头里的鉴权 Token 只存后端，接口不回传明文。
+
+**环境变量**：`MCP_AKSHARE_URL`（默认 `http://127.0.0.1:8081/mcp`；docker-compose 已设为 `http://akshare-mcp:8081/mcp`）。
+
+---
+
+## 桌面 / 安卓客户端
+
+`client/` 目录提供 **Windows（.exe 安装包）、macOS（.dmg，通用架构）、Android（.apk）** 客户端。客户端是「瘦客户端」：不内置后端，启动后在**登录页填写服务器地址**（如 `http://192.168.1.10` 或 `https://quant.example.com`），点「测试」校验（请求 `GET /api/health`）后用账号登录；地址会本地保存。
+
+**获取安装包（GitHub Actions 流水线，需你手动启用一次）**：
+流水线文件在 `client/ci/client-release.yml`。因自动推送使用的 GitHub App 没有 `workflows` 权限，无法由它写入 `.github/workflows/`，请你本地执行一次：
+
+```bash
+mkdir -p .github/workflows && cp client/ci/client-release.yml .github/workflows/ && git add .github && git commit -m "ci: 启用客户端构建" && git push
+```
+
+启用后：Actions → `Build Clients` → 手动运行，在 Artifacts 下载 `.exe` / `.dmg` / `.apk`；或推送 tag（如 `v2.0.0`）自动构建并发布到 Release。
+
+**本地打包**（需 Node 20+）：
+
+```bash
+cd client && npm ci
+npm run dist:win        # 需在 Windows 上执行 -> release/*.exe
+npm run dist:mac        # 需在 macOS 上执行 -> release/*.dmg
+npm run android:init    # 首次：生成 Android 工程（需 JDK17 + Android SDK）
+npm run android:apk     # -> android/app/build/outputs/apk/debug/app-debug.apk
+npm run electron        # 本机直接运行桌面端调试（先 npm run build:web）
+```
+
+**说明与限制**：
+- 安装包**未做代码签名**：Windows 会出现 SmartScreen 提示，macOS 首次需「右键 → 打开」；APK 为 debug 签名，可直接侧载安装，上架应用商店需自行配置正式签名。
+- 自建服务常用 `http://IP`，Android 已开启明文 HTTP；公网使用建议配 HTTPS。
+- 服务端 CORS 目前为 `*`，客户端（`file://` / Capacitor）可直接跨域访问。
+
+---
+
 ## API 接口文档
 
 ### 认证
@@ -699,6 +761,13 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.2
+
+- 新增 MCP 数据源：内置 Go 版 MCP(Streamable HTTP) 客户端，默认接入 akshare-one-mcp，提供管理页、工具浏览、调试台与行情便捷接口
+- docker-compose 新增 `akshare-mcp` 服务（及可选 `china-stock-mcp`）
+- 新增 Windows / macOS / Android 客户端（登录页配置服务器地址）及 GitHub Actions 构建发布流水线
+- 新增公开接口 `GET /api/health`
 
 ### v2.1（2026-05-03）
 

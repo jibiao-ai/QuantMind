@@ -38,6 +38,10 @@ func main() {
 	// Migrate Investment News models
 	handler.AutoMigrateNewsModels(repository.DB)
 
+	// Migrate MCP data source registry + seed built-in akshare-one-mcp
+	handler.AutoMigrateMCPModels(repository.DB)
+	handler.SeedMCPServers()
+
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
 
@@ -81,6 +85,10 @@ func main() {
 
 	// Public routes
 	r.POST("/api/login", h.Login)
+	// 健康检查：桌面/安卓客户端登录页用它校验「服务器地址」是否可用（不含敏感信息）
+	r.GET("/api/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "quantmind", "time": time.Now().Unix()})
+	})
 
 	// Authenticated routes
 	auth := r.Group("/api")
@@ -168,6 +176,16 @@ func main() {
 		auth.GET("/news/investment/dates", h.GetNewsDates)
 		auth.POST("/news/investment/refresh", h.RefreshInvestmentNews)
 
+		// MCP 数据源 (开源社区 MCP 服务接入: akshare-one-mcp 等)
+		auth.GET("/mcp/servers", h.ListMCPServers)
+		auth.GET("/mcp/servers/:id/tools", h.ListMCPTools)
+		auth.POST("/mcp/servers/:id/test", h.TestMCPServer)
+		auth.GET("/mcp/market/realtime", h.MCPRealtime)
+		auth.GET("/mcp/market/hist", h.MCPHist)
+		auth.GET("/mcp/market/news", h.MCPNews)
+		auth.GET("/mcp/market/valuation", h.MCPValuation)
+		auth.GET("/mcp/market/financial", h.MCPFinancial)
+
 		// Today's stock picks (all users can read)
 		auth.GET("/stock-picks/today", h.GetTodayPicks)
 
@@ -236,6 +254,12 @@ func main() {
 			admin.PUT("/users/:id", h.UpdateUser)
 			admin.DELETE("/users/:id", h.DeleteUser)
 			admin.GET("/audit-logs", h.GetAuditLogs)
+
+			// MCP 服务管理 + 调试台 (admin only: 含 SSRF/下单风险)
+			admin.POST("/mcp/servers", h.CreateMCPServer)
+			admin.PUT("/mcp/servers/:id", h.UpdateMCPServer)
+			admin.DELETE("/mcp/servers/:id", h.DeleteMCPServer)
+			admin.POST("/mcp/servers/:id/call", h.CallMCPTool)
 
 			// System settings (admin only)
 			admin.GET("/settings", h.GetSystemSettings)

@@ -1,0 +1,12 @@
+{
+  "appId": "ai.quantmind.client",
+  "appName": "QuantMind",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

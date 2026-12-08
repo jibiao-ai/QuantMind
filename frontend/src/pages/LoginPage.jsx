@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { login } from '../services/api'
+import { login, isClientApp, getServerUrl, setServerUrl, checkServer } from '../services/api'
 import useStore from '../store/useStore'
 import toast from 'react-hot-toast'
-import { Lock, User, Eye, EyeOff } from 'lucide-react'
+import { Lock, User, Eye, EyeOff, Server, CheckCircle2 } from 'lucide-react'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -12,9 +12,29 @@ export default function LoginPage() {
   const [showPwd, setShowPwd] = useState(false)
   const { setAuth } = useStore()
   const navigate = useNavigate()
+  const client = isClientApp()
+  const [serverUrl, setServerInput] = useState(getServerUrl())
+  const [serverOk, setServerOk] = useState(false)
+  const [checking, setChecking] = useState(false)
+
+  const verifyServer = async () => {
+    setChecking(true)
+    try {
+      const base = await checkServer(serverUrl)
+      setServerUrl(base); setServerInput(base); setServerOk(true)
+      toast.success('服务器连接正常')
+      return true
+    } catch (err) {
+      setServerOk(false)
+      toast.error(err.message === '请输入服务器地址' || err.message?.startsWith('该地址')
+        ? err.message : '无法连接服务器，请检查地址、网络与端口')
+      return false
+    } finally { setChecking(false) }
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
+    if (client && !serverOk && !(await verifyServer())) return
     if (!username || !password) { toast.error('请输入用户名和密码'); return }
     setLoading(true)
     try {
@@ -73,6 +93,26 @@ export default function LoginPage() {
           style={{ boxShadow: '0 20px 60px rgba(81,60,200,0.08), 0 4px 16px rgba(0,0,0,0.04)' }}>
           <h2 className="text-xl font-semibold mb-6 text-center text-gray-900">登录系统</h2>
           <form onSubmit={handleLogin}>
+            {client && (
+              <div className="mb-4">
+                <label className="block text-sm text-gray-500 mb-2">服务器地址</label>
+                <div className="relative flex gap-2">
+                  <div className="relative flex-1">
+                    <Server size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="text" value={serverUrl} inputMode="url" autoCapitalize="off" autoCorrect="off"
+                      onChange={e => { setServerInput(e.target.value); setServerOk(false) }}
+                      placeholder="如 http://192.168.1.10 或 https://quant.example.com"
+                      className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none transition text-sm"
+                    />
+                  </div>
+                  <button type="button" onClick={verifyServer} disabled={checking}
+                    className="px-3 rounded-xl text-sm border border-[#513CC8] text-[#513CC8] hover:bg-[#F0EDFA] disabled:opacity-50 whitespace-nowrap">
+                    {serverOk ? <CheckCircle2 size={18} className="text-green-500" /> : (checking ? '检测中' : '测试')}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="mb-4">
               <label className="block text-sm text-gray-500 mb-2">用户名</label>
               <div className="relative">

@@ -1,0 +1,79 @@
+{
+  "name": "quantmind-client",
+  "productName": "QuantMind",
+  "version": "2.0.0",
+  "description": "QuantMind A股AI量化平台 - 桌面/安卓客户端（需连接 QuantMind 服务器）",
+  "author": "QuantMind",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "electron": "electron .",
+    "dist:win": "npm run build:web && electron-builder --win --x64",
+    "dist:mac": "npm run build:web && electron-builder --mac --universal",
+    "dist:dir": "npm run build:web && electron-builder --dir",
+    "android:init": "npm run build:web && npx cap add android && node scripts/patch-android.mjs",
+    "android:sync": "npm run build:web && npx cap sync android && node scripts/patch-android.mjs",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ai.quantmind.client",
+    "productName": "QuantMind",
+    "copyright": "Copyright © 2026 QuantMind",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "QuantMind-Setup-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.finance",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "QuantMind-${version}-mac-universal.${ext}",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "QuantMind-${version}-linux-x64.${ext}",
+      "category": "Finance"
+    }
+  }
+}

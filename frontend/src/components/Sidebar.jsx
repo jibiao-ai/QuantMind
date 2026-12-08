@@ -2,7 +2,7 @@ import useStore from '../store/useStore'
 import { 
   LayoutDashboard, TrendingUp, Brain, MessageSquare, Stethoscope, 
   Crown, BarChart3, Settings, Users, Shield, ChevronLeft, ChevronRight,
-  Activity, Zap, Bot, Database, FileText, LogOut, Star, Flame, Megaphone, Target, Radio, Bookmark, X, Compass, Newspaper
+  Activity, Zap, Bot, Database, FileText, LogOut, Star, Flame, Megaphone, Target, Radio, Bookmark, X, Compass, Newspaper, Plug
 } from 'lucide-react'
 
 const menuItems = [
@@ -18,6 +18,8 @@ const menuItems = [
   { key: 'master-judge', label: '大师研判', icon: Crown, group: '研判智策' },
   { key: 'ai-stock-pick', label: '隔夜套利', icon: Target, group: '研判智策' },
   { key: 'jince-compass', label: '金策罗盘', icon: Compass, group: '研判智策' },
+  // 数据源
+  { key: 'mcp-servers', label: 'MCP数据源', icon: Plug, group: '数据源' },
   // 小樊推荐
   { key: 'watchlist', label: '自选个股', icon: Star, group: '小樊推荐' },
   { key: 'xiaofan-select', label: '小樊精选', icon: Bookmark, group: '小樊推荐' },
