@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"quantmind/internal/model"
@@ -75,8 +76,17 @@ func (h *Handler) GetDashboardOverview(c *gin.Context) {
 		}
 	}
 
-	// 1. Fetch major indices from Eastmoney (real-time, always fast)
-	indices := fetchMajorIndicesRobust()
+	// 1. 主要指数：查看今天/最新交易日用实时行情；选择历史日期时按该日收盘数据（日K）计算，
+	//    避免"换了日期，指数点位和涨跌幅不变"。
+	var indices []gin.H
+	if isHistoricalTradeDate(tradeDate) {
+		indices = fetchMajorIndicesHistorical(tradeDate)
+		if len(indices) == 0 {
+			log.Printf("[Indices] 历史日期 %s 的指数日K获取失败，返回空（不使用实时数据冒充）", tradeDate)
+		}
+	} else {
+		indices = fetchMajorIndicesRobust()
+	}
 
 	// 2. Total market amount (成交额) - unit: 万亿元
 	var totalAmountWanYi float64
@@ -209,7 +219,7 @@ func (h *Handler) GetDashboardOverview(c *gin.Context) {
 	}
 
 	// 10. Sentiment history
-	sentimentHistory := fetchSentimentHistory(5)
+	sentimentHistory := fetchSentimentHistoryUntil(tradeDate, 5)
 
 	// 11. Limit stocks (当日涨跌停个股) - Tushare -> Eastmoney -> AkShare
 	limitStocks := fetchLimitStocksRobust(tradeDate, refresh)
@@ -1760,8 +1770,17 @@ func saveSentimentToDB(tradeDate string, score float64, limitUp, limitDown, brok
 }
 
 func fetchSentimentHistory(days int) []gin.H {
+	return fetchSentimentHistoryUntil("", days)
+}
+
+// fetchSentimentHistoryUntil 取截至 tradeDate（含）的最近 days 条情绪记录；tradeDate 为空表示不限制
+func fetchSentimentHistoryUntil(tradeDate string, days int) []gin.H {
 	var sentiments []model.MarketSentiment
-	repository.DB.Where("total_amount > 0").Order("trade_date DESC").Limit(days).Find(&sentiments)
+	q := repository.DB.Where("total_amount > 0")
+	if len(tradeDate) == 8 {
+		q = q.Where("trade_date <= ?", formatTradeDateForDisplay(tradeDate))
+	}
+	q.Order("trade_date DESC").Limit(days).Find(&sentiments)
 
 	history := []gin.H{}
 	for i := len(sentiments) - 1; i >= 0; i-- {
@@ -2453,3 +2472,106 @@ var _ = fmt.Sprintf
 var _ = strings.TrimSpace
 var _ = time.Now
 var _ = sort.Sort
+
+// ==================== 历史指数（按交易日） ====================
+
+// isHistoricalTradeDate 目标交易日早于“当前应展示的交易日”时视为历史日期
+func isHistoricalTradeDate(tradeDate string) bool {
+	return len(tradeDate) == 8 && tradeDate < currentTradeDayStr()
+}
+
+var majorIndexList = []struct{ Sym, Code, Name string }{
+	{"sh000001", "000001", "上证指数"},
+	{"sz399001", "399001", "深证成指"},
+	{"sz399006", "399006", "创业板指"},
+	{"sh000300", "000300", "沪深300"},
+	{"sh000688", "000688", "科创50"},
+	{"sh000905", "000905", "中证500"},
+	{"sh000016", "000016", "上证50"},
+	{"bj899050", "899050", "北证50"},
+}
+
+// fetchMajorIndicesHistorical 用数据微服务日K计算指定交易日的指数收盘价/涨跌额/涨跌幅（并发请求）
+func fetchMajorIndicesHistorical(tradeDate string) []gin.H {
+	target := formatTradeDateForDisplay(tradeDate)
+	t, err := time.ParseInLocation("20060102", tradeDate, cstLoc)
+	if err != nil {
+		return nil
+	}
+	// 需要覆盖 target 到今天的所有交易日 + 前一日；按日历天数估算并留余量，最多 640 根
+	daysAgo := int(time.Since(t).Hours()/24)
+	count := daysAgo*5/7 + 10
+	if count < 15 {
+		count = 15
+	}
+	if count > 640 {
+		count = 640
+	}
+
+	results := make([]gin.H, len(majorIndexList))
+	var wg sync.WaitGroup
+	for i, ix := range majorIndexList {
+		wg.Add(1)
+		go func(i int, sym, code, name string) {
+			defer wg.Done()
+			path := fmt.Sprintf("/kline?code=%s&freq=daily&count=%d&index=1&adjust=none", sym, count)
+			rows, err := fetchServiceDataArray(path, 20*time.Second)
+			if err != nil || len(rows) == 0 {
+				return
+			}
+			var cur, prev map[string]interface{}
+			for _, r := range rows {
+				m, ok := r.(map[string]interface{})
+				if !ok {
+					continue
+				}
+				d := safeString(m, "date")
+				if len(d) > 10 {
+					d = d[:10]
+				}
+				if d == target {
+					cur = m
+					break
+				}
+				if d < target {
+					prev = m // 目标日之前最近的一根（用于算涨跌）
+				}
+			}
+			if cur == nil {
+				return
+			}
+			closeP := safeFloat(cur, "close")
+			preClose := 0.0
+			if prev != nil {
+				preClose = safeFloat(prev, "close")
+			}
+			change, pct := 0.0, 0.0
+			if preClose > 0 {
+				change = closeP - preClose
+				pct = change / preClose * 100
+			}
+			results[i] = gin.H{
+				"code":       code,
+				"name":       name,
+				"price":      math.Round(closeP*100) / 100,
+				"change":     math.Round(change*100) / 100,
+				"change_pct": math.Round(pct*100) / 100,
+				"amount":     math.Round(safeFloat(cur, "amount")/1e8*100) / 100,
+				"open":       safeFloat(cur, "open"),
+				"high":       safeFloat(cur, "high"),
+				"low":        safeFloat(cur, "low"),
+				"pre_close":  preClose,
+				"date":       target,
+			}
+		}(i, ix.Sym, ix.Code, ix.Name)
+	}
+	wg.Wait()
+
+	out := []gin.H{}
+	for _, r := range results {
+		if r != nil {
+			out = append(out, r)
+		}
+	}
+	return out
+}

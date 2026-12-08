@@ -29,6 +29,13 @@
   box-sizing: border-box;
 }
 
+/* 整体缩放：Tailwind 的字号/间距/宽度均基于 rem，调小根字号即可等比缩小整个界面，
+   比默认 16px 更紧凑，一屏能看到更多内容（桌面 14px / 平板 15px / 手机 15px） */
+html { font-size: 15px; }
+@media (min-width: 1024px) {
+  html { font-size: 14px; }
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   background: var(--bg-secondary);
