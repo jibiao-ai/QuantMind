@@ -77,27 +77,27 @@ export default function AIStockPickPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4" style={{ background: '#F8F9FB', minHeight: '100vh' }}>
+    <div className="p-3 md:p-6 space-y-4">
       {/* ==================== Header ==================== */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Target className="text-[#513CC8]" size={22} />
+            <Target className="text-primary" size={22} />
             隔夜套利
           </h1>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
             尾盘选股八步筛选 | 交易日 13:30 / 14:30 / 15:30 自动运行 | 数据来源: AkShare + 东方财富
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button onClick={handleRun} disabled={running}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg whitespace-nowrap text-white text-sm font-medium transition-all shadow-sm"
             style={{ background: running ? '#9CA3AF' : '#513CC8' }}>
             {running ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}
             {running ? '筛选中...' : '立即筛选'}
           </button>
           <button onClick={() => { fetchData(); fetchStats() }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition">
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
             <RefreshCw size={14} /> 刷新
           </button>
         </div>
@@ -131,7 +131,7 @@ export default function AIStockPickPage() {
           ))}
         </select>
         <div className="ml-auto text-sm text-gray-500">
-          共 <span className="font-bold text-[#513CC8]">{total}</span> 只筛选结果
+          共 <span className="font-bold text-primary">{total}</span> 只筛选结果
         </div>
       </div>
 
@@ -253,7 +253,7 @@ function IronRules() {
                 </div>
                 <div className="p-2.5 rounded-lg bg-white/70 border border-purple-100">
                   <p className="text-[11px] font-bold text-[#3D2E9E] mb-1">战法精髓</p>
-                  <p className="text-[10px] text-[#513CC8] leading-relaxed">把A股T+1做成T+0，只赚确定的惯性溢价，不赌未知行情</p>
+                  <p className="text-[10px] text-primary leading-relaxed">把A股T+1做成T+0，只赚确定的惯性溢价，不赌未知行情</p>
                 </div>
               </div>
             </div>
@@ -285,7 +285,7 @@ function EightStepConditions() {
       <button onClick={() => setExpanded(!expanded)} 
         className="w-full flex items-center justify-between p-3 hover:bg-purple-50/50 transition">
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-[#513CC8]" />
+          <Filter size={15} className="text-primary" />
           <span className="text-sm font-medium text-gray-900">八步筛选条件</span>
           <div className="flex gap-1 ml-2">
             {steps.map(s => (
@@ -329,7 +329,7 @@ function ScreeningProcess({ batches, stats }) {
     return (
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Filter size={15} className="text-[#513CC8]" />
+          <Filter size={15} className="text-primary" />
           <span className="text-sm font-medium text-gray-900">筛选过程跟踪</span>
         </div>
         <div className="text-center py-6">
@@ -360,7 +360,7 @@ function ScreeningProcess({ batches, stats }) {
       <div className="p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Filter size={15} className="text-[#513CC8]" />
+            <Filter size={15} className="text-primary" />
             <span className="text-sm font-medium text-gray-900">筛选过程跟踪</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
               isFailed ? 'bg-red-100 text-red-600' : isRunning ? 'bg-amber-100 text-amber-600' : 'bg-green-100 text-green-600'
@@ -442,8 +442,8 @@ function ScreeningProcess({ batches, stats }) {
         <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-4 text-[10px] text-gray-500">
             <span>全市场 <b className="text-gray-700">{latestBatch.total_stocks || 0}</b> 只</span>
-            <span>→ 最终通过 <b className="text-[#513CC8]">{latestBatch.result_count || 0}</b> 只</span>
-            <span>通过率 <b className="text-[#513CC8]">
+            <span>→ 最终通过 <b className="text-primary">{latestBatch.result_count || 0}</b> 只</span>
+            <span>通过率 <b className="text-primary">
               {latestBatch.total_stocks > 0 ? ((latestBatch.result_count / latestBatch.total_stocks) * 100).toFixed(2) : '0'}%
             </b></span>
           </div>
@@ -467,7 +467,7 @@ function StatsCards({ stats, batches }) {
       <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
         <div className="flex items-center gap-2 mb-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#EDE9FE' }}>
-            <Target size={16} className="text-[#513CC8]" />
+            <Target size={16} className="text-primary" />
           </div>
           <span className="text-xs text-gray-500">本次入选</span>
         </div>
@@ -657,7 +657,7 @@ function StockDetailModal({ stock, onClose }) {
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-gray-900">{stock.name}</h2>
                 <span className="font-mono text-xs text-gray-500">{pureCode}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-[#513CC8] font-medium">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-primary font-medium">
                   评分 {stock.score?.toFixed(0)}
                 </span>
               </div>
@@ -677,7 +677,7 @@ function StockDetailModal({ stock, onClose }) {
             return (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs whitespace-nowrap transition ${
-                  active ? 'text-[#513CC8] font-medium border-b-2' : 'text-gray-500 hover:text-gray-900'}`}
+                  active ? 'text-primary font-medium border-b-2' : 'text-gray-500 hover:text-gray-900'}`}
                 style={active ? { borderColor: '#513CC8' } : {}}>
                 <Icon size={13} />
                 {tab.label}
@@ -790,12 +790,12 @@ function StockInfoTab({ stock }) {
       {reason && (
         <div className="p-4 rounded-xl border border-purple-200 bg-purple-50">
           <p className="text-xs font-bold text-[#3D2E9E] mb-2 flex items-center gap-1.5">
-            <Zap size={13} className="text-[#513CC8]" /> 推荐理由
+            <Zap size={13} className="text-primary" /> 推荐理由
           </p>
           <div className="space-y-1.5">
             {reason.split('; ').map((r, i) => (
               <div key={i} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#513CC8] mt-1.5 flex-shrink-0"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0"></span>
                 <p className="text-xs text-gray-700">{r}</p>
               </div>
             ))}
@@ -917,7 +917,7 @@ function ChipTab({ loading, data }) {
           </div>
           <div className="text-center">
             <p className="text-[9px] text-gray-400">平均成本</p>
-            <p className="text-xs font-bold text-[#513CC8]">{summary.avg_cost?.toFixed(2)}</p>
+            <p className="text-xs font-bold text-primary">{summary.avg_cost?.toFixed(2)}</p>
           </div>
           <div className="text-center">
             <p className="text-[9px] text-gray-400">90%筹码</p>

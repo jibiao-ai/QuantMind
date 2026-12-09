@@ -84,7 +84,7 @@ export default function StockPickPage() {
   }
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -97,8 +97,8 @@ export default function StockPickPage() {
         </div>
         <div className="flex items-center gap-2">
           <input type="date" value={filterDate} onChange={e => setFilterDate(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-[#513CC8]" />
-          <button onClick={loadPicks} className="p-2 rounded-lg text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+            className="px-3 py-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-primary" />
+          <button onClick={loadPicks} className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition">
             <RefreshCw size={16} />
           </button>
           <button onClick={handleCreate}
@@ -186,7 +186,7 @@ export default function StockPickPage() {
                 <Check size={12} /> {pick.is_active ? '推送中' : '已暂停'}
               </button>
               <button onClick={() => handleEdit(pick)}
-                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium text-[#513CC8] bg-[#F0EDFA] hover:bg-[#E5E0F5] transition">
+                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium text-primary bg-accent hover:bg-[#E5E0F5] transition">
                 <Edit3 size={12} /> 编辑
               </button>
               <button onClick={() => handleDelete(pick)}
@@ -223,13 +223,13 @@ export default function StockPickPage() {
                   <label className="text-xs text-gray-500 font-medium mb-1 block">股票代码 *</label>
                   <input type="text" value={form.code} onChange={e => setForm({...form, code: e.target.value})}
                     placeholder="如 600519"
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10" />
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 font-medium mb-1 block">股票名称</label>
                   <input type="text" value={form.name} onChange={e => setForm({...form, name: e.target.value})}
                     placeholder="如 贵州茅台"
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10" />
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
                 </div>
               </div>
 
@@ -273,7 +273,7 @@ export default function StockPickPage() {
                   <Calendar size={12} /> 推荐日期
                 </label>
                 <input type="date" value={form.pick_date} onChange={e => setForm({...form, pick_date: e.target.value})}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10" />
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
               </div>
 
               {/* Reason */}
@@ -281,7 +281,7 @@ export default function StockPickPage() {
                 <label className="text-xs text-gray-500 font-medium mb-1 block">推荐理由</label>
                 <textarea value={form.reason} onChange={e => setForm({...form, reason: e.target.value})}
                   rows={3} placeholder="输入推荐逻辑和理由..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 resize-none" />
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 resize-none" />
               </div>
             </div>
 

@@ -64,7 +64,7 @@ export default function RealtimePage() {
   const tooltipStyle = { background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }
 
   return (
-    <div className="p-2 md:p-4 space-y-3 md:space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">实时行情</h1>
@@ -74,22 +74,22 @@ export default function RealtimePage() {
 
       {/* Search Bar */}
       <div className="glass-card p-4">
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1 max-w-md">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <div className="relative flex-1 sm:max-w-md">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text" value={code} onChange={e => setCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && fetchQuote()}
               placeholder="输入股票代码 如 600519、h01164、AAPL"
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none text-sm"
             />
           </div>
           
           {/* Source Tabs */}
-          <div className="flex gap-1">
+          <div className="flex gap-1 overflow-x-auto scrollbar-hide">
             {SOURCES.map(s => (
               <button key={s.key} onClick={() => setSource(s.key)}
-                className={`px-3 py-2 rounded-lg text-xs font-medium transition ${
+                className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition ${
                   source === s.key
                     ? 'text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 bg-gray-50 border border-gray-200'
                 }`}
@@ -100,7 +100,7 @@ export default function RealtimePage() {
           </div>
 
           <button onClick={fetchQuote} disabled={loading}
-            className="px-4 py-2.5 rounded-xl text-sm font-medium text-white flex items-center gap-2 transition hover:shadow-lg"
+            className="px-4 py-2.5 rounded-xl text-sm font-medium text-white flex items-center justify-center gap-2 whitespace-nowrap transition hover:shadow-lg"
             style={{ background: '#513CC8', boxShadow: '0 2px 8px rgba(81,60,200,0.3)' }}>
             {loading ? <RefreshCw size={16} className="animate-spin" /> : <Search size={16} />}
             查询行情
@@ -148,7 +148,7 @@ export default function RealtimePage() {
             <div className="text-right text-xs text-gray-400">
               <p>数据来源: {SOURCES.find(s => s.key === source)?.label}</p>
               <p>日期: {quote.trade_date}</p>
-              <p className="flex items-center gap-1 justify-end mt-1 text-[#513CC8]">
+              <p className="flex items-center gap-1 justify-end mt-1 text-primary">
                 <Database size={12} /> 已存储至数据库
               </p>
             </div>

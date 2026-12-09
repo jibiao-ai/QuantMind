@@ -1,5 +1,6 @@
 import useStore from '../store/useStore'
 import { LayoutDashboard, TrendingUp, Star, Brain, Flame } from 'lucide-react'
+import { cn } from '../lib/utils'
 
 const navItems = [
   { key: 'dashboard', label: '看板', icon: LayoutDashboard },
@@ -11,32 +12,32 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const { currentPage, setCurrentPage } = useStore()
-
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-      <div className="flex items-center justify-around px-1 py-1.5">
-        {navItems.map(item => {
+    <nav
+      className="mac-blur fixed inset-x-0 bottom-0 z-40 border-t border-border/80 md:hidden"
+      style={{ paddingBottom: 'var(--safe-bottom)' }}
+    >
+      <div className="flex h-[52px] items-stretch justify-around px-1">
+        {navItems.map((item) => {
           const Icon = item.icon
           const active = currentPage === item.key
           return (
-            <button 
+            <button
               key={item.key}
               onClick={() => setCurrentPage(item.key)}
-              className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all min-w-[52px]
-                ${active ? 'text-[#513CC8]' : 'text-gray-400 active:text-gray-600'}`}
-            >
-              <Icon size={20} strokeWidth={active ? 2.5 : 1.5} />
-              <span className={`text-[10px] mt-0.5 leading-tight ${active ? 'font-semibold' : 'font-normal'}`}>
-                {item.label}
-              </span>
-              {active && (
-                <div className="absolute -bottom-0.5 w-5 h-0.5 rounded-full" style={{ background: '#513CC8' }} />
+              className={cn(
+                'flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors',
+                active ? 'text-primary' : 'text-gray-400 active:text-gray-600'
               )}
+            >
+              <span className={cn('flex h-6 w-10 items-center justify-center rounded-full transition-colors', active && 'bg-primary/10')}>
+                <Icon size={18} strokeWidth={active ? 2.3 : 1.8} />
+              </span>
+              <span className={cn('text-[10px] leading-none', active ? 'font-semibold' : 'font-medium')}>{item.label}</span>
             </button>
           )
         })}
       </div>
-    </div>
+    </nav>
   )
 }

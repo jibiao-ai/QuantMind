@@ -77,7 +77,7 @@ function ServerForm({ initial, onClose, onSaved }) {
     setSaving(false)
   }
 
-  const input = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-[#513CC8] focus:outline-none'
+  const input = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none'
   return (
     <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4" onClick={onClose}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()}
@@ -165,7 +165,7 @@ function Console({ server, tools }) {
       </select>
       {current?.description && <p className="text-xs text-gray-500 mb-2 line-clamp-3">{current.description}</p>}
       <textarea value={argText} onChange={e => setArgText(e.target.value)} rows={6}
-        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-mono focus:border-[#513CC8] focus:outline-none" />
+        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-mono focus:border-primary focus:outline-none" />
       <button onClick={run} disabled={running || !tool}
         className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg text-white disabled:opacity-50" style={{ background: '#513CC8' }}>
         <Play size={14} />{running ? '调用中...' : '执行'}
@@ -259,12 +259,12 @@ export default function MCPServersPage() {
         <div className="space-y-3">
           {servers.map(s => (
             <div key={s.id} className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 w-full">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-gray-900">{s.name}</span>
                     <StatusBadge status={s.status} />
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F0EDFA] text-[#513CC8]">{CATEGORY[s.category] || s.category}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent text-primary">{CATEGORY[s.category] || s.category}</span>
                     {s.builtin && <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">内置</span>}
                     {!s.enabled && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">已停用</span>}
                   </div>
@@ -288,7 +288,7 @@ export default function MCPServersPage() {
                     return <p className="text-xs text-red-500 mt-0.5 break-all">{s.last_error}</p>
                   })()}
                 </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                   <button onClick={() => test(s)} disabled={testing === s.id} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50">
                     <RefreshCw size={13} className={testing === s.id ? 'animate-spin' : ''} />检测
                   </button>
@@ -308,7 +308,7 @@ export default function MCPServersPage() {
                   ? <div className="mt-3 grid gap-2 md:grid-cols-2">
                       {toolsMap[s.id].map(t => (
                         <div key={t.name} className="border border-gray-100 rounded-lg p-2.5 bg-gray-50/60">
-                          <div className="text-xs font-mono font-semibold text-[#513CC8]">{t.name}</div>
+                          <div className="text-xs font-mono font-semibold text-primary">{t.name}</div>
                           <div className="text-[11px] text-gray-500 mt-0.5 line-clamp-3">{t.description}</div>
                           <div className="text-[10px] text-gray-400 mt-1 font-mono">{Object.keys(t.inputSchema?.properties || {}).join(', ')}</div>
                         </div>
@@ -329,13 +329,13 @@ export default function MCPServersPage() {
               <div key={c.name} className="border border-dashed border-gray-300 rounded-xl p-4 bg-white">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-900 text-sm">{c.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F0EDFA] text-[#513CC8]">{CATEGORY[c.category]}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent text-primary">{CATEGORY[c.category]}</span>
                   {c.needs_auth && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">需授权</span>}
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{c.description}</p>
                 {c.note && <p className="text-[11px] text-gray-400 mt-1">{c.note}</p>}
                 <button onClick={() => setForm({ name: c.name, url: c.url, category: c.category, description: c.description, homepage: c.homepage })}
-                  className="mt-2 inline-flex items-center gap-1 text-xs text-[#513CC8] hover:underline"><Plus size={12} />添加</button>
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"><Plus size={12} />添加</button>
               </div>
             ))}
           </div>

@@ -28,7 +28,7 @@ export default function AuditLogPage() {
   const totalPages = Math.ceil(total / 20)
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">审计日志</h1>
@@ -37,9 +37,9 @@ export default function AuditLogPage() {
         <div className="flex items-center gap-3">
           <input value={username} onChange={e => { setUsername(e.target.value); setPage(1) }}
             placeholder="搜索用户名"
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none w-40" />
+            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none w-40" />
           <select value={module} onChange={e => { setModule(e.target.value); setPage(1) }}
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none">
+            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
             <option value="">全部模块</option>
             {MODULE_OPTIONS.filter(m => m).map(m => (
               <option key={m} value={m}>{MODULE_LABELS[m] || m}</option>

@@ -38,7 +38,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">用户管理</h1>
@@ -52,14 +52,15 @@ export default function UsersPage() {
       </div>
 
       <div className="glass-card overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 border-b border-gray-100 bg-gray-50/50">
               <th className="text-left p-3 font-medium">用户</th>
-              <th className="text-left p-3 font-medium">邮箱</th>
-              <th className="text-center p-3 font-medium">角色</th>
-              <th className="text-center p-3 font-medium">状态</th>
-              <th className="text-right p-3 font-medium">操作</th>
+              <th className="text-left p-3 font-medium hidden sm:table-cell">邮箱</th>
+              <th className="text-center p-2 md:p-3 font-medium whitespace-nowrap">角色</th>
+              <th className="text-center p-2 md:p-3 font-medium whitespace-nowrap">状态</th>
+              <th className="text-right p-2 md:p-3 font-medium whitespace-nowrap">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -77,22 +78,22 @@ export default function UsersPage() {
                     </div>
                   </div>
                 </td>
-                <td className="p-3 text-gray-500">{u.email || '-'}</td>
-                <td className="p-3 text-center">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${u.role === 'admin' ? 'text-[#513CC8]' : 'text-blue-600'}`}
+                <td className="p-3 text-gray-500 hidden sm:table-cell">{u.email || '-'}</td>
+                <td className="p-2 md:p-3 text-center whitespace-nowrap">
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${u.role === 'admin' ? 'text-primary' : 'text-blue-600'}`}
                     style={u.role === 'admin' ? { background: '#F0EDFA' } : { background: '#EFF6FF' }}>
                     {u.role === 'admin' ? '管理员' : '用户'}
                   </span>
                 </td>
-                <td className="p-3 text-center">
+                <td className="p-2 md:p-3 text-center whitespace-nowrap">
                   <span className={`px-2 py-0.5 rounded text-xs font-medium ${u.is_active ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>
                     {u.is_active ? '正常' : '禁用'}
                   </span>
                 </td>
-                <td className="p-3 text-right">
+                <td className="p-2 md:p-3 text-right">
                   <div className="flex justify-end gap-1">
                     <button onClick={() => { setForm(u); setEditing(u.id); setShowForm(true) }}
-                      className="p-1.5 rounded text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]"><Edit3 size={14}/></button>
+                      className="p-1.5 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={14}/></button>
                     <button onClick={() => handleDelete(u.id)}
                       className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={14}/></button>
                   </div>
@@ -101,6 +102,7 @@ export default function UsersPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {showForm && (
@@ -114,27 +116,27 @@ export default function UsersPage() {
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">用户名</label>
                 <input value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">密码{editing ? '(留空不修改)' : ''}</label>
                 <input type="password" value={form.password || ''} onChange={e => setForm({...form, password: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">显示名</label>
                 <input value={form.display_name} onChange={e => setForm({...form, display_name: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">邮箱</label>
                 <input value={form.email} onChange={e => setForm({...form, email: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">角色</label>
                 <select value={form.role} onChange={e => setForm({...form, role: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none">
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
                   <option value="user">用户</option>
                   <option value="admin">管理员</option>
                 </select>

@@ -121,7 +121,7 @@ export default function InvestmentNewsPage() {
   }
 
   return (
-    <div className="min-h-screen p-3 md:p-6" style={{ background: '#F8F9FC' }}>
+    <div className="p-3 md:p-6" style={{ background: '#F8F9FC' }}>
       {/* Header */}
       <div className="mb-4 md:mb-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -140,7 +140,7 @@ export default function InvestmentNewsPage() {
             <div className="relative">
               <button 
                 onClick={() => setShowDatePicker(!showDatePicker)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-[#513CC8] transition"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-primary transition"
                 style={{ background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(81,60,200,0.1)' }}
               >
                 <Calendar size={14} />
@@ -151,13 +151,13 @@ export default function InvestmentNewsPage() {
                   style={{ background: 'rgba(255,255,255,0.98)', backdropFilter: 'blur(20px)', minWidth: '160px' }}>
                   <button 
                     onClick={() => { setSelectedDate(''); setShowDatePicker(false) }}
-                    className={`w-full px-4 py-2.5 text-left text-sm hover:bg-[#F0EDFA] transition ${!selectedDate ? 'text-[#513CC8] font-medium' : 'text-gray-600'}`}
+                    className={`w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition ${!selectedDate ? 'text-primary font-medium' : 'text-gray-600'}`}
                   >
                     最新资讯
                   </button>
                   {dates.map(d => (
                     <button key={d} onClick={() => { setSelectedDate(d); setShowDatePicker(false) }}
-                      className={`w-full px-4 py-2.5 text-left text-sm hover:bg-[#F0EDFA] transition ${selectedDate === d ? 'text-[#513CC8] font-medium' : 'text-gray-600'}`}
+                      className={`w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition ${selectedDate === d ? 'text-primary font-medium' : 'text-gray-600'}`}
                     >
                       {d}
                     </button>
@@ -218,7 +218,7 @@ export default function InvestmentNewsPage() {
                 <h2 className="text-sm font-bold text-gray-900">今日要点</h2>
                 <p className="text-[10px] text-gray-400">AI 智能摘要</p>
               </div>
-              <Sparkles size={14} className="ml-auto text-[#513CC8] opacity-60" />
+              <Sparkles size={14} className="ml-auto text-primary opacity-60" />
             </div>
 
             {highlightsLoading ? (
@@ -282,7 +282,7 @@ export default function InvestmentNewsPage() {
                   {news.length} 条
                 </span>
               </div>
-              {loading && <RefreshCw size={14} className="animate-spin text-[#513CC8]" />}
+              {loading && <RefreshCw size={14} className="animate-spin text-primary" />}
             </div>
 
             {loading && news.length === 0 ? (
@@ -342,7 +342,7 @@ function NewsCard({ item, trackColor }) {
           style={{ background: trackColor }} />
         <div className="flex-1 min-w-0">
           {/* Chinese title */}
-          <h3 className="text-sm font-medium text-gray-800 leading-snug mb-1 group-hover:text-[#513CC8] transition line-clamp-2">
+          <h3 className="text-sm font-medium text-gray-800 leading-snug mb-1 group-hover:text-primary transition line-clamp-2">
             {title}
           </h3>
           {/* Original title (if different) */}
@@ -371,7 +371,7 @@ function NewsCard({ item, trackColor }) {
                 {formatTimeDisplay(publishedAt)}
               </span>
             )}
-            <ExternalLink size={10} className="ml-auto opacity-0 group-hover:opacity-100 transition text-[#513CC8]" />
+            <ExternalLink size={10} className="ml-auto opacity-0 group-hover:opacity-100 transition text-primary" />
           </div>
         </div>
       </div>

@@ -1,11 +1,16 @@
 import useStore from '../store/useStore'
-import { 
-  LayoutDashboard, TrendingUp, Brain, MessageSquare, Stethoscope, 
-  Crown, BarChart3, Settings, Users, Shield, ChevronLeft, ChevronRight,
-  Activity, Zap, Bot, Database, FileText, LogOut, Star, Flame, Megaphone, Target, Radio, Bookmark, X, Compass, Newspaper, Plug, Download
+import {
+  LayoutDashboard, TrendingUp, Brain, Crown, Settings, Users, Shield, ChevronsLeft, ChevronsRight,
+  Zap, LogOut, Star, Flame, Target, Radio, Bookmark, Compass, Newspaper, Plug, Download, Megaphone,
 } from 'lucide-react'
+import { cn } from '../lib/utils'
+import Logo from './Logo'
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from './ui/sheet'
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip'
+import { Avatar, AvatarFallback } from './ui/avatar'
+import { Badge } from './ui/badge'
 
-const menuItems = [
+export const menuItems = [
   // 市场总览
   { key: 'dashboard', label: '看板大屏', icon: LayoutDashboard, group: '市场总览' },
   { key: 'realtime', label: '实时行情', icon: TrendingUp, group: '市场总览' },
@@ -32,117 +37,146 @@ const menuItems = [
   { key: 'settings', label: '系统设置', icon: Settings, group: '系统管理', adminOnly: true },
 ]
 
-export default function Sidebar() {
-  const { currentPage, setCurrentPage, sidebarCollapsed, toggleSidebar, user, logout, mobileMenuOpen, setMobileMenuOpen } = useStore()
+function NavItem({ item, active, collapsed, onClick }) {
+  const Icon = item.icon
+  const btn = (
+    <button
+      onClick={onClick}
+      className={cn(
+        'group relative flex w-full items-center rounded-lg text-[13px] transition-colors',
+        collapsed ? 'h-9 justify-center' : 'h-9 gap-2.5 px-2.5',
+        active
+          ? 'bg-primary/10 font-medium text-primary'
+          : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900'
+      )}
+    >
+      <Icon size={17} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+      {active && !collapsed && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+    </button>
+  )
+  if (!collapsed) return btn
+  return (
+    <Tooltip delayDuration={100}>
+      <TooltipTrigger asChild>{btn}</TooltipTrigger>
+      <TooltipContent side="right">{item.label}</TooltipContent>
+    </Tooltip>
+  )
+}
 
-  const groups = [...new Set(menuItems.map(i => i.group))]
+function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
+  const { currentPage, setCurrentPage, toggleSidebar, user, logout } = useStore()
+  const groups = [...new Set(menuItems.map((i) => i.group))]
+  const visible = (g) => menuItems.filter((i) => i.group === g && (!i.adminOnly || user?.role === 'admin'))
 
-  const sidebarContent = (
-    <div className="h-full flex flex-col" style={{ background: '#FFFFFF' }}>
-      
-      {/* Logo */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-100">
-        <div className="flex items-center">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: '#513CC8' }}>
-            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16 5C9.9 5 5 9.9 5 16s4.9 11 11 11c2.4 0 4.7-.8 6.5-2.1l2.6 2.6c.4.4 1.1.4 1.6 0 .4-.4.4-1.1 0-1.6l-2.6-2.6C25.2 21.5 27 18.9 27 16c0-6.1-4.9-11-11-11z" fill="none" stroke="white" strokeWidth="2.2"/>
-              <path d="M18 10l-4 6.5h3l-1 5.5 4.5-7h-3l1-5z" fill="white"/>
-            </svg>
-          </div>
-          {(!sidebarCollapsed || mobileMenuOpen) && (
-            <div className="ml-3 overflow-hidden">
-              <h1 className="text-sm font-bold whitespace-nowrap" style={{ color: '#513CC8' }}>QuantMind <span className="text-[9px] font-normal px-1 py-0.5 rounded" style={{ background: '#F0EDFA', color: '#513CC8' }}>v2.0</span></h1>
-              <p className="text-[10px] text-gray-400 whitespace-nowrap">AI量化平台</p>
+  return (
+    <div className="flex h-full flex-col">
+      {/* 品牌 */}
+      <div className={cn('flex items-center border-b border-border/70', collapsed ? 'justify-center px-2 py-3.5' : 'gap-2.5 px-4 py-3.5')}>
+        <Logo size={32} className="shrink-0 drop-shadow-sm" />
+        {!collapsed && (
+          <div className="min-w-0 leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[15px] font-semibold tracking-tight text-gray-900">QuantMind</span>
+              <Badge className="px-1.5 py-0 text-[9px]">v2.5</Badge>
             </div>
-          )}
-        </div>
-        {/* Mobile close button */}
-        <button 
-          onClick={() => setMobileMenuOpen(false)}
-          className="md:hidden p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      {/* Menu */}
-      <div className="flex-1 overflow-y-auto py-2">
-        {groups.map(group => (
-          <div key={group}>
-            {(!sidebarCollapsed || mobileMenuOpen) && (
-              <div className="px-4 py-2 text-[10px] text-gray-400 uppercase tracking-wider font-medium">{group}</div>
-            )}
-            {menuItems.filter(i => i.group === group).filter(i => !i.adminOnly || user?.role === 'admin').map(item => {
-              const Icon = item.icon
-              const active = currentPage === item.key
-              return (
-                <button key={item.key} onClick={() => setCurrentPage(item.key)}
-                  className={`w-full flex items-center px-3 py-2.5 mx-1 rounded-lg transition-all text-sm
-                    ${active 
-                      ? 'text-[#513CC8] font-medium' 
-                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                  style={active ? { background: '#F0EDFA', borderLeft: '3px solid #513CC8' } : {}}
-                  title={item.label}>
-                  <Icon size={18} className={`flex-shrink-0 ${sidebarCollapsed && !mobileMenuOpen ? 'mx-auto' : ''}`} 
-                    style={active ? { color: '#513CC8' } : {}} />
-                  {(!sidebarCollapsed || mobileMenuOpen) && <span className="ml-3 whitespace-nowrap">{item.label}</span>}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-
-      {/* Footer */}
-      <div className="border-t border-gray-100 p-3">
-        {(!sidebarCollapsed || mobileMenuOpen) && user && (
-          <div className="flex items-center mb-2 px-2">
-            <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs text-white font-bold"
-              style={{ background: '#513CC8' }}>
-              {user.display_name?.[0] || user.username?.[0] || 'U'}
-            </div>
-            <div className="ml-2 overflow-hidden">
-              <p className="text-xs text-gray-900 truncate font-medium">{user.display_name || user.username}</p>
-              <p className="text-[10px] text-gray-400">{user.role === 'admin' ? '管理员' : '用户'}</p>
-            </div>
+            <p className="text-[11px] text-gray-400">AI 量化平台</p>
           </div>
         )}
-        <div className="flex items-center gap-1">
-          {/* Desktop collapse button - hidden on mobile */}
-          <button onClick={toggleSidebar} className="hidden md:flex flex-1 items-center justify-center p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition">
-            {sidebarCollapsed ? <ChevronRight size={16}/> : <ChevronLeft size={16}/>}
-          </button>
-          {(!sidebarCollapsed || mobileMenuOpen) && (
-            <button onClick={logout} className="flex-1 flex items-center justify-center p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition text-xs gap-1">
-              <LogOut size={14} /> 退出
+      </div>
+
+      {/* 菜单 */}
+      <nav className="flex-1 space-y-3 overflow-y-auto px-2.5 py-3">
+        {groups.map((g) => {
+          const items = visible(g)
+          if (!items.length) return null
+          return (
+            <div key={g}>
+              {!collapsed ? (
+                <div className="px-2.5 pb-1 text-[11px] font-medium tracking-wide text-gray-400">{g}</div>
+              ) : (
+                <div className="mx-2 mb-1.5 h-px bg-border/70" />
+              )}
+              <div className="space-y-0.5">
+                {items.map((item) => (
+                  <NavItem
+                    key={item.key}
+                    item={item}
+                    collapsed={collapsed}
+                    active={currentPage === item.key}
+                    onClick={() => { setCurrentPage(item.key); onNavigate?.() }}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </nav>
+
+      {/* 用户 */}
+      <div className="border-t border-border/70 p-2.5">
+        {user && (
+          <div className={cn('mb-1.5 flex items-center rounded-lg', collapsed ? 'justify-center' : 'gap-2.5 px-2 py-1.5')}>
+            <Avatar className="h-8 w-8">
+              <AvatarFallback>{(user.display_name?.[0] || user.username?.[0] || 'U').toUpperCase()}</AvatarFallback>
+            </Avatar>
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[13px] font-medium text-gray-900">{user.display_name || user.username}</p>
+                <p className="text-[11px] text-gray-400">{user.role === 'admin' ? '管理员' : '用户'}</p>
+              </div>
+            )}
+          </div>
+        )}
+        <div className={cn('flex items-center gap-1', collapsed && 'flex-col')}>
+          {showCollapseToggle && (
+            <button
+              onClick={toggleSidebar}
+              title={collapsed ? '展开' : '收起'}
+              className="flex h-8 flex-1 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            >
+              {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
             </button>
           )}
+          <button
+            onClick={logout}
+            title="退出登录"
+            className={cn(
+              'flex h-8 items-center justify-center gap-1 rounded-lg text-xs text-gray-400 transition hover:bg-red-50 hover:text-red-500',
+              collapsed ? 'w-8' : 'flex-1'
+            )}
+          >
+            <LogOut size={14} />
+            {!collapsed && '退出'}
+          </button>
         </div>
       </div>
     </div>
   )
+}
 
+export default function Sidebar() {
+  const { sidebarCollapsed, mobileMenuOpen, setMobileMenuOpen } = useStore()
   return (
-    <>
-      {/* Desktop Sidebar - hidden on mobile */}
-      <div className={`hidden md:block h-full border-r border-gray-200 transition-all duration-300 ${sidebarCollapsed ? 'w-16' : 'w-56'}`}>
-        {sidebarContent}
-      </div>
+    <TooltipProvider>
+      {/* 桌面侧栏 */}
+      <aside
+        className={cn(
+          'mac-blur hidden h-full shrink-0 border-r border-border/80 transition-[width] duration-300 md:block',
+          sidebarCollapsed ? 'w-[60px]' : 'w-56'
+        )}
+      >
+        <SidebarBody collapsed={sidebarCollapsed} showCollapseToggle />
+      </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
-        <div 
-          className="md:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile Sidebar Drawer */}
-      <div className={`md:hidden fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-300 ease-in-out shadow-2xl
-        ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        {sidebarContent}
-      </div>
-    </>
+      {/* 手机抽屉（Radix Sheet：焦点管理 / ESC / 遮罩点击关闭） */}
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" className="p-0 md:hidden" style={{ paddingTop: 'var(--safe-top)' }}>
+          <SheetTitle className="sr-only">导航菜单</SheetTitle>
+          <SheetDescription className="sr-only">QuantMind 功能导航</SheetDescription>
+          <SidebarBody collapsed={false} onNavigate={() => setMobileMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </TooltipProvider>
   )
 }

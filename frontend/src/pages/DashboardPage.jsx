@@ -82,9 +82,9 @@ function DashboardCalendar({ date, onChange }) {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:border-[#513CC8] transition text-sm shadow-sm">
+        className="flex h-8 md:h-9 items-center gap-1.5 whitespace-nowrap px-2.5 md:px-3 rounded-lg border border-border bg-card hover:border-primary transition text-xs md:text-sm shadow-sm">
         <Calendar size={14} style={{ color: '#513CC8' }} />
-        <span className="font-medium text-gray-700">{date}</span>
+        <span className="font-medium text-gray-700 tabular-nums">{date}</span>
       </button>
 
       {open && (
@@ -120,9 +120,9 @@ function DashboardCalendar({ date, onChange }) {
                     className={`h-8 w-full rounded-lg text-xs font-medium transition flex items-center justify-center
                       ${!day ? '' : 
                         isSelected(day) ? 'text-white shadow-md' :
-                        isToday(day) ? 'border-2 text-[#513CC8] font-bold' :
+                        isToday(day) ? 'border-2 text-primary font-bold' :
                         isWeekend(day) || isFuture(day) ? 'text-gray-200 cursor-not-allowed' :
-                        'text-gray-700 hover:bg-[#F0EDFA] hover:text-[#513CC8]'
+                        'text-gray-700 hover:bg-accent hover:text-primary'
                       }`}
                     style={isSelected(day) ? { background: '#513CC8', borderColor: '#513CC8' } : 
                            isToday(day) ? { borderColor: '#513CC8' } : {}}>
@@ -148,7 +148,7 @@ function DashboardCalendar({ date, onChange }) {
               return (
                 <button key={offset} onClick={() => { onChange(dateStr); setOpen(false) }}
                   className={`px-2 py-1 rounded text-[10px] font-medium transition ${
-                    date === dateStr ? 'text-white' : 'text-gray-500 bg-gray-50 hover:bg-[#F0EDFA] hover:text-[#513CC8]'
+                    date === dateStr ? 'text-white' : 'text-gray-500 bg-gray-50 hover:bg-accent hover:text-primary'
                   }`}
                   style={date === dateStr ? { background: '#513CC8' } : {}}>
                   {label}
@@ -436,7 +436,7 @@ export default function DashboardPage() {
 
   // Section refresh button
   const RefreshBtn = ({ onClick, title }) => (
-    <button onClick={onClick} title={title || '刷新数据'} className="p-1 rounded text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+    <button onClick={onClick} title={title || '刷新数据'} className="p-1 rounded text-gray-400 hover:text-primary hover:bg-accent transition">
       <RefreshCw size={12} />
     </button>
   )
@@ -447,7 +447,7 @@ export default function DashboardPage() {
       <span className="text-[10px] text-gray-400">共 {total} {label} · 第 {page}/{totalPages} 页</span>
       <div className="flex items-center gap-0.5">
         <button onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page <= 1}
-          className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+          className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
           <ChevronLeft size={13} />
         </button>
         {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
@@ -465,7 +465,7 @@ export default function DashboardPage() {
           )
         })}
         <button onClick={() => onPageChange(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
-          className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+          className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
           <ChevronRight size={13} />
         </button>
       </div>
@@ -514,25 +514,25 @@ export default function DashboardPage() {
   }
 
   return (
-    <div ref={dashboardRef} className="p-2 md:p-4 space-y-3 md:space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div ref={dashboardRef} className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg md:text-2xl font-bold gradient-text">A股看板大屏</h1>
+          <h1 className="hidden md:block text-2xl font-bold gradient-text">A股看板大屏</h1>
           <p className="text-xs text-gray-400 mt-1">
-            数据来源：Tushare Pro → AkShare → 东方财富 · {loading ? '加载中...' : `最后更新 ${new Date().toLocaleTimeString('zh-CN')}`}
-            {overview?.trade_date && <span className="ml-2 text-[#513CC8]">交易日: {overview.trade_date}</span>}
+            <span className="hidden md:inline">数据来源：Tushare Pro → AkShare → 东方财富 · </span>{loading ? '加载中...' : `最后更新 ${new Date().toLocaleTimeString('zh-CN')}`}
+            {overview?.trade_date && <span className="ml-2 text-primary">交易日: {overview.trade_date}</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Modern Calendar Picker */}
           <DashboardCalendar date={date} onChange={setDate} />
           <button onClick={loadData} disabled={loading}
-            className="p-2 rounded-lg text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition ml-1">
+            className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition ml-1">
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
           <button onClick={toggleFullscreen}
-            className="p-2 rounded-lg text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition"
+            className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition"
             title={isFullscreen ? '退出全屏' : '全屏显示'}>
             {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
           </button>
@@ -548,26 +548,26 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
           {/* Index Cards */}
           <div className="col-span-1 md:col-span-7">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
               {(indices.length > 0 ? indices : [
                 { name: '上证指数', price: 0, change: 0, change_pct: 0 },
                 { name: '深证成指', price: 0, change: 0, change_pct: 0 },
                 { name: '创业板指', price: 0, change: 0, change_pct: 0 },
               ]).map((idx, i) => (
-                <div key={i} className="rounded-xl p-3 border transition hover:shadow-md"
+                <div key={i} className="rounded-xl p-2 sm:p-3 border transition hover:shadow-md min-w-0"
                   style={{
                     background: (idx.change_pct || 0) >= 0 ? 'linear-gradient(135deg, #FEF2F2, #FFFFFF)' : 'linear-gradient(135deg, #F0FDF4, #FFFFFF)',
                     borderColor: (idx.change_pct || 0) >= 0 ? '#FECACA' : '#BBF7D0'
                   }}>
-                  <p className="text-xs text-gray-500 mb-1">{idx.name}</p>
-                  <p className={`text-xl font-bold ${(idx.change_pct || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  <p className="text-[11px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1 truncate">{idx.name}</p>
+                  <p className={`text-[15px] sm:text-xl font-bold tabular-nums ${(idx.change_pct || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                     {idx.price ? idx.price.toFixed(2) : '---'}
                   </p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`text-xs font-medium ${(idx.change_pct || 0) >= 0 ? 'text-red-500' : 'text-green-500'}`}>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                    <span className={`hidden sm:inline text-xs font-medium ${(idx.change_pct || 0) >= 0 ? 'text-red-500' : 'text-green-500'}`}>
                       {(idx.change || 0) >= 0 ? '+' : ''}{idx.change?.toFixed(2) || '0.00'}
                     </span>
-                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${(idx.change_pct || 0) >= 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                    <span className={`text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded tabular-nums ${(idx.change_pct || 0) >= 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
                       {(idx.change_pct || 0) >= 0 ? '+' : ''}{idx.change_pct?.toFixed(2) || '0.00'}%
                     </span>
                   </div>
@@ -900,20 +900,20 @@ export default function DashboardPage() {
               <thead className="sticky top-0 bg-white">
                 <tr className="text-gray-400 border-b border-gray-100">
                   <th className="text-left p-2">股票</th>
-                  <th className="text-right p-2 cursor-pointer select-none hover:text-[#513CC8] transition"
+                  <th className="text-right p-2 cursor-pointer select-none hover:text-primary transition"
                     onClick={() => { setLimitSortKey('close'); setLimitSortDir(limitSortKey === 'close' && limitSortDir === 'desc' ? 'asc' : 'desc'); setLimitPage(1) }}>
                     现价 {limitSortKey === 'close' && (limitSortDir === 'desc' ? '↓' : '↑')}
                   </th>
-                  <th className="text-right p-2 cursor-pointer select-none hover:text-[#513CC8] transition"
+                  <th className="text-right p-2 cursor-pointer select-none hover:text-primary transition"
                     onClick={() => { setLimitSortKey('pct_chg'); setLimitSortDir(limitSortKey === 'pct_chg' && limitSortDir === 'desc' ? 'asc' : 'desc'); setLimitPage(1) }}>
                     涨跌幅 {limitSortKey === 'pct_chg' && (limitSortDir === 'desc' ? '↓' : '↑')}
                   </th>
                   <th className="text-left p-2">标签</th>
-                  <th className="text-center p-2 cursor-pointer select-none hover:text-[#513CC8] transition"
+                  <th className="text-center p-2 cursor-pointer select-none hover:text-primary transition"
                     onClick={() => { setLimitSortKey('status'); setLimitSortDir(limitSortKey === 'status' && limitSortDir === 'desc' ? 'asc' : 'desc'); setLimitPage(1) }}>
                     状态 {limitSortKey === 'status' && (limitSortDir === 'desc' ? '↓' : '↑')}
                   </th>
-                  <th className="text-right p-2 cursor-pointer select-none hover:text-[#513CC8] transition"
+                  <th className="text-right p-2 cursor-pointer select-none hover:text-primary transition"
                     onClick={() => { setLimitSortKey('turnover_ratio'); setLimitSortDir(limitSortKey === 'turnover_ratio' && limitSortDir === 'desc' ? 'asc' : 'desc'); setLimitPage(1) }}>
                     换手% {limitSortKey === 'turnover_ratio' && (limitSortDir === 'desc' ? '↓' : '↑')}
                   </th>

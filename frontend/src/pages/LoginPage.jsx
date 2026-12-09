@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { login, isClientApp, getServerUrl, setServerUrl, checkServer } from '../services/api'
 import useStore from '../store/useStore'
 import toast from 'react-hot-toast'
-import { Lock, User, Eye, EyeOff, Server, CheckCircle2 } from 'lucide-react'
+import { Lock, User, Eye, EyeOff, Server, CheckCircle2, Loader2 } from 'lucide-react'
+import Logo from '../components/Logo'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -52,108 +55,87 @@ export default function LoginPage() {
     setLoading(false)
   }
 
-  return (
-    <div className="h-screen w-screen flex items-center justify-center relative overflow-hidden"
-      style={{ background: 'linear-gradient(135deg, #F8F9FC 0%, #F0EDFA 40%, #E8E0FF 70%, #F8F9FC 100%)' }}>
-      
-      {/* Subtle animated background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full blur-3xl animate-pulse"
-          style={{ background: 'rgba(81,60,200,0.06)' }}></div>
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full blur-3xl animate-pulse"
-          style={{ background: 'rgba(81,60,200,0.04)', animationDelay: '1s' }}></div>
-        
-        {/* Grid lines */}
-        <svg className="absolute inset-0 w-full h-full opacity-[0.03]">
-          <defs>
-            <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
-              <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#513CC8" strokeWidth="0.5"/>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
+  const Field = ({ label, icon: Icon, right, children }) => (
+    <div className="space-y-1.5">
+      <label className="text-xs font-medium text-gray-600">{label}</label>
+      <div className="relative">
+        <Icon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        {children}
+        {right}
       </div>
+    </div>
+  )
 
-      <div className="relative z-10 w-full max-w-md mx-4">
+  return (
+    <div
+      className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden px-4"
+      style={{
+        background:
+          'radial-gradient(900px 500px at 15% 10%, hsl(254 80% 94% / .9), transparent 60%), radial-gradient(800px 500px at 90% 95%, hsl(249 70% 92% / .8), transparent 55%), hsl(var(--background))',
+        paddingTop: 'max(1rem, var(--safe-top))',
+        paddingBottom: 'max(1rem, var(--safe-bottom))',
+      }}
+    >
+      <div className="w-full max-w-[22rem] py-6 page-in">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-4 shadow-lg"
-            style={{ background: '#513CC8', boxShadow: '0 8px 32px rgba(81,60,200,0.3)' }}>
-            <svg width="44" height="44" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16 5C9.9 5 5 9.9 5 16s4.9 11 11 11c2.4 0 4.7-.8 6.5-2.1l2.6 2.6c.4.4 1.1.4 1.6 0 .4-.4.4-1.1 0-1.6l-2.6-2.6C25.2 21.5 27 18.9 27 16c0-6.1-4.9-11-11-11z" fill="none" stroke="white" strokeWidth="2.2"/>
-              <path d="M18 10l-4 6.5h3l-1 5.5 4.5-7h-3l1-5z" fill="white"/>
-            </svg>
-          </div>
-          <h1 className="text-4xl font-bold mb-2" style={{ color: '#513CC8' }}>QuantMind</h1>
-          <p className="text-gray-400 text-sm">A股AI量化炒股平台</p>
+        <div className="mb-6 text-center">
+          <Logo size={64} className="mx-auto mb-3 drop-shadow-[0_8px_20px_rgba(81,60,200,0.35)]" />
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">QuantMind</h1>
+          <p className="mt-1 text-[13px] text-gray-500">A股 AI 量化炒股平台</p>
         </div>
 
-        {/* Login Form */}
-        <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-100"
-          style={{ boxShadow: '0 20px 60px rgba(81,60,200,0.08), 0 4px 16px rgba(0,0,0,0.04)' }}>
-          <h2 className="text-xl font-semibold mb-6 text-center text-gray-900">登录系统</h2>
-          <form onSubmit={handleLogin}>
+        {/* 登录卡片 */}
+        <div className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-pop backdrop-blur sm:p-6">
+          <h2 className="mb-4 text-center text-base font-semibold text-gray-900">登录系统</h2>
+          <form onSubmit={handleLogin} className="space-y-3.5">
             {client && (
-              <div className="mb-4">
-                <label className="block text-sm text-gray-500 mb-2">服务器地址</label>
-                <div className="relative flex gap-2">
-                  <div className="relative flex-1">
-                    <Server size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="text" value={serverUrl} inputMode="url" autoCapitalize="off" autoCorrect="off"
-                      onChange={e => { setServerInput(e.target.value); setServerOk(false) }}
-                      placeholder="如 http://192.168.1.10 或 https://quant.example.com"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none transition text-sm"
-                    />
-                  </div>
-                  <button type="button" onClick={verifyServer} disabled={checking}
-                    className="px-3 rounded-xl text-sm border border-[#513CC8] text-[#513CC8] hover:bg-[#F0EDFA] disabled:opacity-50 whitespace-nowrap">
-                    {serverOk ? <CheckCircle2 size={18} className="text-green-500" /> : (checking ? '检测中' : '测试')}
-                  </button>
+              <Field label="服务器地址" icon={Server}>
+                <div className="flex gap-2">
+                  <Input
+                    type="text" value={serverUrl} inputMode="url" autoCapitalize="off" autoCorrect="off"
+                    onChange={(e) => { setServerInput(e.target.value); setServerOk(false) }}
+                    placeholder="http://192.168.1.10 或 https://…"
+                    className="h-10 pl-9 text-[13px]"
+                  />
+                  <Button type="button" variant="outline" onClick={verifyServer} disabled={checking} className="h-10 shrink-0 px-3 text-[13px]">
+                    {serverOk ? <CheckCircle2 size={16} className="text-green-500" /> : checking ? <Loader2 size={14} className="animate-spin" /> : '测试'}
+                  </Button>
                 </div>
-              </div>
+              </Field>
             )}
-            <div className="mb-4">
-              <label className="block text-sm text-gray-500 mb-2">用户名</label>
-              <div className="relative">
-                <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text" value={username} onChange={e => setUsername(e.target.value)}
-                  placeholder="请输入用户名"
-                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none transition"
-                />
-              </div>
-            </div>
-            <div className="mb-6">
-              <label className="block text-sm text-gray-500 mb-2">密码</label>
-              <div className="relative">
-                <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type={showPwd ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
-                  placeholder="请输入密码"
-                  className="w-full pl-10 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none transition"
-                />
-                <button type="button" onClick={() => setShowPwd(!showPwd)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                  {showPwd ? <EyeOff size={18}/> : <Eye size={18}/>}
+            <Field label="用户名" icon={User}>
+              <Input
+                type="text" value={username} onChange={(e) => setUsername(e.target.value)}
+                placeholder="请输入用户名" autoComplete="username" autoCapitalize="off"
+                className="h-10 pl-9"
+              />
+            </Field>
+            <Field
+              label="密码" icon={Lock}
+              right={
+                <button type="button" onClick={() => setShowPwd(!showPwd)} aria-label={showPwd ? '隐藏密码' : '显示密码'}
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                  {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
-              </div>
-            </div>
-            <button type="submit" disabled={loading}
-              className="w-full py-3 rounded-xl font-semibold text-white transition-all hover:shadow-lg disabled:opacity-50"
-              style={{ background: '#513CC8', boxShadow: '0 4px 14px rgba(81,60,200,0.35)' }}>
-              {loading ? '登录中...' : '登 录'}
-            </button>
+              }
+            >
+              <Input
+                type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
+                placeholder="请输入密码" autoComplete="current-password"
+                className="h-10 pl-9 pr-10"
+              />
+            </Field>
+            <Button type="submit" disabled={loading} className="mt-1 h-10 w-full text-sm shadow-[0_4px_14px_rgba(81,60,200,0.30)]">
+              {loading ? <><Loader2 size={15} className="animate-spin" /> 登录中…</> : '登 录'}
+            </Button>
           </form>
-          <p className="text-center text-xs text-gray-400 mt-4">
-            智能量化 · 数据驱动 · AI赋能投资决策
-          </p>
+          <p className="mt-4 text-center text-[11px] text-gray-400">智能量化 · 数据驱动 · AI 赋能投资决策</p>
         </div>
 
-        <div className="text-center mt-6 text-xs text-gray-400">
-          <p>Powered by Hermes Agent · DeepSeek · Baostock · 东方财富</p>
-          <p className="mt-1">QuantMind v2.0 &copy; 2026</p>
-        </div>
+        <p className="mt-5 text-center text-[11px] leading-relaxed text-gray-400">
+          Powered by Hermes Agent · DeepSeek · Baostock · 东方财富
+          <br />QuantMind v2.5 &copy; 2026
+        </p>
       </div>
     </div>
   )

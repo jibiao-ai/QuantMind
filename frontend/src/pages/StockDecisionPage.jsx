@@ -142,7 +142,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
         <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
           <BarChart3 size={16} style={{ color: '#513CC8' }} />
-          <span style={{ color: '#513CC8' }} className="tracking-wider text-[10px] uppercase font-semibold">MARKET REVIEW</span>
+          <span style={{ color: '#513CC8' }} className="tracking-wider text-[10px] uppercase font-semibold whitespace-nowrap hidden sm:inline">MARKET REVIEW</span>
           <span className="text-gray-900 text-sm ml-1">大盘复盘</span>
         </h3>
         <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-3 py-1 text-[10px] font-medium rounded-md transition ${
                   activeTab === tab.key
-                    ? 'bg-white text-[#513CC8] shadow-sm'
+                    ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -167,7 +167,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
             ))}
           </div>
           <span className="text-[10px] text-gray-400">{review.trade_date}</span>
-          <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#513CC8] transition">
+          <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-primary transition">
             <RefreshCw size={13} />
           </button>
         </div>
@@ -210,7 +210,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                   { label: '上涨', value: upCount, color: 'text-red-500', bg: 'bg-red-50' },
                   { label: '下跌', value: downCount, color: 'text-green-600', bg: 'bg-green-50' },
                   { label: '涨停', value: limitUp, color: 'text-red-600', bg: 'bg-red-50' },
-                  { label: '最高板', value: `${highestBoard}板`, color: 'text-[#513CC8]', bg: 'bg-purple-50' },
+                  { label: '最高板', value: `${highestBoard}板`, color: 'text-primary', bg: 'bg-purple-50' },
                 ].map(s => (
                   <div key={s.label} className={`text-center py-2 ${s.bg} rounded-lg border border-gray-100`}>
                     <p className="text-[9px] text-gray-500">{s.label}</p>
@@ -247,7 +247,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                   <span className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border ${
                     review.market_trend === '多头' ? 'bg-red-50 text-red-600 border-red-200' :
                     review.market_trend === '空头' ? 'bg-green-50 text-green-600 border-green-200' :
-                    'bg-purple-50 text-[#513CC8] border-purple-200'
+                    'bg-purple-50 text-primary border-purple-200'
                   }`}>
                     趋势: {review.market_trend}
                   </span>
@@ -300,11 +300,11 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
               {review.summary && (
                 <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-3.5 border border-purple-100 flex-1">
                   <div className="flex items-start gap-2">
-                    <div className="flex-shrink-0 w-7 h-7 bg-[#513CC8] rounded-lg flex items-center justify-center shadow-sm">
+                    <div className="flex-shrink-0 w-7 h-7 bg-primary rounded-lg flex items-center justify-center shadow-sm">
                       <Megaphone size={14} className="text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-semibold text-[#513CC8] mb-1 uppercase tracking-wider">AI 复盘摘要</p>
+                      <p className="text-[10px] font-semibold text-primary mb-1 uppercase tracking-wider">AI 复盘摘要</p>
                       <p className="text-[11px] text-gray-700 leading-relaxed line-clamp-5">
                         {(() => {
                           let text = review.summary || ''
@@ -329,7 +329,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                   <p className="text-[9px] text-gray-400 uppercase tracking-wider font-medium mb-1.5">热点板块</p>
                   <div className="flex flex-wrap gap-1">
                     {hotSectors.slice(0, 8).map((s, i) => (
-                      <span key={i} className="px-1.5 py-0.5 bg-purple-50 text-[#513CC8] text-[9px] rounded border border-purple-200 font-medium">
+                      <span key={i} className="px-1.5 py-0.5 bg-purple-50 text-primary text-[9px] rounded border border-purple-200 font-medium">
                         {s.name} {s.change_pct > 0 ? '+' : ''}{(s.change_pct || 0).toFixed(1)}%
                       </span>
                     ))}
@@ -387,7 +387,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-gray-600">最高连板</span>
-                    <span className="text-[11px] font-bold text-[#513CC8]">{highestBoard}板</span>
+                    <span className="text-[11px] font-bold text-primary">{highestBoard}板</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-gray-600">上涨/下跌</span>
@@ -444,7 +444,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
                       <p className="text-[9px] text-gray-400">{item.trade_date}</p>
                       <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${
                         item.sentiment >= 60 ? 'bg-green-50 text-green-600' :
-                        item.sentiment >= 40 ? 'bg-purple-50 text-[#513CC8]' :
+                        item.sentiment >= 40 ? 'bg-purple-50 text-primary' :
                         'bg-red-50 text-red-600'
                       }`}>
                         {item.sentiment || '--'}
@@ -536,7 +536,7 @@ function KLineChart({ code, name }) {
               key={key}
               onClick={() => setPeriod(key)}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-medium transition ${
-                period === key ? 'bg-[#513CC8] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                period === key ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
               }`}
             >
               {label}
@@ -587,7 +587,7 @@ function KLineChart({ code, name }) {
       )}
       <div className="flex items-center gap-4 mt-1">
         <span className="text-[9px] text-gray-400 flex items-center gap-1">
-          <span className="w-3 h-0.5 bg-[#513CC8] inline-block"></span> 收盘价
+          <span className="w-3 h-0.5 bg-primary inline-block"></span> 收盘价
         </span>
         <span className="text-[9px] text-gray-400 flex items-center gap-1">
           <span className="w-3 h-0.5 bg-[#F59E0B] inline-block"></span> MA5
@@ -670,7 +670,7 @@ function ChipDistribution({ code, price }) {
           <span className="w-3 h-2 bg-green-500 inline-block rounded-sm"></span> 套牢筹码
         </span>
         <span className="text-[9px] text-gray-400 flex items-center gap-1">
-          <span className="w-3 h-0.5 bg-[#513CC8] inline-block border-t border-dashed"></span> 当前价
+          <span className="w-3 h-0.5 bg-primary inline-block border-t border-dashed"></span> 当前价
         </span>
       </div>
     </div>
@@ -718,7 +718,7 @@ function StockForum({ code, name }) {
           href={`https://guba.eastmoney.com/list,${code}.html`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[9px] text-[#513CC8] hover:underline flex items-center gap-0.5"
+          className="text-[9px] text-primary hover:underline flex items-center gap-0.5"
         >
           查看全部 <ExternalLink size={9} />
         </a>
@@ -739,7 +739,7 @@ function StockForum({ code, name }) {
               className="group flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 transition cursor-pointer"
             >
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium text-gray-800 group-hover:text-[#513CC8] truncate transition">
+                <p className="text-[11px] font-medium text-gray-800 group-hover:text-primary truncate transition">
                   {post.title}
                 </p>
                 <div className="flex items-center gap-3 mt-1">
@@ -771,7 +771,7 @@ function NewsFeedPanel({ code, news, loading, onRefresh }) {
           <Newspaper size={14} />
           NEWS FEED <span className="text-gray-900 text-sm ml-1 normal-case">相关资讯</span>
         </h3>
-        <button onClick={onRefresh} className="text-[9px] text-gray-400 hover:text-[#513CC8] transition flex items-center gap-1">
+        <button onClick={onRefresh} className="text-[9px] text-gray-400 hover:text-primary transition flex items-center gap-1">
           <RefreshCw size={10} /> 刷新
         </button>
       </div>
@@ -792,7 +792,7 @@ function NewsFeedPanel({ code, news, loading, onRefresh }) {
               className="group flex items-start gap-2 p-2 rounded-lg bg-gray-50 border border-gray-100 hover:border-purple-200 hover:bg-purple-50/30 transition"
             >
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium text-gray-800 group-hover:text-[#513CC8] transition truncate">
+                <p className="text-[11px] font-medium text-gray-800 group-hover:text-primary transition truncate">
                   {item.title}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
@@ -800,7 +800,7 @@ function NewsFeedPanel({ code, news, loading, onRefresh }) {
                   {item.date && <span className="text-[9px] text-gray-400">{item.date}</span>}
                 </div>
               </div>
-              <ExternalLink size={10} className="text-gray-300 group-hover:text-[#513CC8] transition shrink-0 mt-1" />
+              <ExternalLink size={10} className="text-gray-300 group-hover:text-primary transition shrink-0 mt-1" />
             </a>
           ))}
           {(!news || news.length === 0) && (
@@ -900,7 +900,7 @@ export default function StockDecisionPage() {
       case '买入': return { bg: 'bg-red-50', text: 'text-red-600', border: 'border-red-200' }
       case '加仓': return { bg: 'bg-orange-50', text: 'text-orange-600', border: 'border-orange-200' }
       case '卖出': return { bg: 'bg-green-50', text: 'text-green-600', border: 'border-green-200' }
-      default: return { bg: 'bg-purple-50', text: 'text-[#513CC8]', border: 'border-purple-200' }
+      default: return { bg: 'bg-purple-50', text: 'text-primary', border: 'border-purple-200' }
     }
   }
 
@@ -908,23 +908,23 @@ export default function StockDecisionPage() {
     switch (trend) {
       case '上涨': case '反弹': return { text: 'text-red-500' }
       case '下跌': return { text: 'text-green-600' }
-      default: return { text: 'text-[#513CC8]' }
+      default: return { text: 'text-primary' }
     }
   }
 
   return (
-    <div className="h-full overflow-y-auto" style={{ background: '#F8F9FB', minHeight: '100vh' }}>
+    <div className="h-full overflow-y-auto">
       {/* Disclaimer Banner */}
       <div className="border-b border-purple-100" style={{ background: '#F0EDFA' }}>
-        <div className="flex items-center gap-2 max-w-7xl mx-auto px-6 py-2">
+        <div className="flex items-center gap-2 max-w-7xl mx-auto px-3 md:px-6 py-2">
           <AlertTriangle size={13} className="text-amber-500 shrink-0" />
           <p className="text-[10px] text-gray-600">
-            <span className="font-semibold text-[#513CC8]">风险提示：</span>AI只能提供决策意向，具体买卖需要智慧参与。投资有风险，入市需谨慎。
+            <span className="font-semibold text-primary">风险提示：</span>AI只能提供决策意向，具体买卖需要智慧参与。投资有风险，入市需谨慎。
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="max-w-7xl mx-auto px-3 md:px-4 py-3 md:py-4">
         {/* ===== TOP AREA: Market Review (Full Width, Including History) ===== */}
         <div className="mb-4">
           <MarketReviewPanel
@@ -947,13 +947,13 @@ export default function StockDecisionPage() {
               onChange={e => setCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAnalyze()}
               placeholder="输入股票代码，如 600519、000001、300750"
-              className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 transition shadow-sm"
+              className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition shadow-sm"
             />
           </div>
           <button
             onClick={handleAnalyze}
             disabled={analyzing}
-            className="px-6 py-3 text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 transition flex items-center gap-2 shadow-md"
+            className="px-4 md:px-6 py-3 text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 transition flex items-center gap-2 shadow-md whitespace-nowrap shrink-0"
             style={{ background: '#513CC8' }}
           >
             {analyzing ? <Loader2 size={16} className="animate-spin" /> : <Brain size={16} />}
@@ -966,7 +966,7 @@ export default function StockDecisionPage() {
           <div className="bg-white rounded-xl border border-purple-200 shadow-sm p-4 mb-4 flex items-center gap-3">
             <div className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: '#513CC8' }} />
             <Loader2 size={14} className="animate-spin" style={{ color: '#513CC8' }} />
-            <span className="text-sm text-gray-700 font-medium">正在分析 <span className="text-[#513CC8]">{code}</span> ...</span>
+            <span className="text-sm text-gray-700 font-medium">正在分析 <span className="text-primary">{code}</span> ...</span>
           </div>
         )}
 
@@ -1039,7 +1039,7 @@ export default function StockDecisionPage() {
                   { label: '理想买入', value: currentDecision.buy_price_1, color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200', topColor: '#16A34A' },
                   { label: '二次买入', value: currentDecision.buy_price_2, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', topColor: '#2563EB' },
                   { label: '止损价位', value: currentDecision.stop_loss, color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', topColor: '#DC2626' },
-                  { label: '止盈目标', value: currentDecision.take_profit, color: 'text-[#513CC8]', bg: 'bg-purple-50', border: 'border-purple-200', topColor: '#513CC8' },
+                  { label: '止盈目标', value: currentDecision.take_profit, color: 'text-primary', bg: 'bg-purple-50', border: 'border-purple-200', topColor: '#513CC8' },
                 ].map(point => (
                   <div key={point.label} className={`${point.bg} rounded-lg p-3 border ${point.border} text-center relative overflow-hidden`}>
                     <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: point.topColor }} />
@@ -1088,7 +1088,7 @@ export default function StockDecisionPage() {
                 <button
                   key={c.code}
                   onClick={() => { setCode(c.code); }}
-                  className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600 hover:text-[#513CC8] hover:border-purple-200 hover:bg-purple-50 transition"
+                  className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600 hover:text-primary hover:border-purple-200 hover:bg-purple-50 transition"
                 >
                   <span className="font-medium">{c.code}</span>
                   <span className="text-gray-400 ml-1">{c.name}</span>

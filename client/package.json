@@ -1,7 +1,7 @@
 {
   "name": "quantmind-client",
   "productName": "QuantMind",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "QuantMind A股AI量化平台 - 桌面/安卓客户端（需连接 QuantMind 服务器）",
   "author": "QuantMind",
   "license": "MIT",

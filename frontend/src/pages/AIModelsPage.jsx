@@ -60,7 +60,7 @@ export default function AIModelsPage() {
   const CATEGORY_COLORS = { llm: '#513CC8', finance: '#F59E0B' }
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">AI模型管理</h1>
@@ -75,7 +75,7 @@ export default function AIModelsPage() {
 
       <div className="space-y-3">
         {providers.map(p => (
-          <div key={p.id} className={`glass-card p-4 ${p.is_default ? 'ring-2 ring-[#513CC8]/30' : ''}`}>
+          <div key={p.id} className={`glass-card p-4 ${p.is_default ? 'ring-2 ring-primary/30' : ''}`}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center" 
@@ -112,7 +112,7 @@ export default function AIModelsPage() {
                     updateField(p.id, 'is_enabled', e.target.checked)
                     handleUpdate({ ...p, is_enabled: e.target.checked })
                   }} className="sr-only peer" />
-                  <div className="w-9 h-5 bg-gray-200 peer-checked:bg-[#513CC8] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm"></div>
+                  <div className="w-9 h-5 bg-gray-200 peer-checked:bg-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm"></div>
                 </label>
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function AIModelsPage() {
                 <label className="text-[10px] text-gray-400 mb-1 block">Base URL</label>
                 <input value={p.base_url} onChange={e => updateField(p.id, 'base_url', e.target.value)}
                   onBlur={() => handleUpdate(p)}
-                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-[#513CC8] focus:outline-none" />
+                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
               </div>
               <div>
                 <label className="text-[10px] text-gray-400 mb-1 block">API Key</label>
@@ -131,7 +131,7 @@ export default function AIModelsPage() {
                     onChange={e => updateField(p.id, 'api_key', e.target.value)}
                     onBlur={() => handleUpdate(p)}
                     placeholder="在此填写API密钥"
-                    className="w-full px-2.5 py-1.5 pr-8 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-[#513CC8] focus:outline-none" />
+                    className="w-full px-2.5 py-1.5 pr-8 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
                   <button onClick={() => setShowKeys({...showKeys, [p.id]: !showKeys[p.id]})}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showKeys[p.id] ? <EyeOff size={12}/> : <Eye size={12}/>}
@@ -142,7 +142,7 @@ export default function AIModelsPage() {
                 <label className="text-[10px] text-gray-400 mb-1 block">模型</label>
                 <input value={p.model} onChange={e => updateField(p.id, 'model', e.target.value)}
                   onBlur={() => handleUpdate(p)}
-                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-[#513CC8] focus:outline-none" />
+                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
               </div>
             </div>
           </div>
@@ -168,13 +168,13 @@ export default function AIModelsPage() {
                   <label className="text-xs text-gray-500 mb-1 block">{f.label}</label>
                   <input value={newProvider[f.key]} onChange={e => setNewProvider({...newProvider, [f.key]: e.target.value})}
                     placeholder={f.placeholder}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
                 </div>
               ))}
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">类别</label>
                 <select value={newProvider.category} onChange={e => setNewProvider({...newProvider, category: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none">
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
                   <option value="llm">大语言模型(LLM)</option>
                   <option value="finance">金融数据API</option>
                 </select>

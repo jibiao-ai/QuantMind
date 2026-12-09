@@ -27,6 +27,7 @@ import InvestmentNewsPage from '../pages/InvestmentNewsPage'
 import MCPServersPage from '../pages/MCPServersPage'
 import ClientDownloadPage from '../pages/ClientDownloadPage'
 import { Menu } from 'lucide-react'
+import Logo from './Logo'
 
 const pageMap = {
   'dashboard': DashboardPage,
@@ -86,38 +87,40 @@ export default function MainLayout() {
   const PageComponent = pageMap[currentPage] || DashboardPage
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden">
+    <div className="flex h-full w-full overflow-hidden bg-background">
       <Sidebar />
-      <div className="flex-1 overflow-hidden flex flex-col">
-        {/* Mobile Header */}
-        <div className="md:hidden flex items-center px-3 py-2.5 border-b border-gray-200 bg-white/95 backdrop-blur-md sticky top-0 z-30">
-          <button 
-            onClick={toggleMobileMenu}
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-600 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition flex-shrink-0"
-          >
-            <Menu size={20} />
-          </button>
-          <div className="flex-1 flex items-center justify-center gap-1.5">
-            <div className="w-6 h-6 rounded-md flex items-center justify-center"
-              style={{ background: '#513CC8' }}>
-              <svg width="14" height="14" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M16 5C9.9 5 5 9.9 5 16s4.9 11 11 11c2.4 0 4.7-.8 6.5-2.1l2.6 2.6c.4.4 1.1.4 1.6 0 .4-.4.4-1.1 0-1.6l-2.6-2.6C25.2 21.5 27 18.9 27 16c0-6.1-4.9-11-11-11z" fill="none" stroke="white" strokeWidth="2.2"/>
-                <path d="M18 10l-4 6.5h3l-1 5.5 4.5-7h-3l1-5z" fill="white"/>
-              </svg>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* 手机顶栏：macOS 风格毛玻璃标题栏（适配刘海/状态栏安全区） */}
+        <header
+          className="mac-blur z-30 shrink-0 border-b border-border/80 md:hidden"
+          style={{ paddingTop: 'var(--safe-top)' }}
+        >
+          <div className="flex h-11 items-center px-2">
+            <button
+              onClick={toggleMobileMenu}
+              aria-label="打开菜单"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 transition active:bg-gray-100"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+              <Logo size={20} />
+              <span className="truncate text-[15px] font-semibold tracking-tight text-gray-900">
+                {pageTitles[currentPage] || 'QuantMind'}
+              </span>
             </div>
-            <span className="text-sm font-semibold" style={{ color: '#513CC8' }}>
-              {pageTitles[currentPage] || 'QuantMind'}
-            </span>
+            <div className="h-9 w-9 shrink-0" />
           </div>
-          <div className="w-9 h-9 flex-shrink-0" /> {/* Symmetric spacer matching menu button */}
-        </div>
+        </header>
 
-        {/* Page Content */}
-        <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
+        {/* 页面内容 */}
+        <main className="flex-1 overflow-y-auto pb-[calc(52px+var(--safe-bottom))] md:pb-0">
           <ErrorBoundary>
-            <PageComponent />
+            <div key={currentPage} className="page-in">
+              <PageComponent />
+            </div>
           </ErrorBoundary>
-        </div>
+        </main>
       </div>
       <MobileBottomNav />
       <TodayPicksPopup />

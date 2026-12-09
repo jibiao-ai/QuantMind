@@ -257,8 +257,8 @@ export default function HotListPage() {
   const SortIcon = ({ field }) => {
     if (sortField !== field) return <ArrowUpDown size={11} className="text-gray-300 ml-0.5" />
     return sortOrder === 'asc'
-      ? <ChevronUp size={11} className="text-[#513CC8] ml-0.5" />
-      : <ChevronDown size={11} className="text-[#513CC8] ml-0.5" />
+      ? <ChevronUp size={11} className="text-primary ml-0.5" />
+      : <ChevronDown size={11} className="text-primary ml-0.5" />
   }
 
   const tooltipStyle = { background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }
@@ -287,7 +287,7 @@ export default function HotListPage() {
         </span>
         <div className="flex items-center gap-0.5">
           <button onClick={() => handlePageChange(Math.max(1, page - 1))} disabled={page <= 1}
-            className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+            className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
             <ChevronLeft size={14} />
           </button>
           {pages.map(p => (
@@ -298,7 +298,7 @@ export default function HotListPage() {
             </button>
           ))}
           <button onClick={() => handlePageChange(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
-            className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+            className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
             <ChevronRight size={14} />
           </button>
         </div>
@@ -464,9 +464,9 @@ export default function HotListPage() {
   // ==================== RENDER ====================
 
   return (
-    <div className="p-2 md:p-4 space-y-3 md:space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3">
         <div>
           <h1 className="text-2xl font-bold gradient-text flex items-center gap-2">
             <Flame size={24} className="text-orange-500" /> 市场热榜
@@ -479,14 +479,14 @@ export default function HotListPage() {
           {/* Time filter */}
           <div className="flex rounded-lg overflow-hidden border border-gray-200">
             <button onClick={() => setListType('hour')}
-              className={`px-4 py-2 text-xs font-medium transition flex items-center gap-1 ${
+              className={`px-3 md:px-4 py-2 text-xs font-medium whitespace-nowrap transition flex items-center gap-1 ${
                 listType === 'hour' ? 'text-white' : 'text-gray-500 bg-white hover:bg-gray-50'
               }`}
               style={listType === 'hour' ? { background: '#513CC8' } : {}}>
               <Clock size={13} /> 1小时
             </button>
             <button onClick={() => setListType('day')}
-              className={`px-4 py-2 text-xs font-medium transition flex items-center gap-1 ${
+              className={`px-3 md:px-4 py-2 text-xs font-medium whitespace-nowrap transition flex items-center gap-1 ${
                 listType === 'day' ? 'text-white' : 'text-gray-500 bg-white hover:bg-gray-50'
               }`}
               style={listType === 'day' ? { background: '#513CC8' } : {}}>
@@ -494,17 +494,17 @@ export default function HotListPage() {
             </button>
           </div>
           {/* Search */}
-          <div className="relative">
+          <div className="relative flex-1 md:flex-none">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-300" />
             <input
               type="text" placeholder="搜索代码/名称" value={searchCode}
               onChange={e => setSearchCode(e.target.value)}
-              className="pl-8 pr-3 py-2 rounded-lg border border-gray-200 text-xs w-36 focus:outline-none focus:border-[#513CC8] transition"
+              className="pl-8 pr-3 py-2 rounded-lg border border-gray-200 text-xs w-full md:w-36 focus:outline-none focus:border-primary transition"
             />
           </div>
           {/* Refresh */}
           <button onClick={handleRefresh} disabled={refreshing}
-            className="p-2 rounded-lg text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+            className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition">
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
@@ -536,7 +536,7 @@ export default function HotListPage() {
               <tbody>
                 {loading ? (
                   <tr><td colSpan={7} className="text-center p-8 text-gray-400">
-                    <RefreshCw size={20} className="animate-spin mx-auto mb-2 text-[#513CC8]" />加载中...
+                    <RefreshCw size={20} className="animate-spin mx-auto mb-2 text-primary" />加载中...
                   </td></tr>
                 ) : filteredStocks.length === 0 ? (
                   <tr><td colSpan={7} className="text-center p-8 text-gray-400">暂无热榜数据</td></tr>
@@ -547,7 +547,7 @@ export default function HotListPage() {
                   return (
                     <tr key={s.code || i}
                       className={`border-b border-gray-50 cursor-pointer transition ${
-                        isSelected ? 'bg-[#F0EDFA]' : 'hover:bg-gray-50'
+                        isSelected ? 'bg-accent' : 'hover:bg-gray-50'
                       }`}
                       onClick={() => handleStockClick(s)}>
                       <td className="p-2">
@@ -674,7 +674,7 @@ export default function HotListPage() {
                 <div className="min-h-[340px]">
                   {chartLoading ? (
                     <div className="flex items-center justify-center h-[340px]">
-                      <RefreshCw size={24} className="animate-spin text-[#513CC8]" />
+                      <RefreshCw size={24} className="animate-spin text-primary" />
                     </div>
                   ) : (
                     <>
@@ -711,7 +711,7 @@ export default function HotListPage() {
                     {selectedStock.name}吧 · {gubaTotal > 10000 ? (gubaTotal / 10000).toFixed(0) + '万' : gubaTotal} 条帖子
                   </span>
                   <button onClick={handleGubaRefresh} disabled={gubaLoading}
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-gray-500 hover:text-primary hover:bg-accent transition">
                     <RefreshCw size={11} className={gubaLoading ? 'animate-spin' : ''} /> 刷新
                   </button>
                 </div>
@@ -721,7 +721,7 @@ export default function HotListPage() {
                   className="flex-1 overflow-y-auto space-y-0 pr-1" style={{ maxHeight: 'calc(100vh - 340px)' }}>
                   {gubaLoading && gubaPosts.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12">
-                      <Loader2 size={24} className="animate-spin text-[#513CC8] mb-2" />
+                      <Loader2 size={24} className="animate-spin text-primary mb-2" />
                       <span className="text-xs text-gray-400">加载股吧讨论...</span>
                     </div>
                   ) : gubaPosts.length === 0 ? (
@@ -736,10 +736,10 @@ export default function HotListPage() {
                           className="block px-3 py-2.5 hover:bg-[#F8F6FF] rounded-lg transition group border-b border-gray-50 last:border-0">
                           {/* Title */}
                           <div className="flex items-start gap-1.5">
-                            <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-[#513CC8] transition">
+                            <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                               {post.title}
                             </p>
-                            <ExternalLink size={10} className="text-gray-300 group-hover:text-[#513CC8] mt-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                            <ExternalLink size={10} className="text-gray-300 group-hover:text-primary mt-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                           </div>
                           {/* Meta row */}
                           <div className="flex items-center gap-3 mt-1.5 text-[10px] text-gray-400">
@@ -757,7 +757,7 @@ export default function HotListPage() {
                       {/* Load more indicator */}
                       {gubaLoadingMore && (
                         <div className="flex items-center justify-center py-3">
-                          <Loader2 size={16} className="animate-spin text-[#513CC8] mr-2" />
+                          <Loader2 size={16} className="animate-spin text-primary mr-2" />
                           <span className="text-[10px] text-gray-400">加载更多...</span>
                         </div>
                       )}

@@ -455,19 +455,19 @@ function AnalysisSteps({ steps, currentStep }) {
         const isActive = i === currentStep
         const isDone = i < currentStep
         return (
-          <div key={i} className={`flex items-center gap-2 p-1.5 rounded-lg transition-all ${isActive ? 'bg-[#F0EDFA]' : ''}`}>
+          <div key={i} className={`flex items-center gap-2 p-1.5 rounded-lg transition-all ${isActive ? 'bg-accent' : ''}`}>
             <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${
-              isDone ? 'bg-[#513CC8] text-white' : isActive ? 'bg-[#513CC8]/20 text-[#513CC8] animate-pulse' : 'bg-gray-200 text-gray-400'
+              isDone ? 'bg-primary text-white' : isActive ? 'bg-primary/20 text-primary animate-pulse' : 'bg-gray-200 text-gray-400'
             }`}>
               {isDone ? '✓' : i + 1}
             </div>
             <div className="flex-1 min-w-0">
-              <span className={`text-[10px] font-medium ${isActive ? 'text-[#513CC8]' : isDone ? 'text-gray-700' : 'text-gray-400'}`}>{step.title}</span>
+              <span className={`text-[10px] font-medium ${isActive ? 'text-primary' : isDone ? 'text-gray-700' : 'text-gray-400'}`}>{step.title}</span>
               {(isDone || isActive) && step.detail && (
                 <p className="text-[9px] text-gray-500 leading-tight">{step.detail}</p>
               )}
             </div>
-            {isActive && <Loader2 size={10} className="animate-spin text-[#513CC8]" />}
+            {isActive && <Loader2 size={10} className="animate-spin text-primary" />}
           </div>
         )
       })}
@@ -480,7 +480,7 @@ function HistoryCard({ record, onClick }) {
   const scoreColor = record.overall_score >= 65 ? '#EF4444' : record.overall_score >= 45 ? '#F59E0B' : '#22C55E'
   const verdictBg = record.verdict === '看多' ? 'bg-red-50 text-red-600' : record.verdict === '看空' ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-600'
   return (
-    <div onClick={onClick} className="flex-shrink-0 w-32 p-2 rounded-xl border border-gray-100 bg-white hover:border-[#513CC8]/30 hover:shadow-sm cursor-pointer transition-all">
+    <div onClick={onClick} className="flex-shrink-0 w-32 p-2 rounded-xl border border-gray-100 bg-white hover:border-primary/30 hover:shadow-sm cursor-pointer transition-all">
       <div className="flex items-center justify-between mb-0.5">
         <span className="text-[10px] font-bold text-gray-800 truncate">{record.stock_name || record.code}</span>
         <span className="text-[10px] font-bold" style={{ color: scoreColor }}>{record.overall_score}</span>
@@ -624,7 +624,7 @@ export default function MasterJudgePage() {
               <input type="text" value={stockCode} onChange={e => setStockCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && runAnalysis()}
                 placeholder="输入股票代码 如 600519 / h01164 / AAPL"
-                className="pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/20 focus:outline-none w-48 md:w-56" />
+                className="pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none w-48 md:w-56" />
             </div>
             <button onClick={runAnalysis}
               className="px-5 py-2.5 rounded-xl text-sm font-medium text-white flex items-center gap-1.5 hover:shadow-lg transition"
@@ -636,7 +636,7 @@ export default function MasterJudgePage() {
           <div className="flex items-center justify-center gap-2 flex-wrap">
             {['600519', '000858', '300750', '002594', '601318'].map(code => (
               <button key={code} onClick={() => setStockCode(code)}
-                className="px-2.5 py-1 rounded-lg text-[10px] border border-gray-200 text-gray-500 hover:border-[#513CC8] hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+                className="px-2.5 py-1 rounded-lg text-[10px] border border-gray-200 text-gray-500 hover:border-primary hover:text-primary hover:bg-accent transition">
                 {code}
               </button>
             ))}
@@ -836,7 +836,7 @@ export default function MasterJudgePage() {
           <div className="pt-2 border-t border-gray-100 flex justify-around">
             <span className="text-[10px] text-gray-400">看多 <b className="text-red-500">{result.bull_count || 0}</b></span>
             <span className="text-[10px] text-gray-400">看空 <b className="text-green-500">{result.bear_count || 0}</b></span>
-            <span className="text-[10px] text-gray-400">置信 <b className="text-[#513CC8]">{result.confidence}%</b></span>
+            <span className="text-[10px] text-gray-400">置信 <b className="text-primary">{result.confidence}%</b></span>
           </div>
         </div>
 
@@ -846,11 +846,11 @@ export default function MasterJudgePage() {
             <Clock size={13} style={{ color: '#513CC8' }} /> 决策过程
           </h4>
           <div className="relative pl-4 space-y-2 max-h-52 overflow-y-auto scrollbar-hide">
-            <div className="absolute left-1.5 top-1 bottom-1 w-px bg-gradient-to-b from-[#513CC8] via-purple-300 to-gray-200" />
+            <div className="absolute left-1.5 top-1 bottom-1 w-px bg-gradient-to-b from-primary via-purple-300 to-gray-200" />
             {timeline.map((event, i) => (
               <div key={i} className="relative">
                 <div className={`absolute -left-2.5 top-1 w-2 h-2 rounded-full border-2 border-white ${
-                  event.type === 'bullish' ? 'bg-red-500' : event.type === 'bearish' ? 'bg-green-500' : event.type === 'info' ? 'bg-[#513CC8]' : 'bg-gray-400'
+                  event.type === 'bullish' ? 'bg-red-500' : event.type === 'bearish' ? 'bg-green-500' : event.type === 'info' ? 'bg-primary' : 'bg-gray-400'
                 }`} />
                 <div className="pl-1">
                   <p className="text-[9px] font-medium text-gray-500">{event.time} · {event.phase}</p>
@@ -877,8 +877,8 @@ export default function MasterJudgePage() {
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-[#513CC8] mb-1.5 flex items-center gap-1">
-                <Zap size={11} className="text-[#513CC8]" /> 催化剂
+              <h4 className="text-xs font-semibold text-primary mb-1.5 flex items-center gap-1">
+                <Zap size={11} className="text-primary" /> 催化剂
               </h4>
               <div className="space-y-1">
                 {(result.catalysts || []).map((cat, i) => (
@@ -890,7 +890,7 @@ export default function MasterJudgePage() {
             </div>
             <div className="pt-1 border-t border-gray-100 text-right">
               <span className="text-[9px] text-gray-400">周期: <b className="text-gray-600">{result.investment_horizon || '中期'}</b></span>
-              <span className="text-[9px] text-gray-400 ml-2">置信: <b className="text-[#513CC8]">{result.confidence}%</b></span>
+              <span className="text-[9px] text-gray-400 ml-2">置信: <b className="text-primary">{result.confidence}%</b></span>
             </div>
           </div>
         </div>

@@ -86,7 +86,7 @@ export default function StrategiesPage() {
   const displayStrategies = strategies.length > 0 ? strategies : defaultStrategies
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       <div>
         <h1 className="text-2xl font-bold gradient-text">量化策略中心</h1>
         <p className="text-xs text-gray-400 mt-1">9大量化策略 · 基于外部数据分析 · 禁止编造数据</p>

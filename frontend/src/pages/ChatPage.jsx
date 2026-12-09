@@ -244,7 +244,7 @@ export default function ChatPage({ agentType }) {
               type="text" value={input} onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
               placeholder={`向${selectedAgent?.name || '智能体'}提问...`}
-              className="flex-1 py-3 px-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none text-sm"
+              className="flex-1 py-3 px-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none text-sm"
               disabled={loading}
             />
             <button onClick={handleSend} disabled={loading || !input.trim()}

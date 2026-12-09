@@ -463,10 +463,10 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         <div className="p-6">
           {/* Icon */}
           <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
-            danger ? 'bg-red-50' : 'bg-[#F0EDFA]'}`}>
+            danger ? 'bg-red-50' : 'bg-accent'}`}>
             {danger
               ? <Trash2 size={22} className="text-red-500" />
-              : <AlertTriangle size={22} className="text-[#513CC8]" />}
+              : <AlertTriangle size={22} className="text-primary" />}
           </div>
           {/* Title */}
           <h3 className="text-center text-base font-bold text-gray-900 mb-1.5">{title}</h3>
@@ -892,7 +892,7 @@ export default function WatchlistPage() {
             {detailStock?.name}吧 {gubaTotal > 0 && <>&middot; {gubaTotal > 10000 ? (gubaTotal / 10000).toFixed(0) + '万' : gubaTotal} 条帖子</>}
           </span>
           <button onClick={handleGubaRefresh} disabled={gubaLoading}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-gray-500 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-gray-500 hover:text-primary hover:bg-accent transition">
             <RefreshCw size={11} className={gubaLoading ? 'animate-spin' : ''} /> 刷新
           </button>
         </div>
@@ -902,7 +902,7 @@ export default function WatchlistPage() {
           className="flex-1 overflow-y-auto space-y-0 pr-1">
           {gubaLoading && gubaPosts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 size={24} className="animate-spin text-[#513CC8] mb-2" />
+              <Loader2 size={24} className="animate-spin text-primary mb-2" />
               <span className="text-xs text-gray-400">加载股吧讨论...</span>
             </div>
           ) : gubaPosts.length === 0 ? (
@@ -917,10 +917,10 @@ export default function WatchlistPage() {
                   className="block px-3 py-2.5 hover:bg-[#F8F6FF] rounded-lg transition group border-b border-gray-50 last:border-0">
                   {/* Title */}
                   <div className="flex items-start gap-1.5">
-                    <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-[#513CC8] transition">
+                    <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                       {post.title}
                     </p>
-                    <ExternalLink size={10} className="text-gray-300 group-hover:text-[#513CC8] mt-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                    <ExternalLink size={10} className="text-gray-300 group-hover:text-primary mt-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                   </div>
                   {/* Meta row */}
                   <div className="flex items-center gap-3 mt-1.5 text-[10px] text-gray-400">
@@ -938,7 +938,7 @@ export default function WatchlistPage() {
               {/* Load more indicator */}
               {gubaLoadingMore && (
                 <div className="flex items-center justify-center py-3">
-                  <Loader2 size={16} className="animate-spin text-[#513CC8] mr-2" />
+                  <Loader2 size={16} className="animate-spin text-primary mr-2" />
                   <span className="text-[10px] text-gray-400">加载更多...</span>
                 </div>
               )}
@@ -953,7 +953,7 @@ export default function WatchlistPage() {
   }
 
   return (
-    <div className="p-2 md:p-4 space-y-3 md:space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">自选个股</h1>
@@ -968,7 +968,7 @@ export default function WatchlistPage() {
             </button>
           )}
           <button onClick={handleRefresh} disabled={refreshing}
-            className="p-2 rounded-lg text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA] transition">
+            className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition">
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
@@ -983,7 +983,7 @@ export default function WatchlistPage() {
               type="text" value={addCode} onChange={e => setAddCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAdd()}
               placeholder="输入股票代码添加自选 如 600519 / h01164 / AAPL"
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none text-sm"
             />
           </div>
           <button onClick={handleAdd} disabled={adding}
@@ -1058,8 +1058,8 @@ export default function WatchlistPage() {
                     return (
                       <tr key={s.code}
                         className={`border-b border-gray-50 transition cursor-pointer ${
-                          isActive ? 'bg-[#F0EDFA]/60 border-l-2 border-l-[#513CC8]' :
-                          selected.has(s.code) ? 'bg-[#F0EDFA]/30 hover:bg-[#F0EDFA]/40' :
+                          isActive ? 'bg-accent/60 border-l-2 border-l-[#513CC8]' :
+                          selected.has(s.code) ? 'bg-accent/30 hover:bg-accent/40' :
                           'hover:bg-gray-50'
                         }`}
                         onClick={() => {

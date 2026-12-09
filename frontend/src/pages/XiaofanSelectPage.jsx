@@ -376,10 +376,10 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         <div className="p-6">
           {/* Icon */}
           <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
-            danger ? 'bg-red-50' : 'bg-[#F0EDFA]'}`}>
+            danger ? 'bg-red-50' : 'bg-accent'}`}>
             {danger
               ? <Trash2 size={22} className="text-red-500" />
-              : <AlertTriangle size={22} className="text-[#513CC8]" />}
+              : <AlertTriangle size={22} className="text-primary" />}
           </div>
           {/* Title */}
           <h3 className="text-center text-base font-bold text-gray-900 mb-1.5">{title}</h3>
@@ -725,7 +725,7 @@ export default function XiaofanSelectPage() {
   const periodLabels = { minute: '分时', day: '日K', week: '周K', month: '月K' }
 
   return (
-    <div ref={fullscreenRef} className={`p-4 space-y-4 min-h-screen ${isFullscreen ? 'bg-[#0a0a0f]' : ''}`} 
+    <div ref={fullscreenRef} className={`p-4 space-y-4 ${isFullscreen ? 'bg-[#0a0a0f]' : ''}`} 
       style={{ background: isFullscreen ? '#0a0a0f' : '#F8F9FC' }}>
       
       {/* Header */}
@@ -741,7 +741,7 @@ export default function XiaofanSelectPage() {
           <div className="relative">
             <button onClick={() => setShowRotateMenu(!showRotateMenu)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                autoRotate ? 'bg-[#513CC8] text-white' : isFullscreen ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                autoRotate ? 'bg-primary text-white' : isFullscreen ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}>
               {autoRotate ? <Pause size={12} /> : <Play size={12} />}
               <Clock size={12} />
@@ -755,7 +755,7 @@ export default function XiaofanSelectPage() {
                   <button key={m} onClick={() => { setRotateInterval(m); setAutoRotate(true); setShowRotateMenu(false) }}
                     className={`block w-full text-left px-3 py-1.5 rounded-lg text-xs transition ${
                       isFullscreen ? 'text-gray-300 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100'
-                    } ${rotateInterval === m && autoRotate ? 'font-bold text-[#513CC8]' : ''}`}>
+                    } ${rotateInterval === m && autoRotate ? 'font-bold text-primary' : ''}`}>
                     每 {m} 分钟切换
                   </button>
                 ))}
@@ -770,11 +770,11 @@ export default function XiaofanSelectPage() {
           </div>
 
           <button onClick={handleRefresh} disabled={refreshing}
-            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}>
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           </button>
           <button onClick={toggleFullscreen}
-            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}>
+            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}>
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
         </div>
@@ -791,8 +791,8 @@ export default function XiaofanSelectPage() {
                   <div className="flex items-center gap-1">
                     <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') handleUpdateCategory(cat.id); if (e.key === 'Escape') setEditingCategory(null) }}
-                      className="px-2 py-1 text-xs border border-[#513CC8] rounded-lg focus:outline-none w-20" autoFocus />
-                    <button onClick={() => handleUpdateCategory(cat.id)} className="text-[#513CC8] text-xs">✓</button>
+                      className="px-2 py-1 text-xs border border-primary rounded-lg focus:outline-none w-20" autoFocus />
+                    <button onClick={() => handleUpdateCategory(cat.id)} className="text-primary text-xs">✓</button>
                     <button onClick={() => setEditingCategory(null)} className="text-gray-400 text-xs">✗</button>
                   </div>
                 ) : (
@@ -810,7 +810,7 @@ export default function XiaofanSelectPage() {
                 {activeCategoryId === cat.id && editingCategory !== cat.id && (
                   <div className="flex ml-0.5 opacity-0 group-hover:opacity-100 transition">
                     <button onClick={() => { setEditingCategory(cat.id); setEditName(cat.name) }}
-                      className="p-0.5 rounded text-gray-400 hover:text-[#513CC8]"><Edit3 size={11} /></button>
+                      className="p-0.5 rounded text-gray-400 hover:text-primary"><Edit3 size={11} /></button>
                     <button onClick={() => handleDeleteCategory(cat.id)}
                       className="p-0.5 rounded text-gray-400 hover:text-red-500"><Trash2 size={11} /></button>
                   </div>
@@ -824,7 +824,7 @@ export default function XiaofanSelectPage() {
             <input type="text" value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleCreateCategory()}
               placeholder="新分类名称"
-              className={`px-3 py-1.5 text-xs border rounded-lg focus:border-[#513CC8] focus:ring-1 focus:ring-[#513CC8]/20 focus:outline-none w-24 ${
+              className={`px-3 py-1.5 text-xs border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none w-24 ${
                 isFullscreen ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500' : 'border-gray-200'}`} />
             <button onClick={handleCreateCategory}
               className="px-3 py-1.5 rounded-lg text-xs font-medium text-white flex items-center gap-1 hover:shadow-md transition"
@@ -842,7 +842,7 @@ export default function XiaofanSelectPage() {
               <input type="text" value={addStockCode} onChange={e => setAddStockCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleAddStock()}
                 placeholder="输入股票代码 如 600519 / h01164 / AAPL"
-                className={`w-full pl-8 pr-3 py-2 text-xs border rounded-lg focus:border-[#513CC8] focus:outline-none ${
+                className={`w-full pl-8 pr-3 py-2 text-xs border rounded-lg focus:border-primary focus:outline-none ${
                   isFullscreen ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500' : 'border-gray-200'}`} />
             </div>
             <button onClick={handleAddStock} disabled={addingStock}
@@ -865,26 +865,26 @@ export default function XiaofanSelectPage() {
         </div>
       ) : categories.length === 0 ? (
         <div className={`rounded-xl p-12 text-center ${isFullscreen ? 'bg-gray-900/50' : 'glass-card'}`}>
-          <FolderPlus size={32} className="mx-auto mb-3 text-[#513CC8]" />
+          <FolderPlus size={32} className="mx-auto mb-3 text-primary" />
           <h3 className={`text-lg font-medium mb-2 ${isFullscreen ? 'text-white' : 'text-gray-700'}`}>还没有分类</h3>
           <p className={`text-sm ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`}>在上方创建你的第一个精选分类</p>
         </div>
       ) : activeStocks.length === 0 ? (
         <div className={`rounded-xl p-8 text-center ${isFullscreen ? 'bg-gray-900/50' : 'glass-card'}`}>
-          <Plus size={24} className="mx-auto mb-2 text-[#513CC8]" />
+          <Plus size={24} className="mx-auto mb-2 text-primary" />
           <p className={`text-sm ${isFullscreen ? 'text-gray-400' : 'text-gray-500'}`}>当前分类暂无股票，请添加</p>
         </div>
       ) : (
         <div className="space-y-3">
           {/* Category-level period selector (syncs all stocks) */}
-          <div className={`flex items-center gap-3 px-3 py-2 rounded-xl ${isFullscreen ? 'bg-gray-900/60 border border-gray-800' : 'bg-white border border-gray-200 shadow-sm'}`}>
-            <span className={`text-xs font-medium ${isFullscreen ? 'text-gray-400' : 'text-gray-500'}`}>统一周期：</span>
+          <div className={`flex items-center gap-x-3 gap-y-1 flex-wrap px-3 py-2 rounded-xl ${isFullscreen ? 'bg-gray-900/60 border border-gray-800' : 'bg-white border border-gray-200 shadow-sm'}`}>
+            <span className={`text-xs font-medium whitespace-nowrap ${isFullscreen ? 'text-gray-400' : 'text-gray-500'}`}>统一周期：</span>
             <div className="flex gap-1">
               {['minute', 'day', 'week', 'month'].map(p => (
                 <button key={p} onClick={() => setPeriodForAll(p)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+                  className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                     categoryPeriod === p
-                      ? 'bg-[#513CC8] text-white shadow-sm'
+                      ? 'bg-primary text-white shadow-sm'
                       : isFullscreen ? 'text-gray-500 hover:text-white hover:bg-gray-800' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}>
                   {periodLabels[p]}
@@ -910,7 +910,7 @@ export default function XiaofanSelectPage() {
             return (
               <div key={stock.id}
                 className={`rounded-xl overflow-hidden transition-all hover:shadow-xl ${
-                  isFullscreen ? 'bg-gray-900/80 border border-gray-800 hover:border-gray-600' : 'bg-white border border-gray-200 hover:border-[#513CC8]/30 shadow-sm'
+                  isFullscreen ? 'bg-gray-900/80 border border-gray-800 hover:border-gray-600' : 'bg-white border border-gray-200 hover:border-primary/30 shadow-sm'
                 }`}>
                 {/* Stock header */}
                 <div className={`px-3 py-2.5 flex items-center justify-between ${
@@ -936,22 +936,22 @@ export default function XiaofanSelectPage() {
                   <div className="flex items-center gap-1">
                     {/* Info buttons */}
                     <button onClick={() => openInfoModal('guba', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-yellow-400 hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}
+                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-yellow-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
                       title="股吧">
                       <MessageCircle size={12} />
                     </button>
                     <button onClick={() => openInfoModal('news', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}
+                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
                       title="新闻">
                       <Newspaper size={12} />
                     </button>
                     <button onClick={() => openInfoModal('announce', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-orange-400 hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}
+                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-orange-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
                       title="公告">
                       <FileText size={12} />
                     </button>
                     <button onClick={() => openInfoModal('research', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-purple-400 hover:bg-gray-800' : 'text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]'}`}
+                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-purple-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
                       title="研报">
                       <BookOpen size={12} />
                     </button>
@@ -968,7 +968,7 @@ export default function XiaofanSelectPage() {
                     <button key={p} onClick={() => setPeriodForStock(stock.code, p)}
                       className={`px-2 py-0.5 rounded text-[10px] font-medium transition ${
                         period === p
-                          ? 'bg-[#513CC8] text-white'
+                          ? 'bg-primary text-white'
                           : isFullscreen ? 'text-gray-500 hover:text-white' : 'text-gray-400 hover:text-gray-700'
                       }`}>
                       {periodLabels[p]}
@@ -1053,7 +1053,7 @@ export default function XiaofanSelectPage() {
                 className="block px-3 py-2.5 rounded-lg hover:bg-[#F8F6FF] transition group border-b border-gray-50 last:border-0">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-gray-800 line-clamp-2 group-hover:text-[#513CC8] transition">
+                    <p className="text-xs font-medium text-gray-800 line-clamp-2 group-hover:text-primary transition">
                       {item.title || item.announcementTitle || item.report_title || item.content || ''}
                     </p>
                     <div className="flex items-center gap-2 mt-1 text-[10px] text-gray-400">
@@ -1065,7 +1065,7 @@ export default function XiaofanSelectPage() {
                       <span className="ml-auto">{item.publish_time?.slice(0, 16) || item.datetime || item.date || item.announcementTime || ''}</span>
                     </div>
                   </div>
-                  <ExternalLink size={11} className="text-gray-300 group-hover:text-[#513CC8] flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition" />
+                  <ExternalLink size={11} className="text-gray-300 group-hover:text-primary flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition" />
                 </div>
               </a>
             ))}

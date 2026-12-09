@@ -50,7 +50,7 @@ export default function AgentsPage() {
   const TYPE_LABELS = { smart_ask: '智能问股', smart_diagnose: '智能诊股', main_flow: '主力动向', quant_expert: '量化专家', custom: '自定义' }
 
   return (
-    <div className="p-4 space-y-4 min-h-screen" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold gradient-text">智能体管理</h1>
@@ -77,7 +77,7 @@ export default function AgentsPage() {
                 </div>
               </div>
               <div className="flex gap-1">
-                <button onClick={() => handleEdit(agent)} className="p-1.5 rounded text-gray-400 hover:text-[#513CC8] hover:bg-[#F0EDFA]"><Edit3 size={14}/></button>
+                <button onClick={() => handleEdit(agent)} className="p-1.5 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={14}/></button>
                 <button onClick={() => handleDelete(agent.id)} className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={14}/></button>
               </div>
             </div>
@@ -118,12 +118,12 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">名称</label>
                   <input value={form.name} onChange={e => setForm({...form, name: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">类型</label>
                   <select value={form.agent_type} onChange={e => setForm({...form, agent_type: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none">
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
                     {TYPES.map(t => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
                   </select>
                 </div>
@@ -131,18 +131,18 @@ export default function AgentsPage() {
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">描述</label>
                 <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={2}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">系统提示词</label>
                 <textarea value={form.system_prompt} onChange={e => setForm({...form, system_prompt: e.target.value})} rows={6}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none font-mono" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none font-mono" />
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">模型</label>
                   <input value={form.model} onChange={e => setForm({...form, model: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">温度 ({form.temperature})</label>
@@ -152,7 +152,7 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">Max Tokens</label>
                   <input type="number" value={form.max_tokens} onChange={e => setForm({...form, max_tokens: parseInt(e.target.value)})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/10 focus:outline-none" />
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">

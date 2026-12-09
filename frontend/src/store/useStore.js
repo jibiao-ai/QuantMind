@@ -32,4 +32,7 @@ const useStore = create((set, get) => ({
   toggleMobileMenu: () => set(state => ({ mobileMenuOpen: !state.mobileMenuOpen })),
 }))
 
+// 仅开发模式：供截图/调试脚本跳转页面（生产构建会被摇树移除）
+if (import.meta.env.DEV && typeof window !== 'undefined') window.__go = (k) => useStore.getState().setCurrentPage(k)
+
 export default useStore

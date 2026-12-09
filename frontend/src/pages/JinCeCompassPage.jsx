@@ -154,13 +154,13 @@ export default function JinCeCompassPage() {
   }
 
   return (
-    <div className="p-3 md:p-4 space-y-3" style={{ background: '#F8F9FC', minHeight: '100vh' }}>
+    <div className="p-3 md:p-4 space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 md:gap-3">
           <Compass size={20} style={{ color: '#513CC8' }} />
           <h1 className="text-lg font-bold gradient-text">金策罗盘</h1>
-          <span className="text-[10px] px-2 py-0.5 rounded bg-[#F0EDFA] text-[#513CC8] border border-[#513CC8]/20">
+          <span className="text-[10px] px-2 py-0.5 rounded bg-accent text-primary border border-primary/20">
             {strategies.length} 策略
           </span>
         </div>
@@ -171,8 +171,8 @@ export default function JinCeCompassPage() {
             { key: 'evolution', label: '策略进化', icon: Zap },
           ].map(v => (
             <button key={v.key} onClick={() => setActiveView(v.key)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                activeView === v.key ? 'bg-[#513CC8] text-white shadow-sm' : 'bg-white text-gray-500 hover:text-[#513CC8] border border-gray-200 hover:border-[#513CC8]/30'
+              className={`flex flex-1 sm:flex-none justify-center items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                activeView === v.key ? 'bg-primary text-white shadow-sm' : 'bg-white text-gray-500 hover:text-primary border border-gray-200 hover:border-primary/30'
               }`}>
               <v.icon size={11} />{v.label}
             </button>
@@ -234,7 +234,7 @@ function HistoryCard({ record, onClick }) {
   const suggestionText = record.suggestion === 'buy' ? '买入' : record.suggestion === 'sell' ? '卖出' : '观望'
   const suggestionBg = record.suggestion === 'buy' ? 'bg-red-50 text-red-600' : record.suggestion === 'sell' ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600'
   return (
-    <div onClick={onClick} className="flex-shrink-0 w-36 p-2.5 rounded-xl border border-gray-100 bg-white hover:border-[#513CC8]/30 hover:shadow-sm cursor-pointer transition-all">
+    <div onClick={onClick} className="flex-shrink-0 w-36 p-2.5 rounded-xl border border-gray-100 bg-white hover:border-primary/30 hover:shadow-sm cursor-pointer transition-all">
       <div className="flex items-center justify-between mb-1">
         <span className="text-[10px] font-bold text-gray-800 truncate">{record.stock_name || record.code}</span>
         <span className="text-[10px] font-bold" style={{ color: suggestionColor }}>{record.confidence}%</span>
@@ -253,13 +253,13 @@ function ControlBar({ code, setCode, stockName, setStockName, period, setPeriod,
   const [showStrats, setShowStrats] = useState(false)
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-3 shadow-sm">
-      <div className="flex flex-wrap gap-3 items-end">
-        <div className="flex-1 min-w-[180px]">
+      <div className="flex flex-wrap gap-x-3 gap-y-2.5 items-end">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[180px]">
           <label className="text-[10px] text-gray-500 mb-1 block">股票代码</label>
           <div className="flex gap-2">
             <input type="text" value={code} onChange={e => setCode(e.target.value)}
               placeholder="600519" onKeyDown={e => e.key === 'Enter' && onAnalyze()}
-              className="flex-1 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-800 text-sm placeholder-gray-400 focus:border-[#513CC8] focus:ring-2 focus:ring-[#513CC8]/20 outline-none" />
+              className="flex-1 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-800 text-sm placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
             <input type="text" value={stockName} onChange={e => setStockName(e.target.value)}
               placeholder="名称"
               className="w-20 px-2 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-800 text-sm placeholder-gray-400 outline-none" />
@@ -269,7 +269,7 @@ function ControlBar({ code, setCode, stockName, setStockName, period, setPeriod,
           <label className="text-[10px] text-gray-500 mb-1 block">周期</label>
           <div className="flex gap-1">
             {['day','week','month'].map(p => (
-              <button key={p} onClick={() => setPeriod(p)} className={`px-2.5 py-1.5 rounded text-[10px] font-medium transition ${period===p?'bg-[#513CC8] text-white':'bg-gray-50 text-gray-500 border border-gray-200 hover:border-[#513CC8]/30'}`}>
+              <button key={p} onClick={() => setPeriod(p)} className={`px-2.5 py-1.5 rounded text-[10px] font-medium transition ${period===p?'bg-primary text-white':'bg-gray-50 text-gray-500 border border-gray-200 hover:border-primary/30'}`}>
                 {{day:'日K',week:'周K',month:'月K'}[p]}
               </button>
             ))}
@@ -279,7 +279,7 @@ function ControlBar({ code, setCode, stockName, setStockName, period, setPeriod,
           <label className="text-[10px] text-gray-500 mb-1 block">数据源</label>
           <div className="flex gap-1">
             {[{k:'system',l:'系统'},{k:'akshare',l:'AkShare'},{k:'eastmoney',l:'东财'}].map(d => (
-              <button key={d.k} onClick={() => setDataSource(d.k)} className={`px-2.5 py-1.5 rounded text-[10px] font-medium transition ${dataSource===d.k?'bg-[#513CC8] text-white':'bg-gray-50 text-gray-500 border border-gray-200 hover:border-[#513CC8]/30'}`}>
+              <button key={d.k} onClick={() => setDataSource(d.k)} className={`px-2.5 py-1.5 rounded text-[10px] font-medium transition ${dataSource===d.k?'bg-primary text-white':'bg-gray-50 text-gray-500 border border-gray-200 hover:border-primary/30'}`}>
                 {d.l}
               </button>
             ))}
@@ -287,16 +287,16 @@ function ControlBar({ code, setCode, stockName, setStockName, period, setPeriod,
         </div>
         <div className="relative">
           <label className="text-[10px] text-gray-500 mb-1 block">策略</label>
-          <button onClick={() => setShowStrats(!showStrats)} className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-gray-50 border border-gray-200 text-gray-600 text-[10px] hover:border-[#513CC8]/30">
-            <Target size={10} className="text-[#513CC8]" />{selectedStrategies.length}/{strategies.length}<ChevronDown size={9}/>
+          <button onClick={() => setShowStrats(!showStrats)} className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-gray-50 border border-gray-200 text-gray-600 text-[10px] hover:border-primary/30">
+            <Target size={10} className="text-primary" />{selectedStrategies.length}/{strategies.length}<ChevronDown size={9}/>
           </button>
           {showStrats && (
             <div className="absolute top-full mt-1 left-0 z-50 bg-white rounded-lg border border-gray-200 p-2 w-64 max-h-56 overflow-y-auto shadow-xl">
               {strategies.map(s => (
-                <label key={s.id} className="flex items-center gap-2 py-1 px-2 rounded cursor-pointer hover:bg-[#F0EDFA] text-[10px] text-gray-600">
+                <label key={s.id} className="flex items-center gap-2 py-1 px-2 rounded cursor-pointer hover:bg-accent text-[10px] text-gray-600">
                   <input type="checkbox" checked={selectedStrategies.includes(s.id)}
                     onChange={() => setSelectedStrategies(prev => prev.includes(s.id)?prev.filter(x=>x!==s.id):[...prev,s.id])}
-                    className="w-3 h-3 rounded border-gray-300 text-[#513CC8]" />
+                    className="w-3 h-3 rounded border-gray-300 text-primary" />
                   <span className="flex-1">{s.name}</span>
                   <span className="text-gray-400">{s.category}</span>
                 </label>
@@ -305,7 +305,7 @@ function ControlBar({ code, setCode, stockName, setStockName, period, setPeriod,
           )}
         </div>
         <button onClick={activeView === 'evolution' ? onEvolve : onAnalyze} disabled={loading || evolving}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold text-white transition disabled:opacity-50 shadow-sm"
+          className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold text-white transition disabled:opacity-50 shadow-sm whitespace-nowrap w-full sm:w-auto"
           style={{ background: '#513CC8' }}>
           {(loading||evolving) ? <Loader2 size={13} className="animate-spin"/> : <Play size={13}/>}
           {loading?'分析中...':evolving?'进化中...':activeView==='evolution'?'启动进化':'开始分析'}
@@ -504,14 +504,14 @@ function StrategyOverview({ result, loading, pipelineStep }) {
             <div key={i} className="flex items-center flex-1">
               <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all duration-500 ${
                 step.done
-                  ? 'bg-[#513CC8]/10 text-[#513CC8] border border-[#513CC8]/20 scale-100'
+                  ? 'bg-primary/10 text-primary border border-primary/20 scale-100'
                   : 'bg-gray-50 text-gray-400 border border-gray-100 scale-95'
               }`} style={{ animation: step.done ? `scaleIn 0.4s ease ${i * 0.1}s both` : 'none' }}>
                 <StepIcon size={10} />
                 <span className="hidden sm:inline">{step.name}</span>
               </div>
               {i < steps.length - 1 && (
-                <div className={`flex-1 h-[2px] mx-1 rounded transition-all duration-700 ${step.done ? 'bg-[#513CC8]/30' : 'bg-gray-100'}`} />
+                <div className={`flex-1 h-[2px] mx-1 rounded transition-all duration-700 ${step.done ? 'bg-primary/30' : 'bg-gray-100'}`} />
               )}
             </div>
           )
@@ -525,7 +525,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
           <div className="rounded-xl p-3 border border-white/80 transition-all duration-300 hover:scale-[1.02] hover:shadow-md"
             style={{ background: 'rgba(255,255,255,0.8)', backdropFilter: 'blur(8px)' }}>
             <div className="flex items-center gap-1.5 mb-2">
-              <Brain size={12} className="text-[#513CC8]" />
+              <Brain size={12} className="text-primary" />
               <span className="text-[10px] text-gray-500">策略共识</span>
             </div>
             <div className={`text-lg font-bold ${
@@ -577,7 +577,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
           <div className="rounded-xl p-3 border border-white/80 transition-all duration-300 hover:scale-[1.02] hover:shadow-md"
             style={{ background: 'rgba(255,255,255,0.8)', backdropFilter: 'blur(8px)' }}>
             <div className="flex items-center gap-1.5 mb-2">
-              <Zap size={12} className="text-[#513CC8]" />
+              <Zap size={12} className="text-primary" />
               <span className="text-[10px] text-gray-500">AI洞察</span>
             </div>
             <p className="text-[10px] text-gray-600 leading-relaxed line-clamp-3">
@@ -588,7 +588,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
         </div>
       ) : loading ? (
         <div className="flex items-center justify-center py-6 relative z-10">
-          <Loader2 size={20} className="animate-spin text-[#513CC8] mr-2" />
+          <Loader2 size={20} className="animate-spin text-primary mr-2" />
           <span className="text-sm text-gray-500">六部决策流程运行中...</span>
         </div>
       ) : null}
@@ -656,7 +656,7 @@ function DecisionDashboard({ result, loading, pipelineStep, logs }) {
         
         <MiniMinistry title="吏部 - 资金部" icon={Layers} color="#3B82F6" badge="运行中">
           <div className="text-[10px] text-gray-500">仓位管理 & 资金分配</div>
-          {result && <div className="text-xs text-gray-800 mt-1">建议仓位: <b className="text-[#513CC8]">{result.menxia_sheng?.max_position || 0}%</b></div>}
+          {result && <div className="text-xs text-gray-800 mt-1">建议仓位: <b className="text-primary">{result.menxia_sheng?.max_position || 0}%</b></div>}
         </MiniMinistry>
 
         <MiniMinistry title="户部 - 交易部" icon={Target} color="#10B981" badge={result?.shangshu_sheng?.action === 'buy' ? '交易信号' : null}>
@@ -704,7 +704,7 @@ function DecisionDashboard({ result, loading, pipelineStep, logs }) {
             <div className="text-[10px] text-gray-700">
               最终建议: <b className={result.suggestion==='buy'?'text-red-500':result.suggestion==='sell'?'text-green-500':'text-amber-500'}>
                 {result.suggestion==='buy'?'买入':result.suggestion==='sell'?'卖出':'观望'}
-              </b> · 信心度: <b className="text-[#513CC8]">{result.confidence}%</b>
+              </b> · 信心度: <b className="text-primary">{result.confidence}%</b>
             </div>
           ) : <div className="text-[10px] text-gray-400">等待信号</div>}
         </MiniMinistry>
@@ -737,7 +737,7 @@ function DecisionDashboard({ result, loading, pipelineStep, logs }) {
                 <span className={
                   log.type==='error'?'text-red-500':
                   log.type==='success'?'text-green-500':
-                  log.type==='system'?'text-[#513CC8]':'text-gray-600'
+                  log.type==='system'?'text-primary':'text-gray-600'
                 }>{log.type==='system'?'系统':log.type==='error'?'错误':log.type==='success'?'完成':'信息'}: {log.msg}</span>
               </div>
             ))}
@@ -755,7 +755,7 @@ function EvolutionPanel({ result, evolving, strategies, logs }) {
       {/* Left: Config */}
       <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3 shadow-sm">
         <div className="flex items-center gap-2">
-          <Zap size={14} className="text-[#513CC8]"/>
+          <Zap size={14} className="text-primary"/>
           <span className="text-sm font-bold text-gray-800">Evolution 策略进化看板</span>
         </div>
         <div className="text-[10px] text-gray-500">策略进化运行看板（起点配置/过程日志/结果摘要）</div>
@@ -846,7 +846,7 @@ function EvolutionPanel({ result, evolving, strategies, logs }) {
           ) : logs.map((log, i) => (
             <div key={i} className="text-[10px]">
               <span className="text-gray-400">[{log.ts}]</span>{' '}
-              <span className={log.type==='error'?'text-red-500':log.type==='success'?'text-green-500':'text-[#513CC8]'}>
+              <span className={log.type==='error'?'text-red-500':log.type==='success'?'text-green-500':'text-primary'}>
                 {log.msg}
               </span>
             </div>
@@ -876,7 +876,7 @@ function MinistryCard({ title, icon: Icon, color, active, badge, children }) {
           <Icon size={13} style={{color}}/>
           <span className="text-xs font-bold text-gray-800">{title}</span>
         </div>
-        {badge && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#F0EDFA] text-[#513CC8] border border-[#513CC8]/20">{badge}</span>}
+        {badge && <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent text-primary border border-primary/20">{badge}</span>}
       </div>
       {children}
     </div>

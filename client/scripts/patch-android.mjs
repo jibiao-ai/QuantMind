@@ -1,6 +1,6 @@
 // cap add/sync 生成的 AndroidManifest 默认不允许明文 HTTP；自建服务常用 http://IP，
 // 这里确保 usesCleartextTraffic=true，并补上网络权限。幂等，可重复执行。
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, cpSync, readdirSync, copyFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -29,4 +29,25 @@ if (existsSync(gradle)) {
   g = g.replace(/versionCode\s+\d+/, `versionCode ${code}`).replace(/versionName\s+"[^"]*"/, `versionName "${version}"`)
   writeFileSync(gradle, g)
   console.log(`[patch-android] versionName=${version} versionCode=${code}`)
+}
+
+// 应用图标 / 启动图：使用网站 logo（resources/android 由 logo.svg 生成并入库；android/ 目录不入库，
+// 所以每次 sync 后在这里覆盖 Capacitor 默认的占位图标）
+const res = resolve(root, 'android/app/src/main/res')
+const mine = resolve(root, 'resources/android')
+if (existsSync(res) && existsSync(mine)) {
+  for (const d of readdirSync(mine)) {
+    if (d.startsWith('mipmap-')) cpSync(resolve(mine, d), resolve(res, d), { recursive: true })
+  }
+  // 自适应图标背景色改为品牌紫（前景是白色 Q+闪电）
+  const bg = resolve(res, 'values/ic_launcher_background.xml')
+  writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#4F39C3</color>\n</resources>\n')
+  // 启动图
+  for (const d of readdirSync(res)) {
+    if (/^drawable(-port|-land)?(-[a-z]*dpi)?$/.test(d) && existsSync(resolve(res, d, 'splash.png'))) {
+      const src = resolve(mine, d.includes('land') ? 'splash-land.png' : 'splash-port.png')
+      if (existsSync(src)) copyFileSync(src, resolve(res, d, 'splash.png'))
+    }
+  }
+  console.log('[patch-android] 应用图标/启动图已替换为 QuantMind logo')
 }
