@@ -529,10 +529,10 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.0.0-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
@@ -777,6 +777,7 @@ docker-compose up -d
 
 ### v2.4
 
+- 客户端安装包升级为 **2.4.0**（生产站原先的 2.0.0 包是修复前构建的）：Android APK / Windows 便携版 / macOS(Intel+Apple Silicon) zip 均用最新前端重新打包，「客户端下载」页面同步显示 2.4.0。Android `versionName=2.4.0`，`versionCode = 主*10000+次*100+修订`（2.4.0 → 20400），由 `client/scripts/patch-android.mjs` 自动同步，可直接覆盖安装旧版（同一 debug 签名）。APK 为 debug 签名、macOS zip 未签名/未公证（首次打开请右键「打开」）
 - 修复：看板大屏选择历史日期时，「大盘速览」的指数点位/涨跌幅不随日期变化（原来始终返回实时行情）。现在选择历史交易日时，后端用数据微服务日K计算该日收盘价、涨跌额、涨跌幅；今天/最新交易日仍用实时行情；情绪历史也只取该日及之前的记录。历史日期取不到数据时返回空（页面显示 `---`），不会用实时数据冒充
 - 界面整体缩小：根字号由 16px 调为桌面 14px / 手机 15px，所有基于 rem 的字号、间距、侧栏宽度等比缩小，一屏显示更多内容
 - 修复：自选股/大师研判/小凡选股/实时行情不能输入港股代码（提示"请输入6位股票代码"）。新增前端统一代码规范化 `frontend/src/utils/stockCode.js`，支持 A 股（600519 / sh600519）、港股（01164 / 1164 / h01164 / hk01164 / 1164.HK，统一为 `hk01164`）、美股（AAPL / usAAPL / BRK.B）

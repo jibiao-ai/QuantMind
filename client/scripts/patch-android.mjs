@@ -17,3 +17,16 @@ for (const perm of ['android.permission.INTERNET', 'android.permission.ACCESS_NE
 }
 writeFileSync(manifest, xml)
 console.log('[patch-android] AndroidManifest 已更新')
+
+// 同步版本号：versionName = package.json.version；versionCode = major*10000 + minor*100 + patch
+// （Android 要求 versionCode 递增才能覆盖安装旧版；android/ 目录不入库，所以每次 sync 后在这里写入）
+const gradle = resolve(root, 'android/app/build.gradle')
+if (existsSync(gradle)) {
+  const { version } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+  const [maj, min, pat] = version.split('.').map((n) => parseInt(n, 10) || 0)
+  const code = maj * 10000 + min * 100 + pat
+  let g = readFileSync(gradle, 'utf8')
+  g = g.replace(/versionCode\s+\d+/, `versionCode ${code}`).replace(/versionName\s+"[^"]*"/, `versionName "${version}"`)
+  writeFileSync(gradle, g)
+  console.log(`[patch-android] versionName=${version} versionCode=${code}`)
+}

@@ -5,7 +5,7 @@ import { isClientApp, getServerUrl } from '../services/api'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
 // 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.0.0'
+const VERSION = '2.4.0'
 
 const PACKAGES = [
   {

@@ -1,7 +1,7 @@
 {
   "name": "quantmind-client",
   "productName": "QuantMind",
-  "version": "2.0.0",
+  "version": "2.4.0",
   "description": "QuantMind A股AI量化平台 - 桌面/安卓客户端（需连接 QuantMind 服务器）",
   "author": "QuantMind",
   "license": "MIT",
@@ -16,8 +16,8 @@
     "android:init": "npm run build:web && npx cap add android && node scripts/patch-android.mjs",
     "android:sync": "npm run build:web && npx cap sync android && node scripts/patch-android.mjs",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "dist:win:portable": "npm run build:web && electron-builder --win portable --x64 -c.win.signAndEditExecutable=false -c.portable.artifactName=QuantMind-${version}-win-x64-portable.${ext}",
-    "dist:mac:zip": "npm run build:web && electron-builder --mac zip --x64 --arm64 -c.mac.artifactName=QuantMind-${version}-mac-${arch}.${ext}"
+    "dist:win:portable": "npm run build:web && electron-builder --win portable --x64 -c.win.signAndEditExecutable=false -c.portable.artifactName='QuantMind-${version}-win-x64-portable.${ext}'",
+    "dist:mac:zip": "npm run build:web && electron-builder --mac zip --x64 --arm64 -c.mac.artifactName='QuantMind-${version}-mac-${arch}.${ext}'"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
