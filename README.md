@@ -529,10 +529,10 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.4.0-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
@@ -774,6 +774,13 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.5
+
+- **UI 重构（shadcn/ui + macOS 风格）**：引入 shadcn/ui 组件体系（`frontend/src/components/ui/`：Button/Card/Badge/Input/Tabs/Dialog/Sheet/Tooltip/Avatar 等，基于 Radix，`cn()` 工具在 `src/lib/utils.js`），颜色改为 CSS 变量 token（`tailwind.config.js` + `src/styles/index.css`），保留品牌紫 `#513CC8` 与红涨绿跌。侧边栏/顶栏/底部导航采用毛玻璃（`.mac-blur`），手机端菜单改为侧滑抽屉，登录页重做，品牌 Logo 组件 `components/Logo.jsx`。页面内部多数仍为原有组件，仅统一了配色并做了手机适配，后续可继续逐页换用 shadcn 组件。
+- **手机端尺寸修复（网页手机端与 APK 共用同一套前端）**：去掉全局按钮 `min-height:44px` 与输入框强制 16px（16px 仅保留给 iOS），根字号统一 14px；手机顶栏显示页面标题（页面内 h1 在手机上隐藏避免重复）；适配刘海/底部安全区；修复隔夜套利、金策罗盘、MCP 数据源、买卖决策、用户管理、股市播报、游资打板、小樊精选等页面的按钮竖排折行、表格溢出、控制栏截断。
+- **Android 图标/启动图改用网站 logo**：`client/resources/android/` 存放由 `frontend/public/logo.svg` 生成的 mipmap 与启动图，`client/scripts/patch-android.mjs` 在 `cap sync` 后自动覆盖到 `android/`。Windows/macOS 客户端图标仍为 Electron 默认图标。
+- 客户端安装包升级为 **2.5.0**（`versionCode=20500`），下载地址见上表；同一 debug 签名，可覆盖安装旧版。APK 为 debug 签名、macOS zip 未签名。
 
 ### v2.4
 
