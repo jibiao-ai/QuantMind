@@ -529,10 +529,10 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.6.0-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.6.0-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.6.0-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.6.0-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
@@ -775,6 +775,13 @@ docker-compose up -d
 
 ## 版本记录
 
+### v2.6
+
+- **UI 重设计**：设计变量体系（尺寸 / 间距 / 同心圆角）+ 独立深色主题（浅色 / 深色 / 跟随系统），去除渐变 / 毛玻璃 / 阴影 / 3D，详见文末「UI 重设计」。
+- **逐页复查**：浅色 / 深色 × 桌面 / 手机共 72 张页面截图 + 自动审计（横向溢出、截断、文字对比度）。修复：深色下 `text-gray-300/200` 占位文字过暗（追加 `dark:text-gray-500`，浅色不变）、`gray-400` 提亮、播报页统计卡显示 `undefined只`、MCP 页头在手机端按钮被挤成两行、自选 / 审计日志表格在手机端撑破页面（改为容器内横向滚动）、图标统一为 16/24 档位。
+- **设计回归检查脚本** `npm run lint:design`。
+- **客户端 2.6.0**（`versionCode=20600`）：新增 `@capacitor/status-bar`（状态栏随主题变色）；Android 图标 / 启动图改用扁平新 logo（`client/resources/android/` 已入库，自适应图标背景 `#513CC8`，启动图为深色底）；Electron 窗口底色随主题。下载地址版本号已更新为 2.6.0（安装包文件需上传到服务器 `downloads/` 目录）。
+
 ### v2.5
 
 - **UI 重构（shadcn/ui + macOS 风格）**：引入 shadcn/ui 组件体系（`frontend/src/components/ui/`：Button/Card/Badge/Input/Tabs/Dialog/Sheet/Tooltip/Avatar 等，基于 Radix，`cn()` 工具在 `src/lib/utils.js`），颜色改为 CSS 变量 token（`tailwind.config.js` + `src/styles/index.css`），保留品牌紫 `#513CC8` 与红涨绿跌。侧边栏/顶栏/底部导航采用毛玻璃（`.mac-blur`），手机端菜单改为侧滑抽屉，登录页重做，品牌 Logo 组件 `components/Logo.jsx`。页面内部多数仍为原有组件，仅统一了配色并做了手机适配，后续可继续逐页换用 shadcn 组件。
@@ -881,4 +888,5 @@ QuantMind 集成了以下优秀开源项目的思想和技术：
 - 深色主题独立设计：背景 `#121418` → 卡片 `#1B1E24` → 浮层 `#252931`；主文字 `#E6E8EC`（约 15:1）；品牌/涨跌/警示色换为柔和浅色调，均 ≥ 4.5:1。浅色主题保持原值。
 - 主题切换：浅色 / 深色 / 跟随系统（`frontend/src/lib/theme.js`，侧栏与登录页有切换控件）；Electron 同步窗口底色。
 - 图表/Canvas 通过 `frontend/src/lib/colors.js` 读取主题变量，主题切换后重绘。
-- 待办：Android 状态栏需安装 `@capacitor/status-bar` 后才会随主题变色；APK/桌面包需重新构建发布。
+- 设计回归检查：`cd frontend && npm run lint:design`（`scripts/check-design.mjs`）。扫描 `src/**` 中的渐变 / 阴影 / 毛玻璃 / 3D、非 4 倍数间距、非档位圆角与字号、图标尺寸、十六进制与 `rgb()` 字面量、不随主题变化的 `text-white`/`bg-white` 等；同时校验 `tokens.css`：`.dark` 覆盖全部颜色变量，深色三层表面固定为 `#121418 / #1B1E24 / #252931`，文字与色阶 ≥ 4.5:1，浅色主题关键对比度回归保护。个别例外在行尾写 `// design-ignore: 原因`。当前 0 error / 0 warning，建议在 CI 里加一步。
+- Android 状态栏：已安装 `@capacitor/status-bar`，随主题切换背景与图标明暗（`capacitor.config.json` 的 `plugins.StatusBar` 为启动默认值）。

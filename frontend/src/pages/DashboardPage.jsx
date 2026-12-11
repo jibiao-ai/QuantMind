@@ -105,7 +105,7 @@ function DashboardCalendar({ date, onChange }) {
           {/* Day Headers */}
           <div className="grid grid-cols-7 px-3 pt-3 pb-1">
             {['日', '一', '二', '三', '四', '五', '六'].map((d, i) => (
-              <div key={i} className={`text-center text-xs font-medium ${i === 0 || i === 6 ? 'text-gray-300' : 'text-gray-500'}`}>{d}</div>
+              <div key={i} className={`text-center text-xs font-medium ${i === 0 || i === 6 ? 'text-gray-300 dark:text-gray-500' : 'text-gray-500'}`}>{d}</div>
             ))}
           </div>
 
@@ -122,7 +122,7 @@ function DashboardCalendar({ date, onChange }) {
                       ${!day ? '' : 
                         isSelected(day) ? 'text-on-color' :
                         isToday(day) ? 'border-2 text-primary font-bold' :
-                        isWeekend(day) || isFuture(day) ? 'text-gray-200 cursor-not-allowed' :
+                        isWeekend(day) || isFuture(day) ? 'text-gray-200 dark:text-gray-500 cursor-not-allowed' :
                         'text-gray-700 hover:bg-accent hover:text-primary'
                       }`}
                     style={isSelected(day) ? { background: 'rgb(var(--primary))', borderColor: 'rgb(var(--primary))' } : 
@@ -448,7 +448,7 @@ export default function DashboardPage() {
       <span className="text-xs text-gray-400">共 {total} {label} · 第 {page}/{totalPages} 页</span>
       <div className="flex items-center gap-1">
         <button onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page <= 1}
-          className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
+          className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
           <ChevronLeft size={16} />
         </button>
         {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
@@ -466,7 +466,7 @@ export default function DashboardPage() {
           )
         })}
         <button onClick={() => onPageChange(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
-          className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
+          className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
           <ChevronRight size={16} />
         </button>
       </div>

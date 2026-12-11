@@ -258,7 +258,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
             {/* Middle: Distribution chart + Volume */}
             <div className="lg:col-span-4">
               <p className="text-xs text-gray-400 uppercase tracking-wider font-medium mb-1">涨跌分布</p>
-              <div className="h-[130px]">
+              <div className="h-[128px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={distributionData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
                     <XAxis dataKey="name" tick={{ fontSize: 7, fill: 'rgb(var(--gray-400))' }} interval={0} angle={-30} textAnchor="end" height={35} />
@@ -405,7 +405,7 @@ function MarketReviewPanel({ review, loading, onRefresh, history, onSelectHistor
               {/* Volume comparison */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                 <p className="text-xs text-gray-400 uppercase tracking-wider font-medium mb-2">成交量分析</p>
-                <div className="h-[70px]">
+                <div className="h-[72px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={volumeData} margin={{ top: 2, right: 5, left: -20, bottom: 0 }}>
                       <Area type="monotone" dataKey="value" stroke="rgb(var(--primary))" fill="rgb(var(--primary) / 0.13)" strokeWidth={1.5} />
@@ -570,7 +570,7 @@ function KLineChart({ code, name }) {
             </ResponsiveContainer>
           </div>
           {/* Volume bar */}
-          <div className="h-[50px] mt-1">
+          <div className="h-[48px] mt-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={kData} margin={{ top: 0, right: 5, left: -15, bottom: 0 }}>
                 <XAxis dataKey="date" tick={false} axisLine={false} />
@@ -646,7 +646,7 @@ function ChipDistribution({ code, price }) {
         </div>
       </div>
 
-      <div className="h-[230px]">
+      <div className="h-[232px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chipData} layout="vertical" margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--gray-100))" horizontal={false} />
@@ -800,7 +800,7 @@ function NewsFeedPanel({ code, news, loading, onRefresh }) {
                   {item.date && <span className="text-xs text-gray-400">{item.date}</span>}
                 </div>
               </div>
-              <ExternalLink size={16} className="text-gray-300 group-hover:text-primary transition shrink-0 mt-1" />
+              <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary transition shrink-0 mt-1" />
             </a>
           ))}
           {(!news || news.length === 0) && (

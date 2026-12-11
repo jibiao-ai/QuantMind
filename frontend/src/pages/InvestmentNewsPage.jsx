@@ -190,12 +190,12 @@ export default function InvestmentNewsPage() {
                 key={track.key}
                 onClick={() => setActiveTrack(track.key)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs md:text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0
-                  ${isActive ? 'text-on-color scale-[1.02]' : 'text-gray-600 hover:text-gray-900'}`}
+                  ${isActive ? 'text-on-color' : 'text-gray-600 hover:text-gray-900'}`}
                 style={isActive 
                   ? { background: `${track.color}` }
                   : { background: 'rgb(var(--card))', border: '1px solid rgb(var(--border))' }}
               >
-                <Icon size={14} />
+                <Icon size={16} />
                 <span>{track.label}</span>
               </button>
             )
@@ -246,9 +246,9 @@ export default function InvestmentNewsPage() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <AlertCircle size={32} className="mx-auto text-gray-300 mb-2" />
+                <AlertCircle size={32} className="mx-auto text-gray-300 dark:text-gray-500 mb-2" />
                 <p className="text-sm text-gray-400">暂无要点数据</p>
-                <p className="text-xs text-gray-300 mt-1">点击「刷新资讯」获取最新内容</p>
+                <p className="text-xs text-gray-300 dark:text-gray-500 mt-1">点击「刷新资讯」获取最新内容</p>
               </div>
             )}
 
@@ -303,9 +303,9 @@ export default function InvestmentNewsPage() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <Newspaper size={40} className="mx-auto text-gray-200 mb-3" />
+                <Newspaper size={40} className="mx-auto text-gray-200 dark:text-gray-500 mb-3" />
                 <p className="text-sm text-gray-400">暂无资讯</p>
-                <p className="text-xs text-gray-300 mt-1">点击「刷新资讯」从RSS源获取最新内容</p>
+                <p className="text-xs text-gray-300 dark:text-gray-500 mt-1">点击「刷新资讯」从RSS源获取最新内容</p>
               </div>
             )}
           </div>

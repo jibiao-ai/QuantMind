@@ -37,7 +37,7 @@ function ScrollingTicker({ items, speed = 30 }) {
                 {item.badge}
               </span>
             )}
-            {idx < items.length - 1 && <span className="mx-3 text-gray-300">|</span>}
+            {idx < items.length - 1 && <span className="mx-3 text-gray-300 dark:text-gray-500">|</span>}
           </span>
         ))}
         {/* Duplicate for seamless scrolling */}
@@ -50,7 +50,7 @@ function ScrollingTicker({ items, speed = 30 }) {
                 {item.badge}
               </span>
             )}
-            {idx < items.length - 1 && <span className="mx-3 text-gray-300">|</span>}
+            {idx < items.length - 1 && <span className="mx-3 text-gray-300 dark:text-gray-500">|</span>}
           </span>
         ))}
       </div>
@@ -187,9 +187,9 @@ function OverviewContent({ data }) {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard label="A股总数" value={data.total_stocks} icon={<TrendingUp size={16} />} color="indigo" />
-        <StatCard label="ST股票" value={`${data.st_count}只`} icon={<AlertTriangle size={16} />} color="red" />
-        <StatCard label="港通标的" value={`${data.hsgt_count}只`} icon={<Globe size={16} />} color="blue" />
-        <StatCard label="近期新股" value={`${data.ipo_count}只`} icon={<Activity size={16} />} color="green" />
+        <StatCard label="ST股票" value={`${data.st_count ?? 0}只`} icon={<AlertTriangle size={16} />} color="red" />
+        <StatCard label="港通标的" value={`${data.hsgt_count ?? 0}只`} icon={<Globe size={16} />} color="blue" />
+        <StatCard label="近期新股" value={`${data.ipo_count ?? 0}只`} icon={<Activity size={16} />} color="green" />
       </div>
       
       {/* Recent IPOs */}
@@ -840,7 +840,7 @@ function StatCard({ label, value, icon, color }) {
   return (
     <div className={`rounded-xl border p-3 ${colors[color] || colors.indigo}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xs opacity-70">{label}</span>
+        <span className="text-xs opacity-70 dark:opacity-100">{label}</span>
         {icon}
       </div>
       <div className="mt-1 text-lg font-bold">{value || '-'}</div>

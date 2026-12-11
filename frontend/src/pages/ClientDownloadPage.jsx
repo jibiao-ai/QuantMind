@@ -5,7 +5,7 @@ import { isClientApp, getServerUrl } from '../services/api'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
 // 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.5.0'
+const VERSION = '2.6.0'
 
 const PACKAGES = [
   {
@@ -110,7 +110,7 @@ export default function ClientDownloadPage() {
             <article key={p.key} id={`download-${p.key}`} className="bg-card rounded-2xl border border-gray-100 p-5 flex flex-col">
               <div className="flex items-center gap-3 mb-4">
                 <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: p.bg }}>
-                  <Icon size={22} style={{ color: p.color }} />
+                  <Icon size={24} style={{ color: p.color }} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">{p.title}</h3>
@@ -156,7 +156,7 @@ export default function ClientDownloadPage() {
 
               <ul className="mt-4 pt-3 border-t border-gray-50 space-y-2">
                 {p.tips.map((t) => (
-                  <li key={t} className="text-xs text-gray-500 flex gap-2"><Info size={16} className="mt-1 flex-shrink-0 text-gray-300" />{t}</li>
+                  <li key={t} className="text-xs text-gray-500 flex gap-2"><Info size={16} className="mt-1 flex-shrink-0 text-gray-300 dark:text-gray-500" />{t}</li>
                 ))}
               </ul>
             </article>

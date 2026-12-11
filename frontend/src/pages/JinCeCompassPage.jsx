@@ -330,7 +330,7 @@ function KlineChart({ klineData, result, code, onLoad }) {
   if (!klineData || !klineData.klines?.length) {
     return (
       <div className="bg-card rounded-xl border border-gray-200 p-8 text-center">
-        <BarChart3 size={40} className="mx-auto mb-3 text-gray-300" />
+        <BarChart3 size={40} className="mx-auto mb-3 text-gray-300 dark:text-gray-500" />
         <p className="text-sm text-gray-500">输入股票代码并执行分析后显示K线图表</p>
         {code && <button onClick={() => onLoad(code)} className="mt-3 px-4 py-2 rounded text-on-color text-xs" style={{background:'rgb(var(--primary))'}}>加载K线</button>}
       </div>
@@ -501,7 +501,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
                   ? 'bg-primary/10 text-primary border border-primary/20 scale-100'
                   : 'bg-gray-50 text-gray-400 border border-gray-100 scale-95'
               }`} style={{ animation: step.done ? `scaleIn 0.4s ease ${i * 0.1}s both` : 'none' }}>
-                <StepIcon size={10} />
+                <StepIcon size={16} />
                 <span className="hidden sm:inline">{step.name}</span>
               </div>
               {i < steps.length - 1 && (
@@ -516,7 +516,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
       {result ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 relative z-10">
           {/* Card 1: Consensus */}
-          <div className="rounded-xl p-3 border border-border transition-all duration-300 hover:scale-[1.02]"
+          <div className="rounded-xl p-3 border border-border transition-all duration-300"
             style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center gap-2 mb-2">
               <Brain size={16} className="text-primary" />
@@ -535,7 +535,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
           </div>
 
           {/* Card 2: Risk Score */}
-          <div className="rounded-xl p-3 border border-border transition-all duration-300 hover:scale-[1.02]"
+          <div className="rounded-xl p-3 border border-border transition-all duration-300"
             style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center gap-2 mb-2">
               <Shield size={16} className="text-amber-500" />
@@ -553,7 +553,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
           </div>
 
           {/* Card 3: Position & Entry */}
-          <div className="rounded-xl p-3 border border-border transition-all duration-300 hover:scale-[1.02]"
+          <div className="rounded-xl p-3 border border-border transition-all duration-300"
             style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center gap-2 mb-2">
               <Target size={16} className="text-green-500" />
@@ -568,7 +568,7 @@ function StrategyOverview({ result, loading, pipelineStep }) {
           </div>
 
           {/* Card 4: AI Insights */}
-          <div className="rounded-xl p-3 border border-border transition-all duration-300 hover:scale-[1.02]"
+          <div className="rounded-xl p-3 border border-border transition-all duration-300"
             style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center gap-2 mb-2">
               <Zap size={16} className="text-primary" />
@@ -825,7 +825,7 @@ function EvolutionPanel({ result, evolving, strategies, logs }) {
 
         {!result && !evolving && (
           <div className="text-center py-6">
-            <Zap size={32} className="mx-auto mb-2 text-gray-300"/>
+            <Zap size={32} className="mx-auto mb-2 text-gray-300 dark:text-gray-500"/>
             <p className="text-xs text-gray-400">点击"启动进化"开始策略演化</p>
           </div>
         )}
@@ -855,7 +855,7 @@ function EvolutionPanel({ result, evolving, strategies, logs }) {
 function SectionTitle({ icon: Icon, title, subtitle, color }) {
   return (
     <div className="flex items-center gap-2">
-      <Icon size={13} style={{color}}/>
+      <Icon size={16} style={{color}}/>
       <span className="text-xs font-bold text-gray-800">{title}</span>
       <span className="text-xs text-gray-400">({subtitle})</span>
     </div>
@@ -867,7 +867,7 @@ function MinistryCard({ title, icon: Icon, color, active, badge, children }) {
     <div className={`bg-card rounded-lg border p-3 transition-all ${active ? 'border-['+color+']/30' : 'border-gray-200'}`}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <Icon size={13} style={{color}}/>
+          <Icon size={16} style={{color}}/>
           <span className="text-xs font-bold text-gray-800">{title}</span>
         </div>
         {badge && <span className="text-xs px-2 py-1 rounded bg-accent text-primary border border-primary/20">{badge}</span>}
@@ -882,7 +882,7 @@ function MiniMinistry({ title, icon: Icon, color, badge, children }) {
     <div className="bg-card rounded-lg border border-gray-200 p-3">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <Icon size={11} style={{color}}/>
+          <Icon size={16} style={{color}}/>
           <span className="text-xs font-bold text-gray-700">{title}</span>
         </div>
         {badge && <span className="text-xs px-1 py-1 rounded bg-red-50 text-red-500 border border-red-100">{badge}</span>}

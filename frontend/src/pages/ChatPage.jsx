@@ -150,11 +150,11 @@ export default function ChatPage({ agentType }) {
                 selectedConv?.id === conv.id ? 'bg-gray-50' : 'hover:bg-gray-50'
               }`}>
               <div className="flex items-center gap-2 overflow-hidden">
-                <Icon size={14} style={{ color }} />
+                <Icon size={16} style={{ color }} />
                 <span className="truncate text-gray-700">{conv.title}</span>
               </div>
               <button onClick={(e) => handleDeleteConv(conv.id, e)}
-                className="text-gray-300 hover:text-red-400 flex-shrink-0">
+                className="text-gray-300 dark:text-gray-500 hover:text-red-400 flex-shrink-0">
                 <Trash2 size={16} />
               </button>
             </div>
@@ -167,7 +167,7 @@ export default function ChatPage({ agentType }) {
         {/* Header */}
         <div className="p-4 border-b border-gray-200 flex items-center gap-3 bg-card">
           <div className="size-8 rounded-xl flex items-center justify-center" style={{ background: a(color, 0.06) }}>
-            <Icon size={18} style={{ color }} />
+            <Icon size={16} style={{ color }} />
           </div>
           <div>
             <h2 className="text-sm font-semibold text-gray-900">{selectedAgent?.name || '智能体'}</h2>

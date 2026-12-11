@@ -401,11 +401,11 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         {/* Buttons */}
         <div className="flex gap-3 px-6 pb-6">
           <button onClick={onCancel}
-            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
+            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
             {cancelText || '取消'}
           </button>
           <button onClick={onConfirm}
-            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all active:scale-[0.97] ${
+            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all ${
               danger
                 ? 'bg-red-500 hover:bg-red-600'
                 : 'hover:opacity-90'}`}
@@ -809,7 +809,7 @@ export default function XiaofanSelectPage() {
                     }`}
                     style={activeCategoryId === cat.id ? { background: 'rgb(var(--primary))' } : {}}>
                     {cat.name}
-                    <span className="text-xs opacity-70">({cat.stocks?.length || 0})</span>
+                    <span className="text-xs opacity-70 dark:opacity-100">({cat.stocks?.length || 0})</span>
                   </button>
                 )}
                 {activeCategoryId === cat.id && editingCategory !== cat.id && (
@@ -961,7 +961,7 @@ export default function XiaofanSelectPage() {
                       <BookOpen size={16} />
                     </button>
                     <button onClick={() => handleRemoveStock(stock.id, stock.name || stock.code)}
-                      className="p-1 rounded transition text-gray-300 hover:text-red-500 hover:bg-red-50">
+                      className="p-1 rounded transition text-gray-300 dark:text-gray-500 hover:text-red-500 hover:bg-red-50">
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -1070,7 +1070,7 @@ export default function XiaofanSelectPage() {
                       <span className="ml-auto">{item.publish_time?.slice(0, 16) || item.datetime || item.date || item.announcementTime || ''}</span>
                     </div>
                   </div>
-                  <ExternalLink size={16} className="text-gray-300 group-hover:text-primary flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition" />
+                  <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition" />
                 </div>
               </a>
             ))}

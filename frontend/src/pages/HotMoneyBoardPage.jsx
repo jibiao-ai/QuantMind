@@ -60,7 +60,7 @@ function HotMoneyTicker({ items, speed = 30 }) {
             <span className="ml-2 text-xs font-mono font-bold" style={{ color: 'rgb(var(--primary))' }}>
               {formatAmt(item.amount)}
             </span>
-            {idx < items.length * 2 - 1 && <span className="mx-3 text-gray-300">|</span>}
+            {idx < items.length * 2 - 1 && <span className="mx-3 text-gray-300 dark:text-gray-500">|</span>}
           </span>
         ))}
       </div>
@@ -253,7 +253,7 @@ function CalendarPicker({ dates, tradeDate, onChange }) {
           {/* Day Headers */}
           <div className="grid grid-cols-7 px-3 pt-3 pb-1">
             {['日', '一', '二', '三', '四', '五', '六'].map((d, i) => (
-              <div key={i} className={`text-center text-xs font-medium py-1 ${i === 0 || i === 6 ? 'text-gray-300' : 'text-gray-500'}`}>{d}</div>
+              <div key={i} className={`text-center text-xs font-medium py-1 ${i === 0 || i === 6 ? 'text-gray-300 dark:text-gray-500' : 'text-gray-500'}`}>{d}</div>
             ))}
           </div>
 
@@ -280,7 +280,7 @@ function CalendarPicker({ dates, tradeDate, onChange }) {
                           : available
                             ? 'hover:bg-accent cursor-pointer font-medium text-gray-700'
                             : weekend || future
-                              ? 'text-gray-300 cursor-not-allowed'
+                              ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed'
                               : 'hover:bg-gray-50 cursor-pointer text-gray-500'
                         }`}
                       style={selected ? { background: 'rgb(var(--primary))' } : {}}
@@ -295,7 +295,7 @@ function CalendarPicker({ dates, tradeDate, onChange }) {
                             <span className="text-xs text-on-color/80">{count}只</span>
                           )}
                           {!available && !weekend && !future && !selected && (
-                            <span className="text-xs text-gray-300">可查</span>
+                            <span className="text-xs text-gray-300 dark:text-gray-500">可查</span>
                           )}
                           {todayMark && !selected && (
                             <div className="absolute bottom-1 size-2 rounded-full" style={{ background: 'rgb(var(--primary))' }} />
@@ -454,7 +454,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage <= 1}
-              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="首页"
             >
               {'<<'}
@@ -462,7 +462,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
-              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="上一页"
             >
               {'<'}
@@ -501,7 +501,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
-              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="下一页"
             >
               {'>'}
@@ -509,7 +509,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage >= totalPages}
-              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="末页"
             >
               {'>>'}

@@ -134,7 +134,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-gray-500">
           Powered by Hermes Agent · DeepSeek · Baostock · 东方财富
-          <br />QuantMind v2.5 &copy; 2026
+          <br />QuantMind v2.6 &copy; 2026
         </p>
       </div>
     </div>

@@ -1,4 +1,4 @@
 node_modules/
-web/
-release/
-android/
+/web/
+/release/
+/android/

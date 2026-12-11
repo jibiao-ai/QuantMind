@@ -39,9 +39,9 @@ if (existsSync(res) && existsSync(mine)) {
   for (const d of readdirSync(mine)) {
     if (d.startsWith('mipmap-')) cpSync(resolve(mine, d), resolve(res, d), { recursive: true })
   }
-  // 自适应图标背景色改为品牌紫（前景是白色 Q+闪电）
+  // 自适应图标背景色 = logo 底色 #513CC8（前景是白色 Q+闪电）
   const bg = resolve(res, 'values/ic_launcher_background.xml')
-  writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#4F39C3</color>\n</resources>\n')
+  writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#513CC8</color>\n</resources>\n')
   // 启动图
   for (const d of readdirSync(res)) {
     if (/^drawable(-port|-land)?(-[a-z]*dpi)?$/.test(d) && existsSync(resolve(res, d, 'splash.png'))) {

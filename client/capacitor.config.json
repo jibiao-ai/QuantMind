@@ -8,5 +8,12 @@
   },
   "android": {
     "allowMixedContent": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DEFAULT",
+      "backgroundColor": "#121418",
+      "overlaysWebView": false
+    }
   }
 }

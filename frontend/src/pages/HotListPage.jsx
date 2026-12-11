@@ -256,7 +256,7 @@ export default function HotListPage() {
   }
 
   const SortIcon = ({ field }) => {
-    if (sortField !== field) return <ArrowUpDown size={16} className="text-gray-300 ml-1" />
+    if (sortField !== field) return <ArrowUpDown size={16} className="text-gray-300 dark:text-gray-500 ml-1" />
     return sortOrder === 'asc'
       ? <ChevronUp size={16} className="text-primary ml-1" />
       : <ChevronDown size={16} className="text-primary ml-1" />
@@ -288,7 +288,7 @@ export default function HotListPage() {
         </span>
         <div className="flex items-center gap-1">
           <button onClick={() => handlePageChange(Math.max(1, page - 1))} disabled={page <= 1}
-            className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
+            className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
             <ChevronLeft size={16} />
           </button>
           {pages.map(p => (
@@ -299,7 +299,7 @@ export default function HotListPage() {
             </button>
           ))}
           <button onClick={() => handlePageChange(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
-            className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
+            className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 dark:text-gray-500 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
             <ChevronRight size={16} />
           </button>
         </div>
@@ -496,7 +496,7 @@ export default function HotListPage() {
           </div>
           {/* Search */}
           <div className="relative flex-1 md:flex-none">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 dark:text-gray-500" />
             <input
               type="text" placeholder="搜索代码/名称" value={searchCode}
               onChange={e => setSearchCode(e.target.value)}
@@ -740,7 +740,7 @@ export default function HotListPage() {
                             <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                               {post.title}
                             </p>
-                            <ExternalLink size={16} className="text-gray-300 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                            <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                           </div>
                           {/* Meta row */}
                           <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
@@ -763,7 +763,7 @@ export default function HotListPage() {
                         </div>
                       )}
                       {!gubaHasMore && gubaPosts.length > 0 && (
-                        <div className="text-center py-3 text-xs text-gray-300">— 已加载全部 —</div>
+                        <div className="text-center py-3 text-xs text-gray-300 dark:text-gray-500">— 已加载全部 —</div>
                       )}
                     </>
                   )}

@@ -100,11 +100,11 @@ export default function StrategiesPage() {
           const isSelected = selected === s.name
           return (
             <div key={s.name} onClick={() => setSelected(isSelected ? null : s.name)}
-              className={`glass-card p-4 cursor-pointer transition-all hover:scale-[1.02] ${isSelected ? 'ring-2' : ''}`}
+              className={`glass-card p-4 cursor-pointer transition-all ${isSelected ? 'ring-2' : ''}`}
               style={isSelected ? { borderColor: COLORS[i], ringColor: COLORS[i] } : {}}>
               <div className="flex items-center gap-3 mb-3">
                 <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: a(COLORS[i], 0.06) }}>
-                  <IconComp size={20} style={{ color: COLORS[i] }} />
+                  <IconComp size={24} style={{ color: COLORS[i] }} />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{s.label}</h3>

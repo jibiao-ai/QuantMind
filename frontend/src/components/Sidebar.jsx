@@ -80,7 +80,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-base font-semibold text-gray-900">QuantMind</span>
-              <Badge className="h-4 px-1 text-xs">v2.5</Badge>
+              <Badge className="h-4 px-1 text-xs">v2.6</Badge>
             </div>
             <p className="text-xs text-gray-500">AI 量化平台</p>
           </div>

@@ -3,6 +3,7 @@
 import { registerPlugin } from '@capacitor/core'
 
 const KEY = 'theme'
+// design-ignore: 原生状态栏 / Electron 窗口只接受十六进制，值必须与 tokens.css 的 --background 保持一致
 export const THEME_BG = { light: '#F8F9FC', dark: '#121418' }
 
 // 原生壳：Android(Capacitor) 状态栏 / Windows、macOS(Electron) 窗口底色

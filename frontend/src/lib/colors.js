@@ -19,7 +19,7 @@ export const a = (color, alpha) =>
 // 取变量的实际 rgb 值（Canvas 无法解析 var()，需要具体颜色）。订阅 resolvedTheme 后调用以便主题切换时重绘。
 export const resolveColor = (name, alpha = 1) => {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()
-  return raw ? `rgb(${raw.split(/\s+/).join(' ')} / ${alpha})` : '#888'
+  return raw ? `rgb(${raw.split(/\s+/).join(' ')} / ${alpha})` : 'gray' // design-ignore: 变量缺失时的兜底色
 }
 
 // Canvas 不认识 var()：用元素的计算样式取具体值。传入 canvas 元素本身，这样放在局部 .dark 容器
@@ -28,7 +28,7 @@ export const canvasColors = (el) => {
   const cs = getComputedStyle(el || document.documentElement)
   return (name, alpha = 1) => {
     const raw = cs.getPropertyValue(`--${name}`).trim()
-    if (!raw) return '#888'
+    if (!raw) return 'gray' // design-ignore: 变量缺失时的兜底色
     const rgb = raw.split(/\s+/).join(' ')
     return alpha === 1 ? `rgb(${rgb})` : `rgb(${rgb} / ${alpha})`
   }
@@ -38,7 +38,7 @@ export const canvasColors = (el) => {
 export const tooltipStyle = (fontSize = 12) => ({
   background: 'rgb(var(--popover))',
   border: '1px solid rgb(var(--border-strong))',
-  borderRadius: 8,
+  borderRadius: 'var(--radius-2)',
   fontSize,
   color: 'rgb(var(--popover-foreground))',
   boxShadow: 'none',

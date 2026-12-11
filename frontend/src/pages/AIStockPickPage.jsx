@@ -417,7 +417,7 @@ function ScreeningProcess({ batches, stats }) {
                   </div>
                   
                   {/* Count */}
-                  <span className={`text-xs font-bold ${hasData ? 'text-gray-900' : 'text-gray-300'}`}>
+                  <span className={`text-xs font-bold ${hasData ? 'text-gray-900' : 'text-gray-300 dark:text-gray-500'}`}>
                     {step.count || 0}
                   </span>
                   
@@ -429,7 +429,7 @@ function ScreeningProcess({ batches, stats }) {
                   {/* Filter rate (except first step) */}
                   {i > 0 && (
                     <span className={`text-xs mt-1 ${
-                      hasData ? (parseInt(filterRate) > 50 ? 'text-green-500' : parseInt(filterRate) > 10 ? 'text-amber-500' : 'text-red-500') : 'text-gray-300'
+                      hasData ? (parseInt(filterRate) > 50 ? 'text-green-500' : parseInt(filterRate) > 10 ? 'text-amber-500' : 'text-red-500') : 'text-gray-300 dark:text-gray-500'
                     }`}>
                       {hasData ? `${filterRate}%` : '—'}
                     </span>
@@ -564,7 +564,7 @@ function StockRow({ pick, index, onSelect }) {
         </span>
       </td>
       <td className="py-3 px-3">
-        <p className="text-xs text-gray-500 line-clamp-2 max-w-[250px]" title={reason}>
+        <p className="text-xs text-gray-500 line-clamp-2 max-w-[256px]" title={reason}>
           {reason || '-'}
         </p>
       </td>
@@ -681,7 +681,7 @@ function StockDetailModal({ stock, onClose }) {
                 className={`flex items-center gap-2 px-3 py-2 rounded-t-lg text-xs whitespace-nowrap transition ${
                   active ? 'text-primary font-medium border-b-2' : 'text-gray-500 hover:text-gray-900'}`}
                 style={active ? { borderColor: 'rgb(var(--primary))' } : {}}>
-                <Icon size={13} />
+                <Icon size={16} />
                 {tab.label}
               </button>
             )

@@ -151,7 +151,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       const wickBot = priceToY(k.low)
       const cx = x + barW / 2
 
-      // Wick (shadow)
+      // Wick（影线）
       ctx.strokeStyle = isUp ? C('up') : C('down')
       ctx.lineWidth = 1
       ctx.beginPath()
@@ -480,11 +480,11 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         {/* Buttons */}
         <div className="flex gap-3 px-6 pb-6">
           <button onClick={onCancel}
-            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
+            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
             {cancelText || '取消'}
           </button>
           <button onClick={onConfirm}
-            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all active:scale-[0.97] ${
+            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all ${
               danger
                 ? 'bg-red-500 hover:bg-red-600'
                 : 'hover:opacity-90'}`}
@@ -794,7 +794,7 @@ export default function WatchlistPage() {
                   return [v, name]
                 }} />
               <ReferenceLine y={preClose} stroke="rgb(var(--gray-400))" strokeDasharray="3 3" label={{ value: '昨收', position: 'right', fontSize: 9, fill: 'rgb(var(--gray-400))' }} />
-              <Area type="monotone" dataKey="price" stroke="rgb(var(--red-500))" fill="rgba(239,68,68,0.08)" strokeWidth={1.5} name="价格" dot={false} />
+              <Area type="monotone" dataKey="price" stroke="rgb(var(--red-500))" fill="rgb(var(--up) / 0.08)" strokeWidth={1.5} name="价格" dot={false} />
               <Line type="monotone" dataKey="avg" stroke="rgb(var(--amber-500))" strokeWidth={1} name="均价" dot={false} strokeDasharray="4 2" />
             </ComposedChart>
           </ResponsiveContainer>
@@ -918,7 +918,7 @@ export default function WatchlistPage() {
                     <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                       {post.title}
                     </p>
-                    <ExternalLink size={16} className="text-gray-300 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                    <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                   </div>
                   {/* Meta row */}
                   <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
@@ -941,7 +941,7 @@ export default function WatchlistPage() {
                 </div>
               )}
               {!gubaHasMore && gubaPosts.length > 0 && (
-                <div className="text-center py-3 text-xs text-gray-300">— 已加载全部 —</div>
+                <div className="text-center py-3 text-xs text-gray-300 dark:text-gray-500">— 已加载全部 —</div>
               )}
             </>
           )}
@@ -1026,7 +1026,7 @@ export default function WatchlistPage() {
               <p className="text-sm text-gray-400">在上方输入股票代码添加到自选列表</p>
             </div>
           ) : (
-            <div className="glass-card overflow-hidden">
+            <div className="glass-card overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/80">
@@ -1091,7 +1091,7 @@ export default function WatchlistPage() {
                         </td>
                         <td className={`p-3 text-right font-medium ${isUp ? 'stock-up' : 'stock-down'}`}>
                           <span className="px-2 py-1 rounded text-xs" 
-                            style={{ background: isUp ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)' }}>
+                            style={{ background: isUp ? 'rgb(var(--up) / 0.08)' : 'rgb(var(--down) / 0.08)' }}>
                             {isUp ? '+' : ''}{(s.change_pct || 0).toFixed(2)}%
                           </span>
                         </td>
@@ -1111,7 +1111,7 @@ export default function WatchlistPage() {
                                 </div>
                               ))}
                               {(!s.five_day_close || s.five_day_close.length === 0) && (
-                                <span className="text-xs text-gray-300">---</span>
+                                <span className="text-xs text-gray-300 dark:text-gray-500">---</span>
                               )}
                             </div>
                           </td>

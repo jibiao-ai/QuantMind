@@ -240,15 +240,15 @@ export default function MCPServersPage() {
 
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-5">
-        <div>
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><Plug size={24} style={{ color: 'rgb(var(--primary))' }} />MCP 数据源</h2>
           <p className="text-xs text-gray-400 mt-1">接入开源社区 MCP 服务（Streamable HTTP）。行情类服务会被后端 /api/mcp/market/* 统一使用。</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <button onClick={() => { setLoading(true); load() }} className="p-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><RefreshCw size={16} /></button>
           {isAdmin && (
-            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-on-color" style={{ background: 'rgb(var(--primary))' }}>
+            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-sm rounded-lg text-on-color" style={{ background: 'rgb(var(--primary))' }}>
               <Plus size={16} />添加
             </button>
           )}
