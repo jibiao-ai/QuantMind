@@ -11,6 +11,8 @@ import {
   Maximize2, Minimize2, Play, Pause, Clock, BookOpen, ChevronDown, AlertTriangle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { canvasColors } from '../lib/colors'
+import useStore from '../store/useStore'
 import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
 // ==================== K线图组件 ====================
@@ -20,6 +22,7 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
   const [tooltip, setTooltip] = useState(null)
 
   const H = compact ? 180 : 260
+  const theme = useStore((st) => st.resolvedTheme) + String(darkMode)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -35,6 +38,7 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
     canvas.style.height = H + 'px'
 
     const ctx = canvas.getContext('2d')
+    const C = canvasColors(canvas)
     ctx.scale(dpr, dpr)
     ctx.clearRect(0, 0, W, H)
 
@@ -56,11 +60,11 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
     const priceMin = min - padding, priceMax = max + padding
 
     // Background - white for light mode, dark for fullscreen
-    ctx.fillStyle = darkMode ? '#0f0f14' : '#ffffff'
+    ctx.fillStyle = C('card')
     ctx.fillRect(0, 0, W, H)
 
     // Grid
-    ctx.strokeStyle = darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'
+    ctx.strokeStyle = C('foreground', 0.06)
     ctx.lineWidth = 0.5
     for (let i = 0; i <= 4; i++) {
       const y = padT + (kDrawH / 4) * i
@@ -68,7 +72,7 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
     }
 
     // Y labels
-    ctx.fillStyle = darkMode ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.45)'
+    ctx.fillStyle = C('foreground', 0.45)
     ctx.font = `${compact ? 8 : 9}px monospace`
     ctx.textAlign = 'right'
     for (let i = 0; i <= 4; i++) {
@@ -90,10 +94,10 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
       const bodyH = Math.max(1, bodyBot - bodyTop)
       const cx = x + barW / 2
 
-      ctx.strokeStyle = isUp ? '#ff4757' : '#2ed573'
+      ctx.strokeStyle = isUp ? C('up') : C('down')
       ctx.lineWidth = 1
       ctx.beginPath(); ctx.moveTo(cx, priceToY(k.high)); ctx.lineTo(cx, priceToY(k.low)); ctx.stroke()
-      ctx.fillStyle = isUp ? '#ff4757' : '#2ed573'
+      ctx.fillStyle = isUp ? C('up') : C('down')
       ctx.fillRect(x, bodyTop, barW, bodyH)
     })
 
@@ -114,9 +118,9 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
       })
       ctx.stroke()
     }
-    drawMA(calcMA(displayKlines, 5), '#ffa502')
-    drawMA(calcMA(displayKlines, 10), '#3498db')
-    if (!compact) drawMA(calcMA(displayKlines, 20), '#a55eea')
+    drawMA(calcMA(displayKlines, 5), C('amber-500'))
+    drawMA(calcMA(displayKlines, 10), C('blue-500'))
+    if (!compact) drawMA(calcMA(displayKlines, 20), C('purple-500'))
 
     // Volume bars
     const volTop = H - volH
@@ -125,13 +129,13 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
       const x = padL + barGap + (barW + barGap) * i
       const isUp = k.close >= k.open
       const h = Math.max(1, ((k.volume || 0) / maxVol) * (volH - 5))
-      ctx.fillStyle = isUp ? 'rgba(255,71,87,0.4)' : 'rgba(46,213,115,0.4)'
+      ctx.fillStyle = isUp ? C('up', 0.4) : C('down', 0.4)
       ctx.fillRect(x, volTop + (volH - 5) - h, barW, h)
     })
 
     // Title
     if (title) {
-      ctx.fillStyle = darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'
+      ctx.fillStyle = C('foreground', 0.5)
       ctx.font = `bold ${compact ? 9 : 10}px sans-serif`
       ctx.textAlign = 'left'
       ctx.fillText(title, padL + 5, padT + 10)
@@ -143,15 +147,15 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
     if (last && prev) {
       const pct = ((last.close - prev.close) / prev.close * 100)
       const isUp = pct >= 0
-      ctx.fillStyle = isUp ? '#ff4757' : '#2ed573'
+      ctx.fillStyle = isUp ? C('up') : C('down')
       ctx.font = `bold ${compact ? 10 : 12}px monospace`
       ctx.textAlign = 'right'
       ctx.fillText(`${last.close.toFixed(2)} ${isUp ? '+' : ''}${pct.toFixed(2)}%`, W - padR - 5, padT + 12)
     }
-  }, [klines, title, compact, H, darkMode])
+  }, [klines, title, compact, H, theme])
 
   return (
-    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: darkMode ? '#0f0f14' : '#ffffff' }}>
+    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: C('card') }}>
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: `${H}px`, cursor: 'crosshair' }} />
     </div>
   )
@@ -162,6 +166,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
   const canvasRef = useRef(null)
   const containerRef = useRef(null)
   const H = compact ? 180 : 260
+  const theme = useStore((st) => st.resolvedTheme) + String(darkMode)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -189,6 +194,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     canvas.style.height = H + 'px'
 
     const ctx = canvas.getContext('2d')
+    const C = canvasColors(canvas)
     ctx.scale(dpr, dpr)
     ctx.clearRect(0, 0, W, H)
 
@@ -202,7 +208,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     const chartH = H - padT - padB - volH - 5
 
     // Background
-    ctx.fillStyle = darkMode ? '#0f0f14' : '#ffffff'
+    ctx.fillStyle = C('card')
     ctx.fillRect(0, 0, W, H)
 
     // Parse prices
@@ -224,7 +230,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     const maxVol = Math.max(...volumes, 1)
 
     // Grid lines
-    ctx.strokeStyle = darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'
+    ctx.strokeStyle = C('foreground', 0.06)
     ctx.lineWidth = 0.5
     for (let i = 0; i <= 4; i++) {
       const y = padT + (chartH / 4) * i
@@ -234,7 +240,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     // Pre-close reference line (dashed)
     if (preClose > 0) {
       const y = priceToY(preClose)
-      ctx.strokeStyle = darkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)'
+      ctx.strokeStyle = C('foreground', 0.2)
       ctx.setLineDash([3, 3])
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke()
       ctx.setLineDash([])
@@ -251,12 +257,12 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     ctx.lineTo(padL, priceToY(preClose))
     ctx.closePath()
     const lastPrice = prices[prices.length - 1]
-    ctx.fillStyle = lastPrice >= preClose ? (darkMode ? 'rgba(255,71,87,0.08)' : 'rgba(255,71,87,0.1)') : (darkMode ? 'rgba(46,213,115,0.08)' : 'rgba(46,213,115,0.1)')
+    ctx.fillStyle = lastPrice >= preClose ? (C('up', 0.1)) : (darkMode ? C('down', 0.08) : C('down', 0.1))
     ctx.fill()
 
     // Price line
     ctx.beginPath()
-    ctx.strokeStyle = lastPrice >= preClose ? '#ff4757' : '#2ed573'
+    ctx.strokeStyle = lastPrice >= preClose ? C('up') : C('down')
     ctx.lineWidth = 1.2
     prices.forEach((p, i) => {
       const x = padL + i * step
@@ -268,7 +274,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     const validAvg = avgPrices.filter(p => p > 0)
     if (validAvg.length > 0) {
       ctx.beginPath()
-      ctx.strokeStyle = '#ffa502'
+      ctx.strokeStyle = C('amber-500')
       ctx.lineWidth = 1
       let started = false
       avgPrices.forEach((p, i) => {
@@ -286,12 +292,12 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
       const x = padL + i * step
       const h = Math.max(1, (v / maxVol) * (volH - 5))
       const isUp = i === 0 ? true : prices[i] >= prices[i - 1]
-      ctx.fillStyle = isUp ? 'rgba(255,71,87,0.4)' : 'rgba(46,213,115,0.4)'
+      ctx.fillStyle = isUp ? C('up', 0.4) : C('down', 0.4)
       ctx.fillRect(x - 0.5, volTop + (volH - 5) - h, Math.max(1, step * 0.6), h)
     })
 
     // Y-axis labels
-    ctx.fillStyle = darkMode ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.45)'
+    ctx.fillStyle = C('foreground', 0.45)
     ctx.font = `${compact ? 8 : 9}px monospace`
     ctx.textAlign = 'right'
     for (let i = 0; i <= 4; i++) {
@@ -301,7 +307,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     }
 
     // Title & latest price
-    ctx.fillStyle = darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'
+    ctx.fillStyle = C('foreground', 0.5)
     ctx.font = `bold ${compact ? 9 : 10}px sans-serif`
     ctx.textAlign = 'left'
     ctx.fillText('分时', padL + 5, padT + 10)
@@ -309,15 +315,15 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
     if (lastPrice > 0 && preClose > 0) {
       const pct = ((lastPrice - preClose) / preClose * 100)
       const isUp = pct >= 0
-      ctx.fillStyle = isUp ? '#ff4757' : '#2ed573'
+      ctx.fillStyle = isUp ? C('up') : C('down')
       ctx.font = `bold ${compact ? 10 : 12}px monospace`
       ctx.textAlign = 'right'
       ctx.fillText(`${lastPrice.toFixed(2)} ${isUp ? '+' : ''}${pct.toFixed(2)}%`, W - padR - 5, padT + 12)
     }
-  }, [data, compact, H, darkMode])
+  }, [data, compact, H, theme])
 
   return (
-    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: darkMode ? '#0f0f14' : '#ffffff' }}>
+    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: C('card') }}>
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: `${H}px`, cursor: 'crosshair' }} />
     </div>
   )
@@ -328,8 +334,8 @@ function InfoModal({ open, onClose, title, loading, children }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col"
+      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" />
+      <div className="relative bg-card rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col"
         onClick={e => e.stopPropagation()}
         style={{ animation: 'scaleIn 0.2s ease-out' }}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
@@ -341,7 +347,7 @@ function InfoModal({ open, onClose, title, loading, children }) {
         <div className="flex-1 overflow-y-auto p-5">
           {loading ? (
             <div className="flex items-center justify-center py-12 text-gray-400">
-              <Loader2 size={20} className="animate-spin mr-2" /> 加载中...
+              <Loader2 size={24} className="animate-spin mr-2" /> 加载中...
             </div>
           ) : children}
         </div>
@@ -369,20 +375,20 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       onClick={(e) => { if (e.target === overlayRef.current) onCancel?.() }}>
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" style={{ animation: 'fadeIn 0.15s ease-out' }} />
+      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" style={{ animation: 'fadeIn 0.15s ease-out' }} />
       {/* Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden"
+      <div className="relative bg-card rounded-2xl w-full max-w-sm mx-4 overflow-hidden"
         style={{ animation: 'scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1)' }}>
         <div className="p-6">
           {/* Icon */}
-          <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
+          <div className={`size-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
             danger ? 'bg-red-50' : 'bg-accent'}`}>
             {danger
-              ? <Trash2 size={22} className="text-red-500" />
-              : <AlertTriangle size={22} className="text-primary" />}
+              ? <Trash2 size={24} className="text-red-500" />
+              : <AlertTriangle size={24} className="text-primary" />}
           </div>
           {/* Title */}
-          <h3 className="text-center text-base font-bold text-gray-900 mb-1.5">{title}</h3>
+          <h3 className="text-center text-base font-bold text-gray-900 mb-2">{title}</h3>
           {/* Message */}
           <p className="text-center text-sm text-gray-500 leading-relaxed">{message}</p>
           {/* Detail info */}
@@ -395,15 +401,15 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         {/* Buttons */}
         <div className="flex gap-3 px-6 pb-6">
           <button onClick={onCancel}
-            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
+            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
             {cancelText || '取消'}
           </button>
           <button onClick={onConfirm}
-            className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-white transition-all active:scale-[0.97] shadow-sm ${
+            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all active:scale-[0.97] ${
               danger
-                ? 'bg-red-500 hover:bg-red-600 shadow-red-200'
-                : 'hover:opacity-90 shadow-purple-200'}`}
-            style={danger ? {} : { background: '#513CC8' }}>
+                ? 'bg-red-500 hover:bg-red-600'
+                : 'hover:opacity-90'}`}
+            style={danger ? {} : { background: 'rgb(var(--primary))' }}>
             {confirmText || '确认'}
           </button>
         </div>
@@ -725,14 +731,13 @@ export default function XiaofanSelectPage() {
   const periodLabels = { minute: '分时', day: '日K', week: '周K', month: '月K' }
 
   return (
-    <div ref={fullscreenRef} className={`p-4 space-y-4 ${isFullscreen ? 'bg-[#0a0a0f]' : ''}`} 
-      style={{ background: isFullscreen ? '#0a0a0f' : '#F8F9FC' }}>
+    <div ref={fullscreenRef} className={`space-y-4 bg-background p-4 text-foreground ${isFullscreen ? 'dark' : ''}`}>
       
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className={`text-2xl font-bold ${isFullscreen ? 'text-white' : 'gradient-text'}`}>小樊精选</h1>
-          <p className={`text-xs mt-1 ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`}>
+          <h1 className="text-2xl font-bold text-primary">小樊精选</h1>
+          <p className="text-xs mt-1 text-gray-400">
             自定义分类 · 多周期K线 · 通达信+腾讯+东方财富多源数据
           </p>
         </div>
@@ -740,28 +745,28 @@ export default function XiaofanSelectPage() {
           {/* Auto-rotate control */}
           <div className="relative">
             <button onClick={() => setShowRotateMenu(!showRotateMenu)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                autoRotate ? 'bg-primary text-white' : isFullscreen ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition ${
+                autoRotate ? 'bg-primary text-on-color' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}>
-              {autoRotate ? <Pause size={12} /> : <Play size={12} />}
-              <Clock size={12} />
+              {autoRotate ? <Pause size={16} /> : <Play size={16} />}
+              <Clock size={16} />
               {autoRotate ? `${rotateInterval}分轮播` : '轮播'}
             </button>
             {showRotateMenu && (
-              <div className={`absolute right-0 top-full mt-1 rounded-xl shadow-xl border z-50 p-2 ${
-                isFullscreen ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-200'
+              <div className={`absolute right-0 top-full mt-1 rounded-xl border z-50 p-2 ${
+                'bg-card border-gray-200'
               }`}>
                 {[1, 5, 10, 15].map(m => (
                   <button key={m} onClick={() => { setRotateInterval(m); setAutoRotate(true); setShowRotateMenu(false) }}
-                    className={`block w-full text-left px-3 py-1.5 rounded-lg text-xs transition ${
-                      isFullscreen ? 'text-gray-300 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100'
+                    className={`block w-full text-left px-3 py-2 rounded-lg text-xs transition ${
+                      'text-gray-600 hover:bg-gray-100'
                     } ${rotateInterval === m && autoRotate ? 'font-bold text-primary' : ''}`}>
                     每 {m} 分钟切换
                   </button>
                 ))}
                 {autoRotate && (
                   <button onClick={() => { setAutoRotate(false); setShowRotateMenu(false) }}
-                    className="block w-full text-left px-3 py-1.5 rounded-lg text-xs text-red-500 hover:bg-red-50 transition mt-1 border-t border-gray-100 pt-2">
+                    className="block w-full text-left px-3 py-2 rounded-lg text-xs text-red-500 hover:bg-red-50 transition mt-1 border-t border-gray-100 pt-2">
                     停止轮播
                   </button>
                 )}
@@ -770,18 +775,18 @@ export default function XiaofanSelectPage() {
           </div>
 
           <button onClick={handleRefresh} disabled={refreshing}
-            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}>
+            className="p-2 rounded-lg transition text-gray-400 hover:text-primary hover:bg-accent">
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           </button>
           <button onClick={toggleFullscreen}
-            className={`p-2 rounded-lg transition ${isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}>
+            className="p-2 rounded-lg transition text-gray-400 hover:text-primary hover:bg-accent">
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
         </div>
       </div>
 
       {/* Category bar + Add stock */}
-      <div className={`rounded-xl p-4 ${isFullscreen ? 'bg-gray-900/50 border border-gray-800' : 'glass-card'}`}>
+      <div className="rounded-xl p-4 glass-card">
         <div className="flex items-center gap-3 flex-wrap">
           {/* Category tabs */}
           <div className="flex items-center gap-1 flex-wrap flex-1">
@@ -797,22 +802,22 @@ export default function XiaofanSelectPage() {
                   </div>
                 ) : (
                   <button onClick={() => { setActiveCategoryId(cat.id); setStockKlines({}) }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 ${
+                    className={`px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-1 ${
                       activeCategoryId === cat.id
-                        ? 'text-white shadow-md' 
-                        : isFullscreen ? 'text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-700' : 'text-gray-600 hover:bg-gray-100 border border-gray-200'
+                        ? 'text-on-color' 
+                        : 'text-gray-600 hover:bg-gray-100 border border-gray-200'
                     }`}
-                    style={activeCategoryId === cat.id ? { background: '#513CC8' } : {}}>
+                    style={activeCategoryId === cat.id ? { background: 'rgb(var(--primary))' } : {}}>
                     {cat.name}
-                    <span className="text-[10px] opacity-70">({cat.stocks?.length || 0})</span>
+                    <span className="text-xs opacity-70">({cat.stocks?.length || 0})</span>
                   </button>
                 )}
                 {activeCategoryId === cat.id && editingCategory !== cat.id && (
-                  <div className="flex ml-0.5 opacity-0 group-hover:opacity-100 transition">
+                  <div className="flex ml-1 opacity-0 group-hover:opacity-100 transition">
                     <button onClick={() => { setEditingCategory(cat.id); setEditName(cat.name) }}
-                      className="p-0.5 rounded text-gray-400 hover:text-primary"><Edit3 size={11} /></button>
+                      className="p-1 rounded text-gray-400 hover:text-primary"><Edit3 size={16} /></button>
                     <button onClick={() => handleDeleteCategory(cat.id)}
-                      className="p-0.5 rounded text-gray-400 hover:text-red-500"><Trash2 size={11} /></button>
+                      className="p-1 rounded text-gray-400 hover:text-red-500"><Trash2 size={16} /></button>
                   </div>
                 )}
               </div>
@@ -824,12 +829,12 @@ export default function XiaofanSelectPage() {
             <input type="text" value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleCreateCategory()}
               placeholder="新分类名称"
-              className={`px-3 py-1.5 text-xs border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none w-24 ${
-                isFullscreen ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500' : 'border-gray-200'}`} />
+              className={`px-3 py-2 text-xs border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none w-24 ${
+                'border-gray-200'}`} />
             <button onClick={handleCreateCategory}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-white flex items-center gap-1 hover:shadow-md transition"
-              style={{ background: '#513CC8' }}>
-              <FolderPlus size={12} /> 新建
+              className="px-3 py-2 rounded-lg text-xs font-medium text-on-color flex items-center gap-1 transition"
+              style={{ background: 'rgb(var(--primary))' }}>
+              <FolderPlus size={16} /> 新建
             </button>
           </div>
         </div>
@@ -838,20 +843,20 @@ export default function XiaofanSelectPage() {
         {activeCategoryId && (
           <div className="flex items-center gap-3 mt-3 pt-3 border-t border-gray-100/50">
             <div className="relative flex-1 max-w-[200px]">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input type="text" value={addStockCode} onChange={e => setAddStockCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleAddStock()}
                 placeholder="输入股票代码 如 600519 / h01164 / AAPL"
                 className={`w-full pl-8 pr-3 py-2 text-xs border rounded-lg focus:border-primary focus:outline-none ${
-                  isFullscreen ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500' : 'border-gray-200'}`} />
+                  'border-gray-200'}`} />
             </div>
             <button onClick={handleAddStock} disabled={addingStock}
-              className="px-4 py-2 rounded-lg text-xs font-medium text-white flex items-center gap-1 hover:shadow-md transition"
-              style={{ background: '#513CC8' }}>
-              {addingStock ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
+              className="px-4 py-2 rounded-lg text-xs font-medium text-on-color flex items-center gap-1 transition"
+              style={{ background: 'rgb(var(--primary))' }}>
+              {addingStock ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
               添加（自动校验）
             </button>
-            <span className={`text-[10px] ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`}>
+            <span className="text-xs text-gray-400">
               添加时自动验证代码有效性并获取真实股票名称
             </span>
           </div>
@@ -860,38 +865,38 @@ export default function XiaofanSelectPage() {
 
       {/* Main content: Stock K-line grid */}
       {loadingCategories ? (
-        <div className={`rounded-xl p-8 text-center ${isFullscreen ? 'text-gray-400' : 'glass-card text-gray-400'}`}>
+        <div className="rounded-xl p-8 text-center glass-card text-gray-400">
           <Loader2 size={24} className="mx-auto mb-2 animate-spin" /> 加载中...
         </div>
       ) : categories.length === 0 ? (
-        <div className={`rounded-xl p-12 text-center ${isFullscreen ? 'bg-gray-900/50' : 'glass-card'}`}>
+        <div className="rounded-xl p-12 text-center glass-card">
           <FolderPlus size={32} className="mx-auto mb-3 text-primary" />
-          <h3 className={`text-lg font-medium mb-2 ${isFullscreen ? 'text-white' : 'text-gray-700'}`}>还没有分类</h3>
-          <p className={`text-sm ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`}>在上方创建你的第一个精选分类</p>
+          <h3 className="text-lg font-medium mb-2 text-gray-700">还没有分类</h3>
+          <p className="text-sm text-gray-400">在上方创建你的第一个精选分类</p>
         </div>
       ) : activeStocks.length === 0 ? (
-        <div className={`rounded-xl p-8 text-center ${isFullscreen ? 'bg-gray-900/50' : 'glass-card'}`}>
+        <div className="rounded-xl p-8 text-center glass-card">
           <Plus size={24} className="mx-auto mb-2 text-primary" />
-          <p className={`text-sm ${isFullscreen ? 'text-gray-400' : 'text-gray-500'}`}>当前分类暂无股票，请添加</p>
+          <p className="text-sm text-gray-500">当前分类暂无股票，请添加</p>
         </div>
       ) : (
         <div className="space-y-3">
           {/* Category-level period selector (syncs all stocks) */}
-          <div className={`flex items-center gap-x-3 gap-y-1 flex-wrap px-3 py-2 rounded-xl ${isFullscreen ? 'bg-gray-900/60 border border-gray-800' : 'bg-white border border-gray-200 shadow-sm'}`}>
-            <span className={`text-xs font-medium whitespace-nowrap ${isFullscreen ? 'text-gray-400' : 'text-gray-500'}`}>统一周期：</span>
+          <div className="flex items-center gap-x-3 gap-y-1 flex-wrap px-3 py-2 rounded-xl bg-card border border-gray-200">
+            <span className="text-xs font-medium whitespace-nowrap text-gray-500">统一周期：</span>
             <div className="flex gap-1">
               {['minute', 'day', 'week', 'month'].map(p => (
                 <button key={p} onClick={() => setPeriodForAll(p)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                     categoryPeriod === p
-                      ? 'bg-primary text-white shadow-sm'
-                      : isFullscreen ? 'text-gray-500 hover:text-white hover:bg-gray-800' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                      ? 'bg-primary text-on-color'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}>
                   {periodLabels[p]}
                 </button>
               ))}
             </div>
-            <span className={`text-[10px] ml-auto ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>
+            <span className="text-xs ml-auto text-gray-400">
               点击切换全部 {activeStocks.length} 只股票周期
             </span>
           </div>
@@ -909,24 +914,24 @@ export default function XiaofanSelectPage() {
 
             return (
               <div key={stock.id}
-                className={`rounded-xl overflow-hidden transition-all hover:shadow-xl ${
-                  isFullscreen ? 'bg-gray-900/80 border border-gray-800 hover:border-gray-600' : 'bg-white border border-gray-200 hover:border-primary/30 shadow-sm'
+                className={`rounded-xl overflow-hidden transition-all ${
+                  'bg-card border border-gray-200 hover:border-primary/30'
                 }`}>
                 {/* Stock header */}
-                <div className={`px-3 py-2.5 flex items-center justify-between ${
-                  isFullscreen ? 'border-b border-gray-800' : 'border-b border-gray-100'}`}>
+                <div className={`px-3 py-3 flex items-center justify-between ${
+                  'border-b border-gray-100'}`}>
                   <div className="flex items-center gap-2">
                     <div className={`w-1 h-6 rounded-full ${isUp ? 'bg-red-500' : 'bg-green-500'}`}></div>
                     <div>
-                      <span className={`text-sm font-bold ${isFullscreen ? 'text-white' : 'text-gray-800'}`}>
+                      <span className="text-sm font-bold text-gray-800">
                         {stock.name || stock.code}
                       </span>
-                      <span className={`text-[10px] ml-1.5 ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`}>{stock.code}</span>
+                      <span className="text-xs ml-2 text-gray-400">{stock.code}</span>
                     </div>
                     {price > 0 && (
-                      <div className="flex items-center gap-1.5 ml-2">
+                      <div className="flex items-center gap-2 ml-2">
                         <span className={`text-sm font-bold ${isUp ? 'text-red-500' : 'text-green-500'}`}>{price.toFixed(2)}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                        <span className={`text-xs px-2 py-1 rounded font-medium ${
                           isUp ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'}`}>
                           {isUp ? '+' : ''}{changePct.toFixed(2)}%
                         </span>
@@ -936,40 +941,40 @@ export default function XiaofanSelectPage() {
                   <div className="flex items-center gap-1">
                     {/* Info buttons */}
                     <button onClick={() => openInfoModal('guba', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-yellow-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
+                      className="p-1 rounded transition text-gray-400 hover:text-primary hover:bg-accent"
                       title="股吧">
-                      <MessageCircle size={12} />
+                      <MessageCircle size={16} />
                     </button>
                     <button onClick={() => openInfoModal('news', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
+                      className="p-1 rounded transition text-gray-400 hover:text-primary hover:bg-accent"
                       title="新闻">
-                      <Newspaper size={12} />
+                      <Newspaper size={16} />
                     </button>
                     <button onClick={() => openInfoModal('announce', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-orange-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
+                      className="p-1 rounded transition text-gray-400 hover:text-primary hover:bg-accent"
                       title="公告">
-                      <FileText size={12} />
+                      <FileText size={16} />
                     </button>
                     <button onClick={() => openInfoModal('research', stock.code, stock.name)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-500 hover:text-purple-400 hover:bg-gray-800' : 'text-gray-400 hover:text-primary hover:bg-accent'}`}
+                      className="p-1 rounded transition text-gray-400 hover:text-primary hover:bg-accent"
                       title="研报">
-                      <BookOpen size={12} />
+                      <BookOpen size={16} />
                     </button>
                     <button onClick={() => handleRemoveStock(stock.id, stock.name || stock.code)}
-                      className={`p-1 rounded transition ${isFullscreen ? 'text-gray-600 hover:text-red-400 hover:bg-gray-800' : 'text-gray-300 hover:text-red-500 hover:bg-red-50'}`}>
-                      <Trash2 size={11} />
+                      className="p-1 rounded transition text-gray-300 hover:text-red-500 hover:bg-red-50">
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </div>
 
                 {/* Period selector */}
-                <div className={`px-3 py-1.5 flex gap-0.5 ${isFullscreen ? 'bg-gray-900' : 'bg-gray-50'}`}>
+                <div className="px-3 py-2 flex gap-1 bg-gray-50">
                   {['minute', 'day', 'week', 'month'].map(p => (
                     <button key={p} onClick={() => setPeriodForStock(stock.code, p)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition ${
+                      className={`px-2 py-1 rounded text-xs font-medium transition ${
                         period === p
-                          ? 'bg-primary text-white'
-                          : isFullscreen ? 'text-gray-500 hover:text-white' : 'text-gray-400 hover:text-gray-700'
+                          ? 'bg-primary text-on-color'
+                          : 'text-gray-400 hover:text-gray-700'
                       }`}>
                       {periodLabels[p]}
                     </button>
@@ -977,23 +982,23 @@ export default function XiaofanSelectPage() {
                 </div>
 
                 {/* K-line / Minute chart */}
-                <div className="p-1.5">
+                <div className="p-2">
                   {period === 'minute' ? (
                     minuteData[stock.code] ? (
                       <MinuteChart data={minuteData[stock.code]} compact={true} darkMode={isFullscreen} />
                     ) : (
-                      <div className={`flex items-center justify-center ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`} style={{ height: '180px' }}>
-                        <Loader2 size={16} className="animate-spin mr-1.5" /><span className="text-xs">加载分时...</span>
+                      <div className="flex items-center justify-center text-gray-400" style={{ height: '180px' }}>
+                        <Loader2 size={16} className="animate-spin mr-2" /><span className="text-xs">加载分时...</span>
                       </div>
                     )
                   ) : isKlineLoading ? (
-                    <div className={`flex items-center justify-center ${isFullscreen ? 'text-gray-500' : 'text-gray-400'}`} style={{ height: '180px' }}>
-                      <Loader2 size={16} className="animate-spin mr-1.5" /><span className="text-xs">加载K线...</span>
+                    <div className="flex items-center justify-center text-gray-400" style={{ height: '180px' }}>
+                      <Loader2 size={16} className="animate-spin mr-2" /><span className="text-xs">加载K线...</span>
                     </div>
                   ) : currentKlines.length > 0 ? (
                     <KlineChart klines={currentKlines} title={periodLabels[period]} compact={true} darkMode={isFullscreen} />
                   ) : (
-                    <div className={`flex items-center justify-center text-xs ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`} style={{ height: '180px' }}>
+                    <div className="flex items-center justify-center text-xs text-gray-400" style={{ height: '180px' }}>
                       暂无{periodLabels[period]}数据
                     </div>
                   )}
@@ -1001,24 +1006,24 @@ export default function XiaofanSelectPage() {
 
                 {/* Bottom stats */}
                 <div className={`px-3 py-2 grid grid-cols-4 gap-1 text-center ${
-                  isFullscreen ? 'bg-gray-900/50 border-t border-gray-800' : 'bg-gray-50/80 border-t border-gray-100'}`}>
+                  'bg-gray-50/80 border-t border-gray-100'}`}>
                   <div>
-                    <p className={`text-[9px] ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>最高</p>
-                    <p className="text-[10px] font-bold text-red-500">{q.high ? q.high.toFixed(2) : '---'}</p>
+                    <p className="text-xs text-gray-400">最高</p>
+                    <p className="text-xs font-bold text-red-500">{q.high ? q.high.toFixed(2) : '---'}</p>
                   </div>
                   <div>
-                    <p className={`text-[9px] ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>最低</p>
-                    <p className="text-[10px] font-bold text-green-500">{q.low ? q.low.toFixed(2) : '---'}</p>
+                    <p className="text-xs text-gray-400">最低</p>
+                    <p className="text-xs font-bold text-green-500">{q.low ? q.low.toFixed(2) : '---'}</p>
                   </div>
                   <div>
-                    <p className={`text-[9px] ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>成交量</p>
-                    <p className={`text-[10px] font-bold ${isFullscreen ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <p className="text-xs text-gray-400">成交量</p>
+                    <p className="text-xs font-bold text-gray-700">
                       {q.volume ? (q.volume >= 10000 ? (q.volume / 10000).toFixed(0) + '万' : q.volume) : '---'}
                     </p>
                   </div>
                   <div>
-                    <p className={`text-[9px] ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>换手率</p>
-                    <p className={`text-[10px] font-bold ${isFullscreen ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <p className="text-xs text-gray-400">换手率</p>
+                    <p className="text-xs font-bold text-gray-700">
                       {q.turnover_rate ? q.turnover_rate.toFixed(2) + '%' : '---'}
                     </p>
                   </div>
@@ -1032,7 +1037,7 @@ export default function XiaofanSelectPage() {
 
       {/* Footer info */}
       {activeStocks.length > 0 && (
-        <div className={`text-center text-[10px] py-2 ${isFullscreen ? 'text-gray-600' : 'text-gray-400'}`}>
+        <div className="text-center text-xs py-2 text-gray-400">
           共 {activeStocks.length} 只 · 数据源：通达信 + 腾讯 + 东方财富 · 5分钟自动刷新
           {autoRotate && ` · 轮播中(${rotateInterval}分钟)`}
         </div>
@@ -1050,22 +1055,22 @@ export default function XiaofanSelectPage() {
           <div className="space-y-1">
             {modalData.map((item, idx) => (
               <a key={idx} href={item.url || item.pdf_url || '#'} target="_blank" rel="noopener noreferrer"
-                className="block px-3 py-2.5 rounded-lg hover:bg-[#F8F6FF] transition group border-b border-gray-50 last:border-0">
+                className="block px-3 py-3 rounded-lg hover:bg-[rgb(var(--purple-50))] transition group border-b border-gray-50 last:border-0">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-gray-800 line-clamp-2 group-hover:text-primary transition">
                       {item.title || item.announcementTitle || item.report_title || item.content || ''}
                     </p>
-                    <div className="flex items-center gap-2 mt-1 text-[10px] text-gray-400">
+                    <div className="flex items-center gap-2 mt-1 text-xs text-gray-400">
                       {item.author && <span className="font-medium text-gray-500">{item.author}</span>}
                       {item.source && <span>{item.source}</span>}
                       {item.org_name && <span>{item.org_name}</span>}
-                      {(item.read_count || item.read_count === 0) && <span className="flex items-center gap-0.5"><Eye size={9} />{item.read_count > 10000 ? (item.read_count / 10000).toFixed(1) + '万' : item.read_count}</span>}
-                      {item.comment_count > 0 && <span className="flex items-center gap-0.5"><MessageCircle size={9} />{item.comment_count}</span>}
+                      {(item.read_count || item.read_count === 0) && <span className="flex items-center gap-1"><Eye size={16} />{item.read_count > 10000 ? (item.read_count / 10000).toFixed(1) + '万' : item.read_count}</span>}
+                      {item.comment_count > 0 && <span className="flex items-center gap-1"><MessageCircle size={16} />{item.comment_count}</span>}
                       <span className="ml-auto">{item.publish_time?.slice(0, 16) || item.datetime || item.date || item.announcementTime || ''}</span>
                     </div>
                   </div>
-                  <ExternalLink size={11} className="text-gray-300 group-hover:text-primary flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition" />
+                  <ExternalLink size={16} className="text-gray-300 group-hover:text-primary flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition" />
                 </div>
               </a>
             ))}

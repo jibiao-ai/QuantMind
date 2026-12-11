@@ -49,26 +49,26 @@ export default function SignalsPage() {
 
   const getSignalColor = (signal) => {
     switch(signal) {
-      case 'buy': return { bg: '#FEF2F2', text: '#EF4444', label: '买入' }
-      case 'sell': return { bg: '#F0FDF4', text: '#22C55E', label: '卖出' }
-      default: return { bg: '#FFFBEB', text: '#F59E0B', label: '持有' }
+      case 'buy': return { bg: 'rgb(var(--red-50))', text: 'rgb(var(--red-500))', label: '买入' }
+      case 'sell': return { bg: 'rgb(var(--green-50))', text: 'rgb(var(--green-500))', label: '卖出' }
+      default: return { bg: 'rgb(var(--amber-50))', text: 'rgb(var(--amber-500))', label: '持有' }
     }
   }
 
   const getStrategyLabel = (name) => STRATEGY_OPTIONS.find(s => s.value === name)?.label || name
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">策略信号</h1>
+          <h1 className="text-2xl font-bold text-primary">策略信号</h1>
           <p className="text-xs text-gray-400 mt-1">实时策略信号输出 · 数据来源：Baostock/东财/新浪</p>
         </div>
         <div className="flex items-center gap-3">
           <input type="date" value={date} onChange={e => setDate(e.target.value)}
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+            className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
           <select value={strategy} onChange={e => setStrategy(e.target.value)}
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
+            className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
             {STRATEGY_OPTIONS.map(s => (
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
@@ -94,7 +94,7 @@ export default function SignalsPage() {
               return (
                 <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50 transition">
                   <td className="p-3">
-                    <span className="px-2 py-1 rounded text-xs font-medium" style={{ background: '#F0EDFA', color: '#513CC8' }}>
+                    <span className="px-2 py-1 rounded text-xs font-medium" style={{ background: 'rgb(var(--brand-50))', color: 'rgb(var(--primary))' }}>
                       {getStrategyLabel(s.strategy_name)}
                     </span>
                   </td>

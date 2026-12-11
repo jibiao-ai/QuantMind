@@ -90,31 +90,31 @@ export default function MainLayout() {
     <div className="flex h-full w-full overflow-hidden bg-background">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* 手机顶栏：macOS 风格毛玻璃标题栏（适配刘海/状态栏安全区） */}
+        {/* 手机顶栏：高 48（图标按钮 32 + 上下 8），左右对称各留 40 宽，标题居中；纯色表面 + 底部 1px 边框 */}
         <header
-          className="mac-blur z-30 shrink-0 border-b border-border/80 md:hidden"
+          className="z-30 shrink-0 border-b bg-card md:hidden"
           style={{ paddingTop: 'var(--safe-top)' }}
         >
-          <div className="flex h-11 items-center px-2">
+          <div className="flex h-12 items-center px-2">
             <button
               onClick={toggleMobileMenu}
               aria-label="打开菜单"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 transition active:bg-gray-100"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md text-gray-600 transition-colors active:bg-secondary"
             >
-              <Menu size={20} />
+              <Menu size={16} />
             </button>
-            <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
-              <Logo size={20} />
-              <span className="truncate text-[15px] font-semibold tracking-tight text-gray-900">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+              <Logo size={24} />
+              <span className="truncate text-base font-semibold text-gray-900">
                 {pageTitles[currentPage] || 'QuantMind'}
               </span>
             </div>
-            <div className="h-9 w-9 shrink-0" />
+            <div className="size-8 shrink-0" />
           </div>
         </header>
 
         {/* 页面内容 */}
-        <main className="flex-1 overflow-y-auto pb-[calc(52px+var(--safe-bottom))] md:pb-0">
+        <main className="flex-1 overflow-y-auto pb-[calc(56px+var(--safe-bottom))] md:pb-0">
           <ErrorBoundary>
             <div key={currentPage} className="page-in">
               <PageComponent />

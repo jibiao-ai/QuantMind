@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { a } from '../lib/colors'
 import { listAgents, listConversations, createConversation, getMessages, sendMessage, deleteConversation } from '../services/api'
 import { Send, Plus, Trash2, Bot, User, Loader2, MessageSquare, Stethoscope, TrendingUp, Brain } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -12,10 +13,10 @@ const AGENT_ICONS = {
 }
 
 const AGENT_COLORS = {
-  smart_ask: '#513CC8',
-  smart_diagnose: '#22C55E',
-  main_flow: '#F59E0B',
-  quant_expert: '#8B5CF6',
+  smart_ask: 'rgb(var(--primary))',
+  smart_diagnose: 'rgb(var(--green-500))',
+  main_flow: 'rgb(var(--amber-500))',
+  quant_expert: 'rgb(var(--violet-500))',
 }
 
 export default function ChatPage({ agentType }) {
@@ -119,7 +120,7 @@ export default function ChatPage({ agentType }) {
   }
 
   const Icon = AGENT_ICONS[agentType] || Brain
-  const color = AGENT_COLORS[agentType] || '#513CC8'
+  const color = AGENT_COLORS[agentType] || 'rgb(var(--primary))'
 
   const EXAMPLES = {
     smart_ask: ['查询贵州茅台600519今日行情', '分析宁德时代300750的技术指标', '比亚迪002594最近资金流向如何？'],
@@ -129,12 +130,12 @@ export default function ChatPage({ agentType }) {
   }
 
   return (
-    <div className="flex h-full" style={{ background: '#F8F9FC' }}>
+    <div className="flex h-full">
       {/* Conversation List */}
-      <div className="w-64 border-r border-gray-200 flex flex-col bg-white">
+      <div className="w-64 border-r border-gray-200 flex flex-col bg-card">
         <div className="p-3 border-b border-gray-100">
           <button onClick={handleNewConversation}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-medium text-white transition hover:shadow-md"
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-medium text-on-color transition"
             style={{ background: color }}>
             <Plus size={16} /> 新对话
           </button>
@@ -154,7 +155,7 @@ export default function ChatPage({ agentType }) {
               </div>
               <button onClick={(e) => handleDeleteConv(conv.id, e)}
                 className="text-gray-300 hover:text-red-400 flex-shrink-0">
-                <Trash2 size={12} />
+                <Trash2 size={16} />
               </button>
             </div>
           ))}
@@ -164,8 +165,8 @@ export default function ChatPage({ agentType }) {
       {/* Chat Area */}
       <div className="flex-1 flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-gray-200 flex items-center gap-3 bg-white">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${color}10` }}>
+        <div className="p-4 border-b border-gray-200 flex items-center gap-3 bg-card">
+          <div className="size-8 rounded-xl flex items-center justify-center" style={{ background: a(color, 0.06) }}>
             <Icon size={18} style={{ color }} />
           </div>
           <div>
@@ -178,7 +179,7 @@ export default function ChatPage({ agentType }) {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 && (
             <div className="text-center py-12">
-              <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: `${color}08` }}>
+              <div className="size-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: a(color, 0.03) }}>
                 <Icon size={32} style={{ color }} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">{selectedAgent?.name || '智能体'}</h3>
@@ -186,7 +187,7 @@ export default function ChatPage({ agentType }) {
               <div className="space-y-2 max-w-md mx-auto">
                 {(EXAMPLES[agentType] || []).map((ex, i) => (
                   <button key={i} onClick={() => { setInput(ex); if (!selectedConv) handleNewConversation() }}
-                    className="w-full p-3 rounded-xl text-left text-sm text-gray-500 hover:text-gray-800 bg-white hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300 shadow-sm">
+                    className="w-full p-3 rounded-xl text-left text-sm text-gray-500 hover:text-gray-800 bg-card hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300">
                     {ex}
                   </button>
                 ))}
@@ -196,24 +197,24 @@ export default function ChatPage({ agentType }) {
 
           {messages.map((msg, i) => (
             <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0`}
-                style={{ background: msg.role === 'user' ? '#513CC810' : `${color}10` }}>
-                {msg.role === 'user' ? <User size={16} style={{ color: '#513CC8' }} /> : <Icon size={16} style={{ color }} />}
+              <div className="size-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: msg.role === 'user' ? 'rgb(var(--primary) / 0.06)' : a(color, 0.06) }}>
+                {msg.role === 'user' ? <User size={16} style={{ color: 'rgb(var(--primary))' }} /> : <Icon size={16} style={{ color }} />}
               </div>
               <div className={`max-w-[70%] p-3 rounded-xl text-sm leading-relaxed ${
                 msg.role === 'user'
-                  ? 'text-white rounded-tr-none shadow-md'
-                  : 'bg-white text-gray-800 rounded-tl-none border border-gray-200 shadow-sm'
+                  ? 'text-on-color rounded-tr-none'
+                  : 'bg-card text-gray-800 rounded-tl-none border border-gray-200'
               }`}
-                style={msg.role === 'user' ? { background: '#513CC8' } : {}}>
+                style={msg.role === 'user' ? { background: 'rgb(var(--primary))' } : {}}>
                 {msg.role === 'user' ? (
                   <div className="whitespace-pre-wrap">{msg.content}</div>
                 ) : (
-                  <div className="prose prose-sm max-w-none [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:rounded [&_pre]:bg-gray-50 [&_pre]:p-2 [&_pre]:rounded-lg [&_table]:text-xs [&_th]:p-1 [&_td]:p-1">
+                  <div className="prose prose-sm max-w-none [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-1 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:rounded [&_pre]:bg-gray-50 [&_pre]:p-2 [&_pre]:rounded-lg [&_table]:text-xs [&_th]:p-1 [&_td]:p-1">
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
                   </div>
                 )}
-                <p className="text-[10px] mt-2" style={{ color: msg.role === 'user' ? 'rgba(255,255,255,0.6)' : '#9CA3AF' }}>
+                <p className="text-xs mt-2" style={{ color: msg.role === 'user' ? 'rgb(var(--on-color) / 0.7)' : 'rgb(var(--gray-400))' }}>
                   {new Date(msg.created_at).toLocaleTimeString()}
                 </p>
               </div>
@@ -222,14 +223,14 @@ export default function ChatPage({ agentType }) {
 
           {loading && (
             <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${color}10` }}>
+              <div className="size-8 rounded-xl flex items-center justify-center" style={{ background: a(color, 0.06) }}>
                 <Loader2 size={16} className="animate-spin" style={{ color }} />
               </div>
-              <div className="bg-white p-3 rounded-xl rounded-tl-none border border-gray-200 shadow-sm">
+              <div className="bg-card p-3 rounded-xl rounded-tl-none border border-gray-200">
                 <div className="flex gap-1">
-                  <span className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{animationDelay:'0ms'}}></span>
-                  <span className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{animationDelay:'150ms'}}></span>
-                  <span className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{animationDelay:'300ms'}}></span>
+                  <span className="size-2 bg-gray-300 rounded-full animate-pulse" style={{animationDelay:'0ms'}}></span>
+                  <span className="size-2 bg-gray-300 rounded-full animate-pulse" style={{animationDelay:'150ms'}}></span>
+                  <span className="size-2 bg-gray-300 rounded-full animate-pulse" style={{animationDelay:'300ms'}}></span>
                 </div>
               </div>
             </div>
@@ -238,7 +239,7 @@ export default function ChatPage({ agentType }) {
         </div>
 
         {/* Input */}
-        <div className="p-4 border-t border-gray-200 bg-white">
+        <div className="p-4 border-t border-gray-200 bg-card">
           <div className="flex items-center gap-3">
             <input
               type="text" value={input} onChange={e => setInput(e.target.value)}
@@ -248,12 +249,12 @@ export default function ChatPage({ agentType }) {
               disabled={loading}
             />
             <button onClick={handleSend} disabled={loading || !input.trim()}
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white transition hover:shadow-lg disabled:opacity-30"
+              className="size-10 rounded-xl flex items-center justify-center text-on-color transition disabled:opacity-30"
               style={{ background: color }}>
-              <Send size={18} />
+              <Send size={16} />
             </button>
           </div>
-          <p className="text-[10px] text-gray-400 mt-2 text-center">
+          <p className="text-xs text-gray-400 mt-2 text-center">
             Hermes Agent · 数据来自Baostock/东方财富/新浪 · 所有结果需经独立验证
           </p>
         </div>

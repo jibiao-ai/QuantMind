@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from './ui/sheet'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip'
 import { Avatar, AvatarFallback } from './ui/avatar'
 import { Badge } from './ui/badge'
+import ThemeToggle from './ThemeToggle'
 
 export const menuItems = [
   // 市场总览
@@ -39,20 +40,21 @@ export const menuItems = [
 
 function NavItem({ item, active, collapsed, onClick }) {
   const Icon = item.icon
+  // 高 32 / 图标 16 / 图标与文字间距 8 / 左右内边距 8：同级菜单项共用同一条左对齐线，图标在 20px 行高内垂直居中
   const btn = (
     <button
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
       className={cn(
-        'group relative flex w-full items-center rounded-lg text-[13px] transition-colors',
-        collapsed ? 'h-9 justify-center' : 'h-9 gap-2.5 px-2.5',
+        'flex h-8 w-full items-center rounded-md border text-sm transition-colors',
+        collapsed ? 'justify-center border-transparent' : 'gap-2 px-2',
         active
-          ? 'bg-primary/10 font-medium text-primary'
-          : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900'
+          ? 'border-primary/20 bg-accent font-medium text-accent-foreground'
+          : 'border-transparent text-gray-600 hover:bg-secondary hover:text-gray-900'
       )}
     >
-      <Icon size={17} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" />
+      <Icon size={16} className="shrink-0" />
       {!collapsed && <span className="truncate">{item.label}</span>}
-      {active && !collapsed && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
     </button>
   )
   if (!collapsed) return btn
@@ -71,33 +73,33 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
 
   return (
     <div className="flex h-full flex-col">
-      {/* 品牌 */}
-      <div className={cn('flex items-center border-b border-border/70', collapsed ? 'justify-center px-2 py-3.5' : 'gap-2.5 px-4 py-3.5')}>
-        <Logo size={32} className="shrink-0 drop-shadow-sm" />
+      {/* 品牌：Logo 32 + 8 间距；与菜单项共用 16px 左对齐线 */}
+      <div className={cn('flex h-16 shrink-0 items-center border-b', collapsed ? 'justify-center' : 'gap-2 px-4')}>
+        <Logo size={32} className="shrink-0" />
         {!collapsed && (
-          <div className="min-w-0 leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[15px] font-semibold tracking-tight text-gray-900">QuantMind</span>
-              <Badge className="px-1.5 py-0 text-[9px]">v2.5</Badge>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-semibold text-gray-900">QuantMind</span>
+              <Badge className="h-4 px-1 text-xs">v2.5</Badge>
             </div>
-            <p className="text-[11px] text-gray-400">AI 量化平台</p>
+            <p className="text-xs text-gray-500">AI 量化平台</p>
           </div>
         )}
       </div>
 
-      {/* 菜单 */}
-      <nav className="flex-1 space-y-3 overflow-y-auto px-2.5 py-3">
+      {/* 菜单：分组之间 16，组内项目等距 4 */}
+      <nav className="flex-1 space-y-4 overflow-y-auto p-2">
         {groups.map((g) => {
           const items = visible(g)
           if (!items.length) return null
           return (
             <div key={g}>
               {!collapsed ? (
-                <div className="px-2.5 pb-1 text-[11px] font-medium tracking-wide text-gray-400">{g}</div>
+                <div className="px-2 pb-1 text-xs font-medium text-gray-500">{g}</div>
               ) : (
-                <div className="mx-2 mb-1.5 h-px bg-border/70" />
+                <div className="mx-2 mb-2 h-px bg-border" />
               )}
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {items.map((item) => (
                   <NavItem
                     key={item.key}
@@ -113,17 +115,18 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
         })}
       </nav>
 
-      {/* 用户 */}
-      <div className="border-t border-border/70 p-2.5">
+      {/* 用户区 */}
+      <div className="shrink-0 space-y-2 border-t p-2">
+        <ThemeToggle compact={collapsed} className={collapsed ? 'mx-auto !h-auto w-8 flex-col' : ''} />
         {user && (
-          <div className={cn('mb-1.5 flex items-center rounded-lg', collapsed ? 'justify-center' : 'gap-2.5 px-2 py-1.5')}>
-            <Avatar className="h-8 w-8">
+          <div className={cn('flex items-center', collapsed ? 'justify-center' : 'gap-2 px-2')}>
+            <Avatar>
               <AvatarFallback>{(user.display_name?.[0] || user.username?.[0] || 'U').toUpperCase()}</AvatarFallback>
             </Avatar>
             {!collapsed && (
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-[13px] font-medium text-gray-900">{user.display_name || user.username}</p>
-                <p className="text-[11px] text-gray-400">{user.role === 'admin' ? '管理员' : '用户'}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-900">{user.display_name || user.username}</p>
+                <p className="text-xs text-gray-500">{user.role === 'admin' ? '管理员' : '用户'}</p>
               </div>
             )}
           </div>
@@ -133,7 +136,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
             <button
               onClick={toggleSidebar}
               title={collapsed ? '展开' : '收起'}
-              className="flex h-8 flex-1 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+              className="flex size-8 flex-1 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-secondary hover:text-gray-900"
             >
               {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
             </button>
@@ -142,11 +145,11 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
             onClick={logout}
             title="退出登录"
             className={cn(
-              'flex h-8 items-center justify-center gap-1 rounded-lg text-xs text-gray-400 transition hover:bg-red-50 hover:text-red-500',
+              'flex h-8 items-center justify-center gap-2 rounded-md text-xs text-gray-500 transition-colors hover:bg-red-50 hover:text-red-500',
               collapsed ? 'w-8' : 'flex-1'
             )}
           >
-            <LogOut size={14} />
+            <LogOut size={16} />
             {!collapsed && '退出'}
           </button>
         </div>
@@ -162,8 +165,8 @@ export default function Sidebar() {
       {/* 桌面侧栏 */}
       <aside
         className={cn(
-          'mac-blur hidden h-full shrink-0 border-r border-border/80 transition-[width] duration-300 md:block',
-          sidebarCollapsed ? 'w-[60px]' : 'w-56'
+          'hidden h-full shrink-0 border-r bg-card transition-[width] duration-200 md:block',
+          sidebarCollapsed ? 'w-14' : 'w-56'
         )}
       >
         <SidebarBody collapsed={sidebarCollapsed} showCollapseToggle />

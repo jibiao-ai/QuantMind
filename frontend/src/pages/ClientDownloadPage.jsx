@@ -13,8 +13,8 @@ const PACKAGES = [
     title: 'Android',
     desc: '安卓手机 / 平板（Android 7.0+）',
     icon: Smartphone,
-    color: '#16A34A',
-    bg: '#F0FDF4',
+    color: 'rgb(var(--green-600))',
+    bg: 'rgb(var(--green-50))',
     items: [
       { label: 'APK 安装包', file: `QuantMind-${VERSION}-android.apk`, note: '下载后允许「安装未知来源应用」即可安装' },
     ],
@@ -25,8 +25,8 @@ const PACKAGES = [
     title: 'Windows',
     desc: 'Windows 10 / 11（64 位）',
     icon: Monitor,
-    color: '#2563EB',
-    bg: '#EFF6FF',
+    color: 'rgb(var(--blue-600))',
+    bg: 'rgb(var(--blue-50))',
     items: [
       { label: '便携版 .exe（免安装）', file: `QuantMind-${VERSION}-win-x64-portable.exe`, note: '双击即可运行，无需安装' },
     ],
@@ -37,8 +37,8 @@ const PACKAGES = [
     title: 'macOS',
     desc: 'macOS 11 及以上',
     icon: Apple,
-    color: '#513CC8',
-    bg: '#F0EDFA',
+    color: 'rgb(var(--primary))',
+    bg: 'rgb(var(--brand-50))',
     items: [
       { label: 'Apple 芯片（M1/M2/M3/M4）', file: `QuantMind-${VERSION}-mac-arm64.zip`, note: '下载后解压得到 QuantMind.app' },
       { label: 'Intel 芯片', file: `QuantMind-${VERSION}-mac-x64.zip`, note: '下载后解压得到 QuantMind.app' },
@@ -96,7 +96,7 @@ export default function ClientDownloadPage() {
     <div id="client-download-page" className="p-4 md:p-6 max-w-5xl mx-auto">
       <header className="mb-6">
         <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-          <Download size={22} style={{ color: '#513CC8' }} /> 客户端下载
+          <Download size={24} style={{ color: 'rgb(var(--primary))' }} /> 客户端下载
         </h2>
         <p className="text-sm text-gray-500 mt-1">
           QuantMind {VERSION} · 安卓 / Windows / macOS 客户端，安装后用与网页端相同的账号登录。
@@ -107,9 +107,9 @@ export default function ClientDownloadPage() {
         {PACKAGES.map((p) => {
           const Icon = p.icon
           return (
-            <article key={p.key} id={`download-${p.key}`} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+            <article key={p.key} id={`download-${p.key}`} className="bg-card rounded-2xl border border-gray-100 p-5 flex flex-col">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: p.bg }}>
+                <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: p.bg }}>
                   <Icon size={22} style={{ color: p.color }} />
                 </div>
                 <div>
@@ -128,8 +128,8 @@ export default function ClientDownloadPage() {
                         href={missing ? undefined : base + it.file}
                         download
                         aria-disabled={missing}
-                        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
-                          missing ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-white hover:opacity-90'
+                        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition ${
+                          missing ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-on-color hover:opacity-90'
                         }`}
                         style={missing ? {} : { background: p.color }}
                         onClick={(e) => { if (missing) e.preventDefault() }}
@@ -138,15 +138,15 @@ export default function ClientDownloadPage() {
                         {it.label}
                         {m?.ok && m.size > 0 && <span className="text-xs opacity-80">· {fmtSize(m.size)}</span>}
                       </a>
-                      <p className="text-[11px] text-gray-400 mt-1.5 px-1">{missing ? '安装包暂未上线' : it.note}</p>
+                      <p className="text-xs text-gray-400 mt-2 px-1">{missing ? '安装包暂未上线' : it.note}</p>
                       {hashes[it.file] && (
                         <button
                           type="button"
                           onClick={() => copy(hashes[it.file])}
-                          className="mt-1 px-1 flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-600 font-mono break-all text-left"
+                          className="mt-1 px-1 flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 font-mono break-all text-left"
                           title="点击复制 SHA-256"
                         >
-                          <Copy size={10} className="flex-shrink-0" /> SHA-256 {hashes[it.file].slice(0, 16)}…
+                          <Copy size={16} className="flex-shrink-0" /> SHA-256 {hashes[it.file].slice(0, 16)}…
                         </button>
                       )}
                     </div>
@@ -154,9 +154,9 @@ export default function ClientDownloadPage() {
                 })}
               </div>
 
-              <ul className="mt-4 pt-3 border-t border-gray-50 space-y-1.5">
+              <ul className="mt-4 pt-3 border-t border-gray-50 space-y-2">
                 {p.tips.map((t) => (
-                  <li key={t} className="text-xs text-gray-500 flex gap-1.5"><Info size={12} className="mt-0.5 flex-shrink-0 text-gray-300" />{t}</li>
+                  <li key={t} className="text-xs text-gray-500 flex gap-2"><Info size={16} className="mt-1 flex-shrink-0 text-gray-300" />{t}</li>
                 ))}
               </ul>
             </article>
@@ -164,11 +164,11 @@ export default function ClientDownloadPage() {
         })}
       </section>
 
-      <section id="download-notes" className="mt-6 bg-white rounded-2xl border border-gray-100 p-5">
+      <section id="download-notes" className="mt-6 bg-card rounded-2xl border border-gray-100 p-5">
         <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-2">
-          <ShieldCheck size={16} style={{ color: '#513CC8' }} /> 使用说明
+          <ShieldCheck size={16} style={{ color: 'rgb(var(--primary))' }} /> 使用说明
         </h3>
-        <ul className="text-xs text-gray-500 space-y-1.5 list-disc pl-5">
+        <ul className="text-xs text-gray-500 space-y-2 list-disc pl-5">
           <li>客户端只是「外壳」，数据和账号都在服务器上；登录页的「服务器地址」默认已填好，一般无需修改。</li>
           <li>安装包暂未做官方代码签名，系统首次运行会有安全提示，属正常现象；可用上面的 SHA-256 校验文件是否完整。</li>
           <li>下载异常或系统不支持时，请联系管理员。</li>

@@ -22,7 +22,7 @@ function ScrollingTicker({ items, speed = 30 }) {
   if (!items || items.length === 0) return null
 
   return (
-    <div ref={containerRef} className="overflow-hidden whitespace-nowrap relative bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-100 py-2.5 px-3">
+    <div ref={containerRef} className="overflow-hidden whitespace-nowrap relative rounded-lg border border-indigo-100 py-3 px-3">
       <div
         ref={contentRef}
         className="inline-block animate-scroll"
@@ -33,7 +33,7 @@ function ScrollingTicker({ items, speed = 30 }) {
             {item.icon && <span className="mr-1">{item.icon}</span>}
             <span className={`font-medium ${item.color || 'text-gray-700'}`}>{item.text}</span>
             {item.badge && (
-              <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded ${item.badgeColor || 'bg-gray-100 text-gray-600'}`}>
+              <span className={`ml-2 text-xs px-2 py-1 rounded ${item.badgeColor || 'bg-gray-100 text-gray-600'}`}>
                 {item.badge}
               </span>
             )}
@@ -46,7 +46,7 @@ function ScrollingTicker({ items, speed = 30 }) {
             {item.icon && <span className="mr-1">{item.icon}</span>}
             <span className={`font-medium ${item.color || 'text-gray-700'}`}>{item.text}</span>
             {item.badge && (
-              <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded ${item.badgeColor || 'bg-gray-100 text-gray-600'}`}>
+              <span className={`ml-2 text-xs px-2 py-1 rounded ${item.badgeColor || 'bg-gray-100 text-gray-600'}`}>
                 {item.badge}
               </span>
             )}
@@ -73,10 +73,10 @@ function MarketBroadcastTab() {
   const [loading, setLoading] = useState(false)
 
   const categories = [
-    { key: 'overview', label: '市场概览', icon: <TrendingUp size={14} /> },
-    { key: 'st', label: 'ST风险股', icon: <AlertTriangle size={14} /> },
-    { key: 'hsgt', label: '沪深港通', icon: <Globe size={14} /> },
-    { key: 'company', label: '上市公司', icon: <Building2 size={14} /> },
+    { key: 'overview', label: '市场概览', icon: <TrendingUp size={16} /> },
+    { key: 'st', label: 'ST风险股', icon: <AlertTriangle size={16} /> },
+    { key: 'hsgt', label: '沪深港通', icon: <Globe size={16} /> },
+    { key: 'company', label: '上市公司', icon: <Building2 size={16} /> },
   ]
 
   const fetchData = useCallback(async () => {
@@ -135,30 +135,30 @@ function MarketBroadcastTab() {
         <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           {categories.map(cat => (
             <button key={cat.key} onClick={() => { setCategory(cat.key); setKeyword(''); setSearchInput('') }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all
-                ${category === cat.key ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-all
+                ${category === cat.key ? 'bg-card text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
               {cat.icon} {cat.label}
             </button>
           ))}
         </div>
         <form onSubmit={handleSearch} className="flex items-center gap-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input type="text" value={searchInput} onChange={e => setSearchInput(e.target.value)}
               placeholder="搜索代码/名称..." 
-              className="pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-400 w-40" />
+              className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-400 w-40" />
             {searchInput && (
               <button type="button" onClick={() => { setSearchInput(''); setKeyword('') }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                <X size={12} />
+                <X size={16} />
               </button>
             )}
           </div>
-          <button type="submit" className="px-3 py-1.5 text-xs bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition">
+          <button type="submit" className="px-3 py-2 text-xs bg-indigo-500 text-on-color rounded-lg hover:bg-indigo-600 transition">
             搜索
           </button>
-          <button type="button" onClick={fetchData} className="p-1.5 text-gray-400 hover:text-indigo-500 transition">
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          <button type="button" onClick={fetchData} className="p-2 text-gray-400 hover:text-indigo-500 transition">
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
         </form>
       </div>
@@ -194,13 +194,13 @@ function OverviewContent({ data }) {
       
       {/* Recent IPOs */}
       {data.recent_ipos?.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-100 p-4">
+        <div className="bg-card rounded-xl border border-gray-100 p-4">
           <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
-            <Activity size={14} className="text-green-500" /> 近期上市新股
+            <Activity size={16} className="text-green-500" /> 近期上市新股
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {data.recent_ipos.map((ipo, idx) => (
-              <div key={idx} className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg hover:bg-green-50 transition">
+              <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-green-50 transition">
                 <div>
                   <span className="text-sm font-medium text-gray-800">{ipo.name}</span>
                   <span className="ml-2 text-xs text-gray-500">{ipo.code}</span>
@@ -220,10 +220,10 @@ function OverviewContent({ data }) {
 
 function STContent({ data }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4">
+    <div className="bg-card rounded-xl border border-gray-100 p-4">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-          <AlertTriangle size={14} className="text-red-500" /> ST风险股列表
+          <AlertTriangle size={16} className="text-red-500" /> ST风险股列表
           <span className="text-xs text-gray-400">(共{data.total}只)</span>
         </h4>
         {data.trade_date && <span className="text-xs text-gray-400">日期: {data.trade_date}</span>}
@@ -236,7 +236,7 @@ function STContent({ data }) {
                 <span className="text-sm font-medium text-red-700">{item.name}</span>
                 <span className="ml-2 text-xs text-gray-500">{item.code}</span>
               </div>
-              <span className="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded">{item.type_name || item.type}</span>
+              <span className="text-xs px-2 py-1 bg-red-100 text-red-600 rounded">{item.type_name || item.type}</span>
             </div>
           ))}
         </div>
@@ -249,10 +249,10 @@ function STContent({ data }) {
 
 function HSGTContent({ data }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4">
+    <div className="bg-card rounded-xl border border-gray-100 p-4">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-          <Globe size={14} className="text-blue-500" /> 沪深港通标的
+          <Globe size={16} className="text-blue-500" /> 沪深港通标的
           <span className="text-xs text-gray-400">(共{data.total}只)</span>
         </h4>
         {data.trade_date && <span className="text-xs text-gray-400">日期: {data.trade_date}</span>}
@@ -260,7 +260,7 @@ function HSGTContent({ data }) {
       {data.type_groups && (
         <div className="flex flex-wrap gap-2 mb-3">
           {Object.entries(data.type_groups).map(([type, count]) => (
-            <span key={type} className="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full border border-blue-100">
+            <span key={type} className="text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded-sm border border-blue-100">
               {type}: {count}只
             </span>
           ))}
@@ -274,7 +274,7 @@ function HSGTContent({ data }) {
                 <span className="text-sm font-medium text-gray-800">{item.name}</span>
                 <span className="ml-2 text-xs text-gray-500">{item.code}</span>
               </div>
-              <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">{item.type_name}</span>
+              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded">{item.type_name}</span>
             </div>
           ))}
         </div>
@@ -287,9 +287,9 @@ function HSGTContent({ data }) {
 
 function CompanyContent({ data }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4">
+    <div className="bg-card rounded-xl border border-gray-100 p-4">
       <h4 className="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-3">
-        <Building2 size={14} className="text-purple-500" /> 上市公司信息
+        <Building2 size={16} className="text-purple-500" /> 上市公司信息
       </h4>
       {data.message && !data.items?.length && (
         <div className="text-center py-8 text-sm text-gray-400">{data.message}</div>
@@ -302,7 +302,7 @@ function CompanyContent({ data }) {
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-semibold text-gray-800">{item.name}</span>
                   <span className="text-xs text-gray-500">{item.code}</span>
-                  <span className="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded">{item.market}</span>
+                  <span className="text-xs px-2 py-1 bg-indigo-50 text-indigo-600 rounded">{item.market}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-gray-500">{item.industry}</span>
@@ -335,14 +335,14 @@ function FinancialBroadcastTab() {
   const searchTimeoutRef = useRef(null)
 
   const categories = [
-    { key: 'forecast', label: '业绩预告', icon: <FileText size={14} />, needsCode: false },
-    { key: 'express', label: '业绩快报', icon: <Activity size={14} />, needsCode: false },
-    { key: 'income', label: '利润表', icon: <DollarSign size={14} />, needsCode: true },
-    { key: 'balance', label: '资产负债', icon: <PieChart size={14} />, needsCode: true },
-    { key: 'cashflow', label: '现金流量', icon: <BarChart3 size={14} />, needsCode: true },
-    { key: 'indicator', label: '财务指标', icon: <TrendingUp size={14} />, needsCode: true },
-    { key: 'audit', label: '审计意见', icon: <Shield size={14} />, needsCode: true },
-    { key: 'mainbz', label: '主营构成', icon: <Layers size={14} />, needsCode: true },
+    { key: 'forecast', label: '业绩预告', icon: <FileText size={16} />, needsCode: false },
+    { key: 'express', label: '业绩快报', icon: <Activity size={16} />, needsCode: false },
+    { key: 'income', label: '利润表', icon: <DollarSign size={16} />, needsCode: true },
+    { key: 'balance', label: '资产负债', icon: <PieChart size={16} />, needsCode: true },
+    { key: 'cashflow', label: '现金流量', icon: <BarChart3 size={16} />, needsCode: true },
+    { key: 'indicator', label: '财务指标', icon: <TrendingUp size={16} />, needsCode: true },
+    { key: 'audit', label: '审计意见', icon: <Shield size={16} />, needsCode: true },
+    { key: 'mainbz', label: '主营构成', icon: <Layers size={16} />, needsCode: true },
   ]
 
   const currentCat = categories.find(c => c.key === category)
@@ -426,29 +426,29 @@ function FinancialBroadcastTab() {
         <div className="flex flex-wrap gap-1 bg-gray-100 rounded-lg p-1">
           {categories.map(cat => (
             <button key={cat.key} onClick={() => { setCategory(cat.key); if (!cat.needsCode) { setTsCode(''); } }}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all
-                ${category === cat.key ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-1 px-3 py-2 rounded-md text-xs font-medium transition-all
+                ${category === cat.key ? 'bg-card text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
               {cat.icon} {cat.label}
             </button>
           ))}
         </div>
         <form onSubmit={handleSearch} className="relative flex items-center gap-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input type="text" value={searchInput} onChange={e => handleInputChange(e.target.value)}
               onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
               placeholder={currentCat?.needsCode ? "输入股票代码/名称..." : "搜索代码..."} 
-              className="pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-400 w-44" />
+              className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-400 w-44" />
             {searchInput && (
               <button type="button" onClick={() => { setSearchInput(''); setKeyword(''); setTsCode('') }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                <X size={12} />
+                <X size={16} />
               </button>
             )}
             {/* Suggestions dropdown */}
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+              <div className="absolute top-full left-0 mt-1 w-56 bg-card border border-gray-200 rounded-lg z-50 max-h-48 overflow-y-auto">
                 {suggestions.map((s, idx) => (
                   <button key={idx} type="button" onClick={() => selectStock(s)}
                     className="w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 flex items-center justify-between">
@@ -459,11 +459,11 @@ function FinancialBroadcastTab() {
               </div>
             )}
           </div>
-          <button type="submit" className="px-3 py-1.5 text-xs bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition">
+          <button type="submit" className="px-3 py-2 text-xs bg-indigo-500 text-on-color rounded-lg hover:bg-indigo-600 transition">
             查询
           </button>
-          <button type="button" onClick={fetchData} className="p-1.5 text-gray-400 hover:text-indigo-500 transition">
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          <button type="button" onClick={fetchData} className="p-2 text-gray-400 hover:text-indigo-500 transition">
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
         </form>
       </div>
@@ -477,7 +477,7 @@ function FinancialBroadcastTab() {
       ) : (
         <div>
           {data?.message && !data?.items?.length && (
-            <div className="text-center py-10 text-sm text-gray-400 bg-white rounded-xl border border-gray-100">
+            <div className="text-center py-10 text-sm text-gray-400 bg-card rounded-xl border border-gray-100">
               {data.message}
             </div>
           )}
@@ -506,7 +506,7 @@ function ForecastTable({ items }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
         <table className="w-full text-xs">
           <thead className="bg-gray-50 sticky top-0">
@@ -529,7 +529,7 @@ function ForecastTable({ items }) {
                 <td className="px-3 py-2 text-gray-600">{item.ann_date}</td>
                 <td className="px-3 py-2 text-gray-600">{item.end_date}</td>
                 <td className="px-3 py-2 text-center">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${getTypeStyle(item.type)}`}>{item.type}</span>
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${getTypeStyle(item.type)}`}>{item.type}</span>
                 </td>
                 <td className="px-3 py-2 text-right font-mono">
                   <span className={item.p_change_max > 0 ? 'text-red-500' : 'text-green-600'}>
@@ -550,7 +550,7 @@ function ForecastTable({ items }) {
 
 function ExpressTable({ items }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
         <table className="w-full text-xs">
           <thead className="bg-gray-50 sticky top-0">
@@ -590,7 +590,7 @@ function ExpressTable({ items }) {
 
 function IncomeTable({ items, name }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-indigo-50 border-b border-indigo-100">
         <span className="text-sm font-medium text-indigo-700">{name} - 利润表</span>
       </div>
@@ -628,7 +628,7 @@ function IncomeTable({ items, name }) {
 
 function BalanceTable({ items, name }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-blue-50 border-b border-blue-100">
         <span className="text-sm font-medium text-blue-700">{name} - 资产负债表</span>
       </div>
@@ -666,7 +666,7 @@ function BalanceTable({ items, name }) {
 
 function CashflowTable({ items, name }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-green-50 border-b border-green-100">
         <span className="text-sm font-medium text-green-700">{name} - 现金流量表</span>
       </div>
@@ -704,7 +704,7 @@ function CashflowTable({ items, name }) {
 
 function IndicatorTable({ items, name }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-purple-50 border-b border-purple-100">
         <span className="text-sm font-medium text-purple-700">{name} - 财务指标</span>
       </div>
@@ -757,7 +757,7 @@ function AuditTable({ items, name }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-amber-50 border-b border-amber-100">
         <span className="text-sm font-medium text-amber-700">{name} - 审计意见</span>
       </div>
@@ -778,7 +778,7 @@ function AuditTable({ items, name }) {
                 <td className="px-3 py-2 text-gray-700 font-medium">{item.end_date}</td>
                 <td className="px-3 py-2 text-gray-600">{item.ann_date}</td>
                 <td className="px-3 py-2">
-                  <span className={`px-2 py-0.5 rounded text-xs ${getResultStyle(item.audit_result)}`}>{item.audit_result}</span>
+                  <span className={`px-2 py-1 rounded text-xs ${getResultStyle(item.audit_result)}`}>{item.audit_result}</span>
                 </td>
                 <td className="px-3 py-2 text-gray-600 max-w-[200px] truncate">{item.audit_agency}</td>
                 <td className="px-3 py-2 text-gray-600">{item.audit_sign}</td>
@@ -793,7 +793,7 @@ function AuditTable({ items, name }) {
 
 function MainbzTable({ items, name }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-4 py-2 bg-teal-50 border-b border-teal-100">
         <span className="text-sm font-medium text-teal-700">{name} - 主营业务构成</span>
       </div>
@@ -864,8 +864,8 @@ export default function BroadcastPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#513CC8' }}>
-            <Radio size={18} className="text-white" />
+          <div className="size-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgb(var(--primary))' }}>
+            <Radio size={16} className="text-on-color" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-gray-800">股市播报</h1>
@@ -876,14 +876,14 @@ export default function BroadcastPage() {
         {/* Tab Switch */}
         <div className="flex bg-gray-100 rounded-lg p-1 [&>button]:flex-1 sm:[&>button]:flex-none [&>button]:justify-center [&>button]:whitespace-nowrap">
           <button onClick={() => setActiveTab('market')}
-            className={`px-4 py-1.5 md:py-2 rounded-md text-sm font-medium transition-all flex items-center gap-2
-              ${activeTab === 'market' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-            <TrendingUp size={14} /> 市场播报
+            className={`px-4 py-2 md:py-2 rounded-md text-sm font-medium transition-all flex items-center gap-2
+              ${activeTab === 'market' ? 'bg-card text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
+            <TrendingUp size={16} /> 市场播报
           </button>
           <button onClick={() => setActiveTab('finance')}
-            className={`px-4 py-1.5 md:py-2 rounded-md text-sm font-medium transition-all flex items-center gap-2
-              ${activeTab === 'finance' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-            <DollarSign size={14} /> 财务播报
+            className={`px-4 py-2 md:py-2 rounded-md text-sm font-medium transition-all flex items-center gap-2
+              ${activeTab === 'finance' ? 'bg-card text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
+            <DollarSign size={16} /> 财务播报
           </button>
         </div>
       </div>

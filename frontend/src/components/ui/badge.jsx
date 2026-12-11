@@ -2,19 +2,20 @@ import * as React from 'react'
 import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
+// 高 24、圆角 4、1px 同色淡边框；颜色全部来自主题变量
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 transition-colors',
+  'inline-flex h-6 items-center gap-1 rounded-sm border px-2 text-xs font-medium transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary/10 text-primary',
+        default: 'border-primary/20 bg-primary/10 text-primary',
         solid: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'text-foreground',
-        up: 'border-transparent bg-up/10 text-up',
-        down: 'border-transparent bg-down/10 text-down',
-        warn: 'border-transparent bg-warn/15 text-amber-700',
-        destructive: 'border-transparent bg-destructive/10 text-destructive',
+        secondary: 'border-border bg-secondary text-secondary-foreground',
+        outline: 'border-border text-foreground',
+        up: 'border-up/20 bg-up/10 text-up',
+        down: 'border-down/20 bg-down/10 text-down',
+        warn: 'border-warn/20 bg-warn/10 text-warn',
+        destructive: 'border-destructive/20 bg-destructive/10 text-destructive',
       },
     },
     defaultVariants: { variant: 'default' },

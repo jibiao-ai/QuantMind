@@ -38,15 +38,15 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">用户管理</h1>
+          <h1 className="text-2xl font-bold text-primary">用户管理</h1>
           <p className="text-xs text-gray-400 mt-1">管理平台用户和角色权限</p>
         </div>
         <button onClick={() => { setForm({ username: '', password: '', display_name: '', email: '', role: 'user', is_active: true }); setEditing(null); setShowForm(true) }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-white font-medium shadow-md"
-          style={{ background: '#513CC8', boxShadow: '0 2px 8px rgba(81,60,200,0.3)' }}>
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-on-color font-medium"
+          style={{ background: 'rgb(var(--primary))' }}>
           <Plus size={16}/> 新建用户
         </button>
       </div>
@@ -68,34 +68,34 @@ export default function UsersPage() {
               <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs text-white font-bold"
-                      style={{ background: '#513CC8' }}>
+                    <div className="size-8 rounded-md flex items-center justify-center text-xs text-on-color font-bold"
+                      style={{ background: 'rgb(var(--primary))' }}>
                       {u.display_name?.[0] || u.username?.[0]}
                     </div>
                     <div>
                       <p className="text-gray-900 font-medium">{u.display_name || u.username}</p>
-                      <p className="text-[10px] text-gray-400">@{u.username}</p>
+                      <p className="text-xs text-gray-400">@{u.username}</p>
                     </div>
                   </div>
                 </td>
                 <td className="p-3 text-gray-500 hidden sm:table-cell">{u.email || '-'}</td>
                 <td className="p-2 md:p-3 text-center whitespace-nowrap">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${u.role === 'admin' ? 'text-primary' : 'text-blue-600'}`}
-                    style={u.role === 'admin' ? { background: '#F0EDFA' } : { background: '#EFF6FF' }}>
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${u.role === 'admin' ? 'text-primary' : 'text-blue-600'}`}
+                    style={u.role === 'admin' ? { background: 'rgb(var(--brand-50))' } : { background: 'rgb(var(--blue-50))' }}>
                     {u.role === 'admin' ? '管理员' : '用户'}
                   </span>
                 </td>
                 <td className="p-2 md:p-3 text-center whitespace-nowrap">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${u.is_active ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${u.is_active ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>
                     {u.is_active ? '正常' : '禁用'}
                   </span>
                 </td>
                 <td className="p-2 md:p-3 text-right">
                   <div className="flex justify-end gap-1">
                     <button onClick={() => { setForm(u); setEditing(u.id); setShowForm(true) }}
-                      className="p-1.5 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={14}/></button>
+                      className="p-2 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={16}/></button>
                     <button onClick={() => handleDelete(u.id)}
-                      className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={14}/></button>
+                      className="p-2 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={16}/></button>
                   </div>
                 </td>
               </tr>
@@ -106,11 +106,11 @@ export default function UsersPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md border border-gray-200 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+          <div className="bg-card rounded-2xl p-6 w-full max-w-md border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">{editing ? '编辑用户' : '新建用户'}</h3>
-              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X size={20}/></button>
+              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button>
             </div>
             <div className="space-y-3">
               <div>
@@ -146,7 +146,7 @@ export default function UsersPage() {
                   <label className="text-xs text-gray-500">账户状态</label>
                   <button type="button" onClick={() => setForm({...form, is_active: !form.is_active})}
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${form.is_active ? 'bg-green-500' : 'bg-gray-300'}`}>
-                    <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform ${form.is_active ? 'translate-x-4' : 'translate-x-0.5'}`}/>
+                    <span className={`inline-block size-4 rounded-md bg-card transition-transform ${form.is_active ? 'translate-x-4' : 'translate-x-0.5'}`}/>
                   </button>
                   <span className={`text-xs font-medium ${form.is_active ? 'text-green-600' : 'text-red-500'}`}>
                     {form.is_active ? '正常' : '禁用'}
@@ -155,7 +155,7 @@ export default function UsersPage() {
               )}
               <div className="flex justify-end gap-3 pt-2">
                 <button onClick={() => setShowForm(false)} className="px-4 py-2 rounded-xl text-sm text-gray-500 bg-gray-50 border border-gray-200">取消</button>
-                <button onClick={handleSave} className="px-4 py-2 rounded-xl text-sm text-white font-medium" style={{ background: '#513CC8' }}>保存</button>
+                <button onClick={handleSave} className="px-4 py-2 rounded-xl text-sm text-on-color font-medium" style={{ background: 'rgb(var(--primary))' }}>保存</button>
               </div>
             </div>
           </div>

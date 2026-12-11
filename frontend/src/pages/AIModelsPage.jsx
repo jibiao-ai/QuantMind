@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { a } from '../lib/colors'
 import { listAIProviders, updateAIProvider, testAIProvider, createAIProvider } from '../services/api'
 import { Database, Check, X, Loader2, Eye, EyeOff, Plus, TestTube } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -57,18 +58,18 @@ export default function AIModelsPage() {
     setProviders(prev => prev.map(p => p.id === id ? { ...p, [field]: value } : p))
   }
 
-  const CATEGORY_COLORS = { llm: '#513CC8', finance: '#F59E0B' }
+  const CATEGORY_COLORS = { llm: 'rgb(var(--primary))', finance: 'rgb(var(--amber-500))' }
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">AI模型管理</h1>
+          <h1 className="text-2xl font-bold text-primary">AI模型管理</h1>
           <p className="text-xs text-gray-400 mt-1">页面化配置国内外多家模型厂商API · 所有参数在页面填写</p>
         </div>
         <button onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-white font-medium shadow-md"
-          style={{ background: '#513CC8', boxShadow: '0 2px 8px rgba(81,60,200,0.3)' }}>
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-on-color font-medium"
+          style={{ background: 'rgb(var(--primary))' }}>
           <Plus size={16} /> 添加提供商
         </button>
       </div>
@@ -78,32 +79,32 @@ export default function AIModelsPage() {
           <div key={p.id} className={`glass-card p-4 ${p.is_default ? 'ring-2 ring-primary/30' : ''}`}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" 
-                  style={{ background: `${CATEGORY_COLORS[p.category] || '#513CC8'}10` }}>
-                  <Database size={16} style={{ color: CATEGORY_COLORS[p.category] || '#513CC8' }} />
+                <div className="size-8 rounded-lg flex items-center justify-center" 
+                  style={{ background: a(CATEGORY_COLORS[p.category] || 'rgb(var(--primary))', 0.06) }}>
+                  <Database size={16} style={{ color: CATEGORY_COLORS[p.category] || 'rgb(var(--primary))' }} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-gray-900">{p.label}</h3>
-                    {p.is_default && <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: '#F0EDFA', color: '#513CC8' }}>默认</span>}
-                    <span className="px-1.5 py-0.5 rounded text-[10px]" 
-                      style={{ background: `${CATEGORY_COLORS[p.category]}10`, color: CATEGORY_COLORS[p.category] }}>
+                    {p.is_default && <span className="px-2 py-1 rounded text-xs font-medium" style={{ background: 'rgb(var(--brand-50))', color: 'rgb(var(--primary))' }}>默认</span>}
+                    <span className="px-2 py-1 rounded text-xs" 
+                      style={{ background: a(CATEGORY_COLORS[p.category], 0.06), color: CATEGORY_COLORS[p.category] }}>
                       {p.category === 'finance' ? '金融API' : 'LLM'}
                     </span>
                   </div>
-                  <p className="text-[10px] text-gray-400">{p.name}</p>
+                  <p className="text-xs text-gray-400">{p.name}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => handleTest(p.id)} disabled={testing === p.id}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition"
-                  style={{ background: '#F0EDFA', color: '#513CC8' }}>
-                  {testing === p.id ? <Loader2 size={12} className="animate-spin" /> : <TestTube size={12} />}
+                  className="flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium transition"
+                  style={{ background: 'rgb(var(--brand-50))', color: 'rgb(var(--primary))' }}>
+                  {testing === p.id ? <Loader2 size={16} className="animate-spin" /> : <TestTube size={16} />}
                   测试连接
                 </button>
                 {!p.is_default && (
                   <button onClick={() => handleSetDefault(p)}
-                    className="px-3 py-1.5 rounded-lg text-xs text-gray-500 bg-gray-50 hover:bg-gray-100 border border-gray-200 transition">
+                    className="px-3 py-2 rounded-lg text-xs text-gray-500 bg-gray-50 hover:bg-gray-100 border border-gray-200 transition">
                     设为默认
                   </button>
                 )}
@@ -112,37 +113,37 @@ export default function AIModelsPage() {
                     updateField(p.id, 'is_enabled', e.target.checked)
                     handleUpdate({ ...p, is_enabled: e.target.checked })
                   }} className="sr-only peer" />
-                  <div className="w-9 h-5 bg-gray-200 peer-checked:bg-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm"></div>
+                  <div className="w-9 h-5 bg-gray-200 peer-checked:bg-primary rounded-md peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-1 after:left-1 after:bg-card after:rounded-md after:size-4 after:transition-all"></div>
                 </label>
               </div>
             </div>
             
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-[10px] text-gray-400 mb-1 block">Base URL</label>
+                <label className="text-xs text-gray-400 mb-1 block">Base URL</label>
                 <input value={p.base_url} onChange={e => updateField(p.id, 'base_url', e.target.value)}
                   onBlur={() => handleUpdate(p)}
-                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
               </div>
               <div>
-                <label className="text-[10px] text-gray-400 mb-1 block">API Key</label>
+                <label className="text-xs text-gray-400 mb-1 block">API Key</label>
                 <div className="relative">
                   <input type={showKeys[p.id] ? 'text' : 'password'} value={p.api_key} 
                     onChange={e => updateField(p.id, 'api_key', e.target.value)}
                     onBlur={() => handleUpdate(p)}
                     placeholder="在此填写API密钥"
-                    className="w-full px-2.5 py-1.5 pr-8 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
+                    className="w-full px-3 py-2 pr-8 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
                   <button onClick={() => setShowKeys({...showKeys, [p.id]: !showKeys[p.id]})}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                    {showKeys[p.id] ? <EyeOff size={12}/> : <Eye size={12}/>}
+                    {showKeys[p.id] ? <EyeOff size={16}/> : <Eye size={16}/>}
                   </button>
                 </div>
               </div>
               <div>
-                <label className="text-[10px] text-gray-400 mb-1 block">模型</label>
+                <label className="text-xs text-gray-400 mb-1 block">模型</label>
                 <input value={p.model} onChange={e => updateField(p.id, 'model', e.target.value)}
                   onBlur={() => handleUpdate(p)}
-                  className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:border-primary focus:outline-none" />
               </div>
             </div>
           </div>
@@ -150,11 +151,11 @@ export default function AIModelsPage() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-lg border border-gray-200 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+          <div className="bg-card rounded-2xl p-6 w-full max-w-lg border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">添加AI模型提供商</h3>
-              <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-gray-600"><X size={20}/></button>
+              <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button>
             </div>
             <div className="space-y-3">
               {[
@@ -181,8 +182,8 @@ export default function AIModelsPage() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button onClick={() => setShowAdd(false)} className="px-4 py-2 rounded-xl text-sm text-gray-500 bg-gray-50 border border-gray-200">取消</button>
-                <button onClick={handleAddProvider} className="px-4 py-2 rounded-xl text-sm text-white font-medium"
-                  style={{ background: '#513CC8' }}>保存</button>
+                <button onClick={handleAddProvider} className="px-4 py-2 rounded-xl text-sm text-on-color font-medium"
+                  style={{ background: 'rgb(var(--primary))' }}>保存</button>
               </div>
             </div>
           </div>

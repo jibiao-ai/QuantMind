@@ -73,10 +73,9 @@ export default function TodayPicksPopup() {
   if (!visible && dismissed) {
     return (
       <button onClick={handleReopen}
-        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full shadow-xl flex items-center justify-center text-white animate-bounce hover:scale-110 transition-transform"
-        style={{ background: 'linear-gradient(135deg, #F59E0B, #EF4444)', boxShadow: '0 4px 20px rgba(245,158,11,0.4)' }}
+        className="fixed bottom-6 right-6 z-50 flex size-12 items-center justify-center rounded-xl border border-warn/30 bg-warn text-on-color transition-colors hover:bg-warn/90"
         title="查看今日推荐">
-        <Megaphone size={20} />
+        <Megaphone size={24} />
       </button>
     )
   }
@@ -87,24 +86,17 @@ export default function TodayPicksPopup() {
     <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
       <div className="pointer-events-auto mx-auto max-w-4xl px-4 pb-4">
         {/* Main popup card */}
-        <div className="rounded-2xl shadow-2xl overflow-hidden border border-white/20"
-          style={{
-            background: 'linear-gradient(135deg, rgba(30,20,60,0.97), rgba(60,30,80,0.97))',
-            backdropFilter: 'blur(20px)',
-            boxShadow: '0 -4px 40px rgba(81,60,200,0.3), 0 4px 20px rgba(0,0,0,0.3)'
-          }}>
+        <div className="overflow-hidden rounded-2xl border border-border-strong bg-popover text-popover-foreground">
 
           {/* Header */}
-          <div className="px-4 py-2.5 flex items-center justify-between"
-            style={{ background: 'linear-gradient(90deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1), rgba(81,60,200,0.1))' }}>
+          <div className="flex items-center justify-between border-b bg-warn/10 px-4 py-3">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, #F59E0B, #EF4444)' }}>
-                <Megaphone size={14} className="text-white" />
+              <div className="flex size-8 items-center justify-center rounded-md bg-warn text-on-color">
+                <Megaphone size={16} />
               </div>
               <div>
-                <span className="text-sm font-bold text-white flex items-center gap-1.5">
-                  <Sparkles size={12} className="text-yellow-400" />
+                <span className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <Sparkles size={16} className="text-warn" />
                   今日推荐 · {picks.length} 只精选
                 </span>
               </div>
@@ -113,16 +105,16 @@ export default function TodayPicksPopup() {
                 <div className="flex items-center gap-1 ml-3">
                   {picks.map((_, i) => (
                     <button key={i} onClick={() => setCurrentIdx(i)}
-                      className={`w-1.5 h-1.5 rounded-full transition-all ${
-                        i === currentIdx ? 'w-4 bg-yellow-400' : 'bg-white/30 hover:bg-white/50'
+                      className={`size-2 rounded-full transition-all ${
+                        i === currentIdx ? 'w-4 bg-warn' : 'bg-muted-foreground/40 hover:bg-muted-foreground/60'
                       }`} />
                   ))}
                 </div>
               )}
             </div>
             <button onClick={handleDismiss}
-              className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition">
-              <X size={14} />
+              className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              <X size={16} />
             </button>
           </div>
 
@@ -136,34 +128,33 @@ export default function TodayPicksPopup() {
                 style={{ display: idx === currentIdx ? 'block' : 'none' }}>
 
                 {/* Stock name row */}
-                <div className="flex items-center gap-3 mb-2.5">
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm"
-                    style={{ background: 'linear-gradient(135deg, #513CC8, #7C3AED)' }}>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="flex size-10 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
                     {pick.name?.[0] || 'S'}
                   </div>
                   <div className="flex-1">
-                    <h4 className="text-base font-bold text-white">{pick.name}
-                      <span className="text-xs text-white/40 font-normal ml-2">{pick.code}</span>
+                    <h4 className="text-base font-bold text-foreground">{pick.name}
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">{pick.code}</span>
                     </h4>
                   </div>
-                  <div className="text-[10px] text-white/30">{pick.pick_date}</div>
+                  <div className="text-xs text-muted-foreground">{pick.pick_date}</div>
                 </div>
 
                 {/* Price ranges */}
-                <div className="grid grid-cols-2 gap-3 mb-2.5">
-                  <div className="rounded-xl p-2.5" style={{ background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.2)' }}>
-                    <div className="flex items-center gap-1 text-[10px] text-blue-400 font-medium mb-0.5">
-                      <Eye size={10} /> 建议关注区间
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3">
+                    <div className="mb-1 flex items-center gap-2 text-xs font-medium text-blue-500">
+                      <Eye size={16} /> 建议关注区间
                     </div>
-                    <p className="text-sm font-bold text-blue-300">
+                    <p className="text-sm font-bold text-blue-700">
                       {pick.attention_low > 0 ? `${pick.attention_low.toFixed(2)} ~ ${pick.attention_high.toFixed(2)}` : '---'}
                     </p>
                   </div>
-                  <div className="rounded-xl p-2.5" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                    <div className="flex items-center gap-1 text-[10px] text-red-400 font-medium mb-0.5">
-                      <Target size={10} /> 目标区间
+                  <div className="rounded-lg border border-up/20 bg-up/10 p-3">
+                    <div className="mb-1 flex items-center gap-2 text-xs font-medium text-up">
+                      <Target size={16} /> 目标区间
                     </div>
-                    <p className="text-sm font-bold text-red-300">
+                    <p className="text-sm font-bold text-red-700">
                       {pick.target_low > 0 ? `${pick.target_low.toFixed(2)} ~ ${pick.target_high.toFixed(2)}` : '---'}
                     </p>
                   </div>
@@ -171,9 +162,9 @@ export default function TodayPicksPopup() {
 
                 {/* Reason */}
                 {pick.reason && (
-                  <div className="rounded-xl px-3 py-2" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                    <p className="text-[11px] text-white/70 leading-relaxed">
-                      <TrendingUp size={10} className="inline text-yellow-400 mr-1" />
+                  <div className="rounded-lg border bg-secondary px-3 py-2">
+                    <p className="flex items-start gap-2 text-xs leading-4 text-muted-foreground">
+                      <span className="icon-lead lh-12"><TrendingUp size={16} className="text-warn" /></span>
                       {pick.reason}
                     </p>
                   </div>
@@ -184,8 +175,8 @@ export default function TodayPicksPopup() {
 
           {/* Footer with navigation hint */}
           {picks.length > 1 && (
-            <div className="px-4 py-1.5 text-center border-t border-white/5">
-              <span className="text-[9px] text-white/25">
+            <div className="border-t border-border px-4 py-2 text-center">
+              <span className="text-xs text-muted-foreground">
                 自动轮播 · 点击圆点切换 · {currentIdx + 1}/{picks.length}
               </span>
             </div>

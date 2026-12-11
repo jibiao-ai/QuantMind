@@ -4,7 +4,7 @@ import { Shield, Filter, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const MODULE_OPTIONS = ['', 'login', 'agent', 'market', 'strategy', 'data', 'admin', 'audit', 'other']
 const MODULE_LABELS = { login: '登录', agent: '智能体', market: '行情', strategy: '策略', data: '数据', admin: '管理', audit: '审计', other: '其他' }
-const MODULE_COLORS = { login: '#3B82F6', agent: '#513CC8', market: '#EF4444', strategy: '#F59E0B', data: '#22C55E', admin: '#EC4899', audit: '#06B6D4', other: '#6B7280' }
+const MODULE_COLORS = { login: 'rgb(var(--blue-500))', agent: 'rgb(var(--primary))', market: 'rgb(var(--red-500))', strategy: 'rgb(var(--amber-500))', data: 'rgb(var(--green-500))', admin: 'rgb(var(--pink-500))', audit: 'rgb(var(--cyan-500))', other: 'rgb(var(--gray-500))' }
 
 export default function AuditLogPage() {
   const [logs, setLogs] = useState([])
@@ -28,18 +28,18 @@ export default function AuditLogPage() {
   const totalPages = Math.ceil(total / 20)
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">审计日志</h1>
+          <h1 className="text-2xl font-bold text-primary">审计日志</h1>
           <p className="text-xs text-gray-400 mt-1">用户登录 · 智能体调用 · 数据访问 · 策略执行 · 全链路审计</p>
         </div>
         <div className="flex items-center gap-3">
           <input value={username} onChange={e => { setUsername(e.target.value); setPage(1) }}
             placeholder="搜索用户名"
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none w-40" />
+            className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none w-40" />
           <select value={module} onChange={e => { setModule(e.target.value); setPage(1) }}
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
+            className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
             <option value="">全部模块</option>
             {MODULE_OPTIONS.filter(m => m).map(m => (
               <option key={m} value={m}>{MODULE_LABELS[m] || m}</option>
@@ -71,8 +71,8 @@ export default function AuditLogPage() {
                 </td>
                 <td className="p-3 text-gray-800 text-xs font-medium">{log.username || '-'}</td>
                 <td className="p-3 text-center">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-medium"
-                    style={{ background: `${MODULE_COLORS[log.module] || '#6B7280'}10`, color: MODULE_COLORS[log.module] || '#6B7280' }}>
+                  <span className="px-2 py-1 rounded text-xs font-medium"
+                    style={{ background: a(MODULE_COLORS[log.module] || 'rgb(var(--gray-500))', 0.06), color: MODULE_COLORS[log.module] || 'rgb(var(--gray-500))' }}>
                     {MODULE_LABELS[log.module] || log.module}
                   </span>
                 </td>
@@ -80,7 +80,7 @@ export default function AuditLogPage() {
                 <td className="p-3 text-xs text-gray-500 max-w-[120px] truncate">{log.target}</td>
                 <td className="p-3 text-xs text-gray-400 max-w-[200px] truncate">{log.detail}</td>
                 <td className="p-3 text-center">
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${log.status === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${log.status === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'}`}>
                     {log.status === 'success' ? '成功' : '失败'}
                   </span>
                 </td>
@@ -99,13 +99,13 @@ export default function AuditLogPage() {
         <p className="text-xs text-gray-400">共 {total} 条记录</p>
         <div className="flex items-center gap-2">
           <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1}
-            className="p-2 rounded-lg text-gray-400 hover:text-gray-700 bg-white border border-gray-200 disabled:opacity-30">
-            <ChevronLeft size={14} />
+            className="p-2 rounded-lg text-gray-400 hover:text-gray-700 bg-card border border-gray-200 disabled:opacity-30">
+            <ChevronLeft size={16} />
           </button>
           <span className="text-xs text-gray-500">第 {page} / {totalPages || 1} 页</span>
           <button onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
-            className="p-2 rounded-lg text-gray-400 hover:text-gray-700 bg-white border border-gray-200 disabled:opacity-30">
-            <ChevronRight size={14} />
+            className="p-2 rounded-lg text-gray-400 hover:text-gray-700 bg-card border border-gray-200 disabled:opacity-30">
+            <ChevronRight size={16} />
           </button>
         </div>
       </div>

@@ -50,15 +50,15 @@ export default function AgentsPage() {
   const TYPE_LABELS = { smart_ask: '智能问股', smart_diagnose: '智能诊股', main_flow: '主力动向', quant_expert: '量化专家', custom: '自定义' }
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">智能体管理</h1>
+          <h1 className="text-2xl font-bold text-primary">智能体管理</h1>
           <p className="text-xs text-gray-400 mt-1">Hermes Agent · 管理AI智能体配置和技能绑定</p>
         </div>
         <button onClick={() => { setForm({ name: '', description: '', system_prompt: '', model: 'deepseek-chat', temperature: 0.3, max_tokens: 4096, agent_type: 'custom', icon: 'Bot' }); setEditing(null); setShowForm(true) }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-white font-medium shadow-md"
-          style={{ background: '#513CC8', boxShadow: '0 2px 8px rgba(81,60,200,0.3)' }}>
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-on-color font-medium"
+          style={{ background: 'rgb(var(--primary))' }}>
           <Plus size={16} /> 新建智能体
         </button>
       </div>
@@ -68,21 +68,21 @@ export default function AgentsPage() {
           <div key={agent.id} className="glass-card p-4">
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#F0EDFA' }}>
-                  <Bot size={20} style={{ color: '#513CC8' }} />
+                <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: 'rgb(var(--brand-50))' }}>
+                  <Bot size={24} style={{ color: 'rgb(var(--primary))' }} />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{agent.name}</h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-gray-50 text-gray-500 border border-gray-100">{TYPE_LABELS[agent.agent_type] || agent.agent_type}</span>
+                  <span className="text-xs px-2 py-1 rounded bg-gray-50 text-gray-500 border border-gray-100">{TYPE_LABELS[agent.agent_type] || agent.agent_type}</span>
                 </div>
               </div>
               <div className="flex gap-1">
-                <button onClick={() => handleEdit(agent)} className="p-1.5 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={14}/></button>
-                <button onClick={() => handleDelete(agent.id)} className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={14}/></button>
+                <button onClick={() => handleEdit(agent)} className="p-2 rounded text-gray-400 hover:text-primary hover:bg-accent"><Edit3 size={16}/></button>
+                <button onClick={() => handleDelete(agent.id)} className="p-2 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={16}/></button>
               </div>
             </div>
             <p className="text-xs text-gray-500 mb-3 line-clamp-2">{agent.description}</p>
-            <div className="flex items-center gap-2 text-[10px] text-gray-400">
+            <div className="flex items-center gap-2 text-xs text-gray-400">
               <span>模型: {agent.model}</span>
               <span>·</span>
               <span>温度: {agent.temperature}</span>
@@ -99,19 +99,19 @@ export default function AgentsPage() {
           {skills.map(skill => (
             <div key={skill.id} className="glass-card p-3">
               <h4 className="text-xs font-medium text-gray-900 mb-1">{skill.name}</h4>
-              <p className="text-[10px] text-gray-400 line-clamp-2">{skill.description}</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded mt-1 inline-block" style={{ background: '#F0EDFA', color: '#513CC8' }}>{skill.type}</span>
+              <p className="text-xs text-gray-400 line-clamp-2">{skill.description}</p>
+              <span className="text-xs px-2 py-1 rounded mt-1 inline-block" style={{ background: 'rgb(var(--brand-50))', color: 'rgb(var(--primary))' }}>{skill.type}</span>
             </div>
           ))}
         </div>
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto border border-gray-200 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+          <div className="bg-card rounded-2xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">{editing ? '编辑智能体' : '新建智能体'}</h3>
-              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X size={20}/></button>
+              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button>
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -147,7 +147,7 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">温度 ({form.temperature})</label>
                   <input type="range" min="0" max="1" step="0.1" value={form.temperature} onChange={e => setForm({...form, temperature: parseFloat(e.target.value)})}
-                    className="w-full accent-[#513CC8]" />
+                    className="w-full accent-[rgb(var(--primary))]" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">Max Tokens</label>
@@ -157,9 +157,9 @@ export default function AgentsPage() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button onClick={() => setShowForm(false)} className="px-4 py-2 rounded-xl text-sm text-gray-500 hover:text-gray-700 bg-gray-50 border border-gray-200">取消</button>
-                <button onClick={handleSave} className="px-4 py-2 rounded-xl text-sm text-white flex items-center gap-2 font-medium"
-                  style={{ background: '#513CC8' }}>
-                  <Save size={14} /> 保存
+                <button onClick={handleSave} className="px-4 py-2 rounded-xl text-sm text-on-color flex items-center gap-2 font-medium"
+                  style={{ background: 'rgb(var(--primary))' }}>
+                  <Save size={16} /> 保存
                 </button>
               </div>
             </div>

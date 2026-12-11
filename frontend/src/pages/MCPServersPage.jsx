@@ -15,10 +15,10 @@ const errMsg = (e, d) => e?.response?.data?.message || e?.message || d
 
 function StatusBadge({ status }) {
   if (status === 'online')
-    return <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-600"><CheckCircle2 size={12} />在线</span>
+    return <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-sm bg-green-50 text-green-600"><CheckCircle2 size={16} />在线</span>
   if (status === 'offline')
-    return <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500"><XCircle size={12} />离线</span>
-  return <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500"><HelpCircle size={12} />未检测</span>
+    return <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-sm bg-red-50 text-red-500"><XCircle size={16} />离线</span>
+  return <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-sm bg-gray-100 text-gray-500"><HelpCircle size={16} />未检测</span>
 }
 
 // 根据 JSON Schema 生成默认参数，便于调试台一键试跑
@@ -79,12 +79,12 @@ function ServerForm({ initial, onClose, onSaved }) {
 
   const input = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none'
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()}
-        className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+        className="bg-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-gray-900">{editing ? '编辑 MCP 服务' : '添加 MCP 服务'}</h3>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={16} /></button>
         </div>
         <div className="space-y-3">
           <div>
@@ -117,7 +117,7 @@ function ServerForm({ initial, onClose, onSaved }) {
         </div>
         <div className="flex justify-end gap-2 mt-5">
           <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg bg-gray-100 text-gray-600">取消</button>
-          <button type="submit" disabled={saving} className="px-4 py-2 text-sm rounded-lg text-white disabled:opacity-50" style={{ background: '#513CC8' }}>
+          <button type="submit" disabled={saving} className="px-4 py-2 text-sm rounded-lg text-on-color disabled:opacity-50" style={{ background: 'rgb(var(--primary))' }}>
             {saving ? '保存中...' : '保存'}
           </button>
         </div>
@@ -152,30 +152,30 @@ function Console({ server, tools }) {
   const isTrade = server.category === 'trade'
   return (
     <div className="mt-3 border border-gray-200 rounded-xl p-4 bg-gray-50/50">
-      <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-3"><Terminal size={15} />调试台</div>
+      <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-3"><Terminal size={16} />调试台</div>
       {isTrade && (
-        <div className="flex items-start gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-3">
-          <ShieldAlert size={14} className="mt-0.5 flex-shrink-0" />
+        <div className="flex items-start gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
+          <ShieldAlert size={16} className="mt-1 flex-shrink-0" />
           交易类服务：下单类工具会产生真实委托。请确认当前为模拟盘环境，并核对参数后再执行。
         </div>
       )}
       <select value={tool} onChange={e => setTool(e.target.value)}
-        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm mb-2">
+        className="w-full px-3 py-2 bg-card border border-gray-200 rounded-lg text-sm mb-2">
         {tools.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
       </select>
       {current?.description && <p className="text-xs text-gray-500 mb-2 line-clamp-3">{current.description}</p>}
       <textarea value={argText} onChange={e => setArgText(e.target.value)} rows={6}
-        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-mono focus:border-primary focus:outline-none" />
+        className="w-full px-3 py-2 bg-card border border-gray-200 rounded-lg text-xs font-mono focus:border-primary focus:outline-none" />
       <button onClick={run} disabled={running || !tool}
-        className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg text-white disabled:opacity-50" style={{ background: '#513CC8' }}>
-        <Play size={14} />{running ? '调用中...' : '执行'}
+        className="mt-2 inline-flex items-center gap-2 px-4 py-2 text-sm rounded-lg text-on-color disabled:opacity-50" style={{ background: 'rgb(var(--primary))' }}>
+        <Play size={16} />{running ? '调用中...' : '执行'}
       </button>
       {result && (
         <div className="mt-3">
           <div className={`text-xs mb-1 ${result.ok ? 'text-green-600' : 'text-red-500'}`}>
             {result.ok ? '成功' : '失败'}{result.ms != null && ` · ${result.ms} ms`}
           </div>
-          <pre className="bg-white border border-gray-200 rounded-lg p-3 text-xs overflow-auto max-h-80 whitespace-pre-wrap break-all">
+          <pre className="bg-card border border-gray-200 rounded-lg p-3 text-xs overflow-auto max-h-80 whitespace-pre-wrap break-all">
             {typeof result.body === 'string' ? result.body : JSON.stringify(result.body, null, 2)}
           </pre>
         </div>
@@ -242,14 +242,14 @@ export default function MCPServersPage() {
     <div className="p-4 md:p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><Plug size={20} style={{ color: '#513CC8' }} />MCP 数据源</h2>
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><Plug size={24} style={{ color: 'rgb(var(--primary))' }} />MCP 数据源</h2>
           <p className="text-xs text-gray-400 mt-1">接入开源社区 MCP 服务（Streamable HTTP）。行情类服务会被后端 /api/mcp/market/* 统一使用。</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => { setLoading(true); load() }} className="p-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><RefreshCw size={16} /></button>
           {isAdmin && (
-            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-white" style={{ background: '#513CC8' }}>
-              <Plus size={15} />添加
+            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-on-color" style={{ background: 'rgb(var(--primary))' }}>
+              <Plus size={16} />添加
             </button>
           )}
         </div>
@@ -258,19 +258,19 @@ export default function MCPServersPage() {
       {loading ? <div className="text-center text-gray-400 py-16">加载中...</div> : (
         <div className="space-y-3">
           {servers.map(s => (
-            <div key={s.id} className="bg-white border border-gray-200 rounded-xl p-4">
+            <div key={s.id} className="bg-card border border-gray-200 rounded-xl p-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 w-full">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-gray-900">{s.name}</span>
                     <StatusBadge status={s.status} />
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent text-primary">{CATEGORY[s.category] || s.category}</span>
-                    {s.builtin && <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">内置</span>}
-                    {!s.enabled && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">已停用</span>}
+                    <span className="text-xs px-2 py-1 rounded bg-accent text-primary">{CATEGORY[s.category] || s.category}</span>
+                    {s.builtin && <span className="text-xs px-2 py-1 rounded bg-blue-50 text-blue-600">内置</span>}
+                    {!s.enabled && <span className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-500">已停用</span>}
                   </div>
                   <p className="text-xs text-gray-500 mt-1">{s.description}</p>
                   <p className="text-xs text-gray-400 mt-1 font-mono break-all">{s.url}</p>
-                  {s.status === 'online' && <p className="text-xs text-gray-400 mt-0.5">{s.server_info} · {s.tool_count} 个工具</p>}
+                  {s.status === 'online' && <p className="text-xs text-gray-400 mt-1">{s.server_info} · {s.tool_count} 个工具</p>}
                   {s.status === 'offline' && s.last_error && (() => {
                     // 需要 OAuth 授权的服务（如富途官方托管 MCP）：给出可操作的提示，而不是一串 401 JSON
                     const m = s.last_error.match(/"authorization_url":"([^"]+)"/)
@@ -285,21 +285,21 @@ export default function MCPServersPage() {
                         </div>
                       )
                     }
-                    return <p className="text-xs text-red-500 mt-0.5 break-all">{s.last_error}</p>
+                    return <p className="text-xs text-red-500 mt-1 break-all">{s.last_error}</p>
                   })()}
                 </div>
-                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                  <button onClick={() => test(s)} disabled={testing === s.id} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50">
-                    <RefreshCw size={13} className={testing === s.id ? 'animate-spin' : ''} />检测
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <button onClick={() => test(s)} disabled={testing === s.id} className="inline-flex items-center gap-1 px-3 py-2 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50">
+                    <RefreshCw size={16} className={testing === s.id ? 'animate-spin' : ''} />检测
                   </button>
-                  <button onClick={() => open(s, 'tools')} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><Wrench size={13} />工具</button>
+                  <button onClick={() => open(s, 'tools')} className="inline-flex items-center gap-1 px-3 py-2 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><Wrench size={16} />工具</button>
                   {isAdmin && <>
-                    <button onClick={() => open(s, 'console')} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><Terminal size={13} />调试</button>
-                    <button onClick={() => toggle(s)} className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200" title={s.enabled ? '停用' : '启用'}><Power size={14} /></button>
-                    <button onClick={() => setForm(s)} className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200" title="编辑"><Pencil size={14} /></button>
-                    {!s.builtin && <button onClick={() => remove(s)} className="p-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100" title="删除"><Trash2 size={14} /></button>}
+                    <button onClick={() => open(s, 'console')} className="inline-flex items-center gap-1 px-3 py-2 text-xs rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><Terminal size={16} />调试</button>
+                    <button onClick={() => toggle(s)} className="p-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200" title={s.enabled ? '停用' : '启用'}><Power size={16} /></button>
+                    <button onClick={() => setForm(s)} className="p-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200" title="编辑"><Pencil size={16} /></button>
+                    {!s.builtin && <button onClick={() => remove(s)} className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100" title="删除"><Trash2 size={16} /></button>}
                   </>}
-                  {s.homepage && <a href={s.homepage} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><ExternalLink size={14} /></a>}
+                  {s.homepage && <a href={s.homepage} target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200"><ExternalLink size={16} /></a>}
                 </div>
               </div>
 
@@ -307,10 +307,10 @@ export default function MCPServersPage() {
                 ? (tab === 'tools'
                   ? <div className="mt-3 grid gap-2 md:grid-cols-2">
                       {toolsMap[s.id].map(t => (
-                        <div key={t.name} className="border border-gray-100 rounded-lg p-2.5 bg-gray-50/60">
+                        <div key={t.name} className="border border-gray-100 rounded-lg p-3 bg-gray-50/60">
                           <div className="text-xs font-mono font-semibold text-primary">{t.name}</div>
-                          <div className="text-[11px] text-gray-500 mt-0.5 line-clamp-3">{t.description}</div>
-                          <div className="text-[10px] text-gray-400 mt-1 font-mono">{Object.keys(t.inputSchema?.properties || {}).join(', ')}</div>
+                          <div className="text-xs text-gray-500 mt-1 line-clamp-3">{t.description}</div>
+                          <div className="text-xs text-gray-400 mt-1 font-mono">{Object.keys(t.inputSchema?.properties || {}).join(', ')}</div>
                         </div>
                       ))}
                     </div>
@@ -326,16 +326,16 @@ export default function MCPServersPage() {
           <h3 className="text-sm font-semibold text-gray-700 mb-2">社区 MCP 目录</h3>
           <div className="grid gap-3 md:grid-cols-2">
             {addable.map(c => (
-              <div key={c.name} className="border border-dashed border-gray-300 rounded-xl p-4 bg-white">
+              <div key={c.name} className="border border-dashed border-gray-300 rounded-xl p-4 bg-card">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-900 text-sm">{c.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent text-primary">{CATEGORY[c.category]}</span>
-                  {c.needs_auth && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">需授权</span>}
+                  <span className="text-xs px-2 py-1 rounded bg-accent text-primary">{CATEGORY[c.category]}</span>
+                  {c.needs_auth && <span className="text-xs px-2 py-1 rounded bg-amber-50 text-amber-600">需授权</span>}
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{c.description}</p>
-                {c.note && <p className="text-[11px] text-gray-400 mt-1">{c.note}</p>}
+                {c.note && <p className="text-xs text-gray-400 mt-1">{c.note}</p>}
                 <button onClick={() => setForm({ name: c.name, url: c.url, category: c.category, description: c.description, homepage: c.homepage })}
-                  className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"><Plus size={12} />添加</button>
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"><Plus size={16} />添加</button>
               </div>
             ))}
           </div>

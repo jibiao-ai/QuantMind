@@ -164,8 +164,8 @@ export default function SettingsPage() {
     <div className="p-6 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#F0EDFA' }}>
-          <Settings size={20} style={{ color: '#513CC8' }} />
+        <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: 'rgb(var(--brand-50))' }}>
+          <Settings size={24} style={{ color: 'rgb(var(--primary))' }} />
         </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">系统设置</h1>
@@ -179,16 +179,16 @@ export default function SettingsPage() {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-medium transition ${
+            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-medium transition ${
               activeTab === tab.key
-                ? 'bg-white text-purple-700 shadow-sm'
+                ? 'bg-card text-purple-700'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             <tab.icon size={16} />
             {tab.label}
             {tab.configured && (
-              <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
+              <span className="size-2 rounded-full bg-green-500 shrink-0" />
             )}
           </button>
         ))}
@@ -201,19 +201,19 @@ export default function SettingsPage() {
           {isAIConfigured && !decisionEdited && (
             <div className="bg-green-50 rounded-xl border border-green-200 p-4">
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle size={18} className="text-green-600" />
+                <CheckCircle size={16} className="text-green-600" />
                 <span className="text-sm font-semibold text-green-800">AI决策模型已配置</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white rounded-lg p-3 border border-green-100">
+                <div className="bg-card rounded-lg p-3 border border-green-100">
                   <p className="text-xs text-gray-500 mb-1">API Base URL</p>
                   <p className="text-sm font-mono text-gray-900 truncate">{decisionSaved.base_url}</p>
                 </div>
-                <div className="bg-white rounded-lg p-3 border border-green-100">
+                <div className="bg-card rounded-lg p-3 border border-green-100">
                   <p className="text-xs text-gray-500 mb-1">模型名称</p>
                   <p className="text-sm font-mono text-gray-900">{decisionSaved.model || 'deepseek-chat'}</p>
                 </div>
-                <div className="bg-white rounded-lg p-3 border border-green-100">
+                <div className="bg-card rounded-lg p-3 border border-green-100">
                   <p className="text-xs text-gray-500 mb-1">API Key</p>
                   <p className="text-sm font-mono text-gray-900">{decisionSaved.api_key}</p>
                 </div>
@@ -222,16 +222,16 @@ export default function SettingsPage() {
           )}
 
           {/* DeepSeek / SiliconFlow Config */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-card rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Brain size={18} style={{ color: '#513CC8' }} />
+              <Brain size={16} style={{ color: 'rgb(var(--primary))' }} />
               <h2 className="text-base font-semibold text-gray-900">AI买卖决策模型</h2>
               {isAIConfigured && !decisionEdited && (
-                <span className="flex items-center gap-1 ml-2 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
-                  <CheckCircle size={12} /> 已配置
+                <span className="flex items-center gap-1 ml-2 text-xs px-2 py-1 rounded-sm bg-green-50 text-green-700 border border-green-200">
+                  <CheckCircle size={16} /> 已配置
                 </span>
               )}
-              <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+              <span className="ml-auto text-xs px-2 py-1 rounded-sm bg-purple-50 text-purple-700 border border-purple-200">
                 DeepSeek / 硅基流动
               </span>
             </div>
@@ -242,34 +242,34 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">API Base URL</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">API Base URL</label>
                   <input
                     value={decisionConfig.base_url}
                     onChange={e => { setDecisionConfig(p => ({...p, base_url: e.target.value})); setDecisionEdited(true) }}
                     placeholder="https://api.deepseek.com 或 https://api.siliconflow.cn"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">模型名称</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">模型名称</label>
                   <input
                     value={decisionConfig.model}
                     onChange={e => { setDecisionConfig(p => ({...p, model: e.target.value})); setDecisionEdited(true) }}
                     placeholder="deepseek-chat"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">API Key</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">API Key</label>
                 <div className="relative">
                   <input
                     type={showAIKey ? 'text' : 'password'}
                     value={decisionConfig.api_key}
                     onChange={e => { setDecisionConfig(p => ({...p, api_key: e.target.value})); setDecisionEdited(true) }}
                     placeholder="sk-..."
-                    className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-4 py-3 pr-10 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                   <button onClick={() => setShowAIKey(!showAIKey)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showAIKey ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -282,10 +282,10 @@ export default function SettingsPage() {
                   onClick={handleSaveDecisionAI}
                   disabled={aiSaving || !decisionEdited}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    decisionEdited ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    decisionEdited ? 'bg-purple-600 text-on-color hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  {aiSaving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
+                  {aiSaving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
                   保存配置
                 </button>
                 {decisionEdited && (
@@ -298,14 +298,14 @@ export default function SettingsPage() {
                 )}
                 {!decisionEdited && isAIConfigured && (
                   <span className="flex items-center gap-1 text-xs text-green-600">
-                    <CheckCircle size={14} /> 配置已生效
+                    <CheckCircle size={16} /> 配置已生效
                   </span>
                 )}
               </div>
 
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
                 <div className="flex items-start gap-2">
-                  <AlertCircle size={14} className="text-blue-500 mt-0.5 shrink-0" />
+                  <AlertCircle size={16} className="text-blue-500 mt-1 shrink-0" />
                   <div className="text-xs text-blue-700 space-y-1">
                     <p><strong>DeepSeek:</strong>Base URL: <code className="bg-blue-100 px-1 rounded">https://api.deepseek.com</code>, 模型: <code className="bg-blue-100 px-1 rounded">deepseek-chat</code></p>
                     <p><strong>硅基流动:</strong>Base URL: <code className="bg-blue-100 px-1 rounded">https://api.siliconflow.cn</code>, 模型: <code className="bg-blue-100 px-1 rounded">deepseek-ai/DeepSeek-V3</code></p>
@@ -323,7 +323,7 @@ export default function SettingsPage() {
           {/* WeChat Work */}
           <PushConfigCard
             title="企业微信"
-            icon={<MessageSquare size={18} className="text-green-600" />}
+            icon={<MessageSquare size={16} className="text-green-600" />}
             description="通过企业微信群机器人推送买卖决策和大盘复盘"
             channel="wechat_work"
             config={pushConfigs.find(c => c.channel === 'wechat_work') || {}}
@@ -336,7 +336,7 @@ export default function SettingsPage() {
           {/* Feishu */}
           <PushConfigCard
             title="飞书"
-            icon={<Zap size={18} className="text-blue-600" />}
+            icon={<Zap size={16} className="text-blue-600" />}
             description="通过飞书群机器人推送交易决策和市场分析"
             channel="feishu"
             config={pushConfigs.find(c => c.channel === 'feishu') || {}}
@@ -349,7 +349,7 @@ export default function SettingsPage() {
           {/* Email */}
           <PushConfigCard
             title="邮箱推送"
-            icon={<Mail size={18} className="text-orange-600" />}
+            icon={<Mail size={16} className="text-orange-600" />}
             description="通过邮件发送每日复盘和买卖决策提醒"
             channel="email"
             config={pushConfigs.find(c => c.channel === 'email') || {}}
@@ -369,10 +369,10 @@ export default function SettingsPage() {
           {isTushareConfigured && !tokenEdited && (
             <div className="bg-green-50 rounded-xl border border-green-200 p-4">
               <div className="flex items-center gap-2 mb-2">
-                <CheckCircle size={18} className="text-green-600" />
+                <CheckCircle size={16} className="text-green-600" />
                 <span className="text-sm font-semibold text-green-800">Tushare Pro 数据源已配置</span>
               </div>
-              <div className="bg-white rounded-lg p-3 border border-green-100">
+              <div className="bg-card rounded-lg p-3 border border-green-100">
                 <p className="text-xs text-gray-500 mb-1">API Token</p>
                 <p className="text-sm font-mono text-gray-900">{tushareTokenSaved}</p>
               </div>
@@ -380,16 +380,16 @@ export default function SettingsPage() {
           )}
 
           {/* Tushare Token */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-card rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Key size={18} style={{ color: '#513CC8' }} />
+              <Key size={16} style={{ color: 'rgb(var(--primary))' }} />
               <h2 className="text-base font-semibold text-gray-900">Tushare Pro</h2>
               {isTushareConfigured && !tokenEdited && (
-                <span className="flex items-center gap-1 ml-2 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
-                  <CheckCircle size={12} /> 已配置
+                <span className="flex items-center gap-1 ml-2 text-xs px-2 py-1 rounded-sm bg-green-50 text-green-700 border border-green-200">
+                  <CheckCircle size={16} /> 已配置
                 </span>
               )}
-              <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+              <span className="ml-auto text-xs px-2 py-1 rounded-sm bg-green-50 text-green-700 border border-green-200">
                 主数据源
               </span>
             </div>
@@ -398,14 +398,14 @@ export default function SettingsPage() {
                 提供A股日线/周线/涨跌停/龙虎榜/资金流向等专业行情数据，确保看板大屏和买卖决策数据准确。
               </p>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">API Token</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">API Token</label>
                 <div className="relative">
                   <input
                     type={showToken ? 'text' : 'password'}
                     value={tushareToken}
                     onChange={e => { setTushareToken(e.target.value); setTokenEdited(true) }}
                     placeholder="请输入 Tushare Pro Token"
-                    className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-4 py-3 pr-10 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                   <button onClick={() => setShowToken(!showToken)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -417,10 +417,10 @@ export default function SettingsPage() {
                   onClick={handleSaveToken}
                   disabled={saving || !tokenEdited}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    tokenEdited ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    tokenEdited ? 'bg-purple-600 text-on-color hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  {saving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
+                  {saving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
                   保存 Token
                 </button>
                 {tokenEdited && (
@@ -433,7 +433,7 @@ export default function SettingsPage() {
                 )}
                 {!tokenEdited && isTushareConfigured && (
                   <span className="flex items-center gap-1 text-xs text-green-600">
-                    <CheckCircle size={14} /> 配置已生效
+                    <CheckCircle size={16} /> 配置已生效
                   </span>
                 )}
               </div>
@@ -441,9 +441,9 @@ export default function SettingsPage() {
           </div>
 
           {/* Data Source Info */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-card rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Database size={18} style={{ color: '#513CC8' }} />
+              <Database size={16} style={{ color: 'rgb(var(--primary))' }} />
               <h2 className="text-base font-semibold text-gray-900">数据源优先级</h2>
             </div>
             <div className="p-6 space-y-3">
@@ -453,9 +453,9 @@ export default function SettingsPage() {
                 { name: 'SQLite缓存', badge: '持久化', badgeColor: 'bg-green-50 text-green-600 border-green-200', desc: '历史数据/情绪/连板天梯/热力概念', dot: 'bg-green-500' },
               ].map(ds => (
                 <div key={ds.name} className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
-                  <div className={`w-2 h-2 rounded-full ${ds.dot} shrink-0`} />
+                  <div className={`size-2 rounded-full ${ds.dot} shrink-0`} />
                   <span className="text-sm font-medium text-gray-900 w-24">{ds.name}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${ds.badgeColor}`}>{ds.badge}</span>
+                  <span className={`text-xs px-2 py-1 rounded-sm border ${ds.badgeColor}`}>{ds.badge}</span>
                   <span className="text-xs text-gray-500 ml-auto">{ds.desc}</span>
                 </div>
               ))}
@@ -490,19 +490,19 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="bg-card rounded-xl border border-gray-200 overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
         {icon}
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
             {isConfigured && !edited && (
-              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
-                <CheckCircle size={10} /> 已配置
+              <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-sm bg-green-50 text-green-700 border border-green-200">
+                <CheckCircle size={16} /> 已配置
               </span>
             )}
             {config.enabled && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+              <span className="text-xs px-2 py-1 rounded-sm bg-purple-50 text-purple-700 border border-purple-200">
                 已启用
               </span>
             )}
@@ -516,7 +516,7 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
             onChange={e => { setEnabled(e.target.checked); setEdited(true) }}
             className="sr-only peer"
           />
-          <div className="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-purple-600 transition after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          <div className="w-10 h-5 bg-gray-200 rounded-md peer peer-checked:bg-purple-600 transition after:content-[''] after:absolute after:top-1 after:left-1 after:bg-card after:rounded-md after:size-4 after:transition-all peer-checked:after:translate-x-5"></div>
         </label>
       </div>
 
@@ -524,7 +524,7 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
       {isConfigured && !edited && (
         <div className="px-6 py-3 bg-green-50 border-b border-green-100">
           <div className="flex items-center gap-2 text-xs text-green-700">
-            <CheckCircle size={14} className="text-green-600 shrink-0" />
+            <CheckCircle size={16} className="text-green-600 shrink-0" />
             <span className="font-medium">当前配置:</span>
             <span className="font-mono truncate">{config.webhook_url}</span>
           </div>
@@ -533,26 +533,26 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
 
       <div className="p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
             {isEmail ? '收件邮箱' : 'Webhook URL'}
           </label>
           <input
             value={webhookURL}
             onChange={e => { setWebhookURL(e.target.value); setEdited(true) }}
             placeholder={placeholder}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
           />
         </div>
 
         {isEmail && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">SMTP配置 (JSON)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">SMTP配置 (JSON)</label>
             <textarea
               value={extra}
               onChange={e => { setExtra(e.target.value); setEdited(true) }}
               placeholder='{"smtp_host":"smtp.qq.com","smtp_port":"465","email_from":"xxx@qq.com","email_pass":"授权码"}'
               rows={2}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             />
           </div>
         )}
@@ -564,10 +564,10 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
             onClick={handleSave}
             disabled={!edited}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-              edited ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              edited ? 'bg-purple-600 text-on-color hover:bg-purple-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
             }`}
           >
-            <Save size={14} /> 保存
+            <Save size={16} /> 保存
           </button>
           {edited && (
             <button
@@ -582,11 +582,11 @@ function PushConfigCard({ title, icon, description, channel, config, onSave, onT
             disabled={!webhookURL || !isConfigured}
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            <Send size={14} /> 发送测试
+            <Send size={16} /> 发送测试
           </button>
           {!edited && isConfigured && (
             <span className="flex items-center gap-1 text-xs text-green-600 ml-auto">
-              <CheckCircle size={14} /> 配置已生效
+              <CheckCircle size={16} /> 配置已生效
             </span>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { a, tooltipStyle as tooltipStyleFn } from '../lib/colors'
 import { getDashboard, getConceptHeat, getSectorFundFlow, getSectorHeat, getTsLimitStats, getTsLimitStep, getTsMoneyflow, getTsRealTimeStats, getDashboardOverview } from '../services/api'
 import { BarChart3, TrendingUp, TrendingDown, Activity, Flame, Crown, AlertTriangle, DollarSign, Users, Zap, ArrowUp, ArrowDown, RefreshCw, Lightbulb, Eye, ChevronLeft, ChevronRight, Maximize, Minimize, Calendar } from 'lucide-react'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -82,20 +83,20 @@ function DashboardCalendar({ date, onChange }) {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(!open)}
-        className="flex h-8 md:h-9 items-center gap-1.5 whitespace-nowrap px-2.5 md:px-3 rounded-lg border border-border bg-card hover:border-primary transition text-xs md:text-sm shadow-sm">
-        <Calendar size={14} style={{ color: '#513CC8' }} />
+        className="flex h-8 md:h-9 items-center gap-2 whitespace-nowrap px-3 md:px-3 rounded-lg border border-border bg-card hover:border-primary transition text-xs md:text-sm">
+        <Calendar size={16} style={{ color: 'rgb(var(--primary))' }} />
         <span className="font-medium text-gray-700 tabular-nums">{date}</span>
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 mt-2 w-[300px] bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full right-0 mt-2 w-[300px] bg-card rounded-xl border border-gray-200 z-50 overflow-hidden">
           {/* Month Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: 'linear-gradient(135deg, #F0EDFA, #E8E3F8)' }}>
-            <button onClick={prevMonth} className="p-1 rounded-lg hover:bg-white/50 transition text-gray-600">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: 'rgb(var(--brand-50))' }}>
+            <button onClick={prevMonth} className="p-1 rounded-lg hover:bg-card/50 transition text-gray-600">
               <ChevronLeft size={16} />
             </button>
-            <span className="text-sm font-bold" style={{ color: '#513CC8' }}>{year}年 {monthNames[month]}</span>
-            <button onClick={nextMonth} className="p-1 rounded-lg hover:bg-white/50 transition text-gray-600"
+            <span className="text-sm font-bold" style={{ color: 'rgb(var(--primary))' }}>{year}年 {monthNames[month]}</span>
+            <button onClick={nextMonth} className="p-1 rounded-lg hover:bg-card/50 transition text-gray-600"
               disabled={new Date(year, month + 1, 1) > today}>
               <ChevronRight size={16} />
             </button>
@@ -104,14 +105,14 @@ function DashboardCalendar({ date, onChange }) {
           {/* Day Headers */}
           <div className="grid grid-cols-7 px-3 pt-3 pb-1">
             {['日', '一', '二', '三', '四', '五', '六'].map((d, i) => (
-              <div key={i} className={`text-center text-[10px] font-medium ${i === 0 || i === 6 ? 'text-gray-300' : 'text-gray-500'}`}>{d}</div>
+              <div key={i} className={`text-center text-xs font-medium ${i === 0 || i === 6 ? 'text-gray-300' : 'text-gray-500'}`}>{d}</div>
             ))}
           </div>
 
           {/* Calendar Grid */}
           <div className="px-3 pb-3">
             {weeks.map((week, wi) => (
-              <div key={wi} className="grid grid-cols-7 gap-0.5">
+              <div key={wi} className="grid grid-cols-7 gap-1">
                 {week.map((day, di) => (
                   <button
                     key={di}
@@ -119,13 +120,13 @@ function DashboardCalendar({ date, onChange }) {
                     onClick={() => handleDayClick(day)}
                     className={`h-8 w-full rounded-lg text-xs font-medium transition flex items-center justify-center
                       ${!day ? '' : 
-                        isSelected(day) ? 'text-white shadow-md' :
+                        isSelected(day) ? 'text-on-color' :
                         isToday(day) ? 'border-2 text-primary font-bold' :
                         isWeekend(day) || isFuture(day) ? 'text-gray-200 cursor-not-allowed' :
                         'text-gray-700 hover:bg-accent hover:text-primary'
                       }`}
-                    style={isSelected(day) ? { background: '#513CC8', borderColor: '#513CC8' } : 
-                           isToday(day) ? { borderColor: '#513CC8' } : {}}>
+                    style={isSelected(day) ? { background: 'rgb(var(--primary))', borderColor: 'rgb(var(--primary))' } : 
+                           isToday(day) ? { borderColor: 'rgb(var(--primary))' } : {}}>
                     {day || ''}
                   </button>
                 ))}
@@ -134,8 +135,8 @@ function DashboardCalendar({ date, onChange }) {
           </div>
 
           {/* Quick select */}
-          <div className="px-3 pb-3 border-t border-gray-100 pt-2 flex items-center gap-1.5">
-            <span className="text-[10px] text-gray-400 mr-1">快捷:</span>
+          <div className="px-3 pb-3 border-t border-gray-100 pt-2 flex items-center gap-2">
+            <span className="text-xs text-gray-400 mr-1">快捷:</span>
             {[0, 1, 2, 3, 4].map(offset => {
               let d = new Date()
               let count = 0
@@ -147,10 +148,10 @@ function DashboardCalendar({ date, onChange }) {
               const label = offset === 0 ? '今天' : offset === 1 ? '昨天' : `前${offset}天`
               return (
                 <button key={offset} onClick={() => { onChange(dateStr); setOpen(false) }}
-                  className={`px-2 py-1 rounded text-[10px] font-medium transition ${
-                    date === dateStr ? 'text-white' : 'text-gray-500 bg-gray-50 hover:bg-accent hover:text-primary'
+                  className={`px-2 py-1 rounded text-xs font-medium transition ${
+                    date === dateStr ? 'text-on-color' : 'text-gray-500 bg-gray-50 hover:bg-accent hover:text-primary'
                   }`}
-                  style={date === dateStr ? { background: '#513CC8' } : {}}>
+                  style={date === dateStr ? { background: 'rgb(var(--primary))' } : {}}>
                   {label}
                 </button>
               )
@@ -359,12 +360,12 @@ export default function DashboardPage() {
   const stats = data?.stats || {}
 
   const getScoreColor = (score) => {
-    if (score >= 70) return '#EF4444'
-    if (score >= 50) return '#F59E0B'
-    return '#22C55E'
+    if (score >= 70) return 'rgb(var(--red-500))'
+    if (score >= 50) return 'rgb(var(--amber-500))'
+    return 'rgb(var(--green-500))'
   }
 
-  const tooltipStyle = { background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }
+  const tooltipStyle = tooltipStyleFn(12)
 
   const formatFlow = (v) => {
     if (!v || v === 0) return '---'
@@ -437,18 +438,18 @@ export default function DashboardPage() {
   // Section refresh button
   const RefreshBtn = ({ onClick, title }) => (
     <button onClick={onClick} title={title || '刷新数据'} className="p-1 rounded text-gray-400 hover:text-primary hover:bg-accent transition">
-      <RefreshCw size={12} />
+      <RefreshCw size={16} />
     </button>
   )
 
   // Pagination component helper
   const PaginationBar = ({ page, totalPages, total, label, onPageChange }) => (
     <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
-      <span className="text-[10px] text-gray-400">共 {total} {label} · 第 {page}/{totalPages} 页</span>
-      <div className="flex items-center gap-0.5">
+      <span className="text-xs text-gray-400">共 {total} {label} · 第 {page}/{totalPages} 页</span>
+      <div className="flex items-center gap-1">
         <button onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page <= 1}
           className={`p-1 rounded transition ${page <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
-          <ChevronLeft size={13} />
+          <ChevronLeft size={16} />
         </button>
         {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
           let p
@@ -458,15 +459,15 @@ export default function DashboardPage() {
           else p = page - 2 + i
           return (
             <button key={p} onClick={() => onPageChange(p)}
-              className={`w-5 h-5 rounded text-[10px] font-medium transition ${p === page ? 'text-white' : 'text-gray-500 hover:bg-gray-100'}`}
-              style={p === page ? { background: '#513CC8' } : {}}>
+              className={`size-6 rounded text-xs font-medium transition ${p === page ? 'text-on-color' : 'text-gray-500 hover:bg-gray-100'}`}
+              style={p === page ? { background: 'rgb(var(--primary))' } : {}}>
               {p}
             </button>
           )
         })}
         <button onClick={() => onPageChange(Math.min(totalPages, page + 1))} disabled={page >= totalPages}
           className={`p-1 rounded transition ${page >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-accent'}`}>
-          <ChevronRight size={13} />
+          <ChevronRight size={16} />
         </button>
       </div>
     </div>
@@ -487,7 +488,7 @@ export default function DashboardPage() {
           <path
             d="M 20 95 A 60 60 0 1 1 140 95"
             fill="none"
-            stroke="#E5E7EB"
+            stroke="rgb(var(--gray-200))"
             strokeWidth="10"
             strokeLinecap="round"
           />
@@ -499,13 +500,12 @@ export default function DashboardPage() {
             strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={`${filled} ${circumference}`}
-            style={{ filter: `drop-shadow(0 0 4px ${scoreColor}40)` }}
           />
           {/* Score text */}
           <text x="80" y="70" textAnchor="middle" className="text-2xl font-bold" fill={scoreColor} fontSize="28" fontWeight="bold">
             {Math.round(clampedScore)}
           </text>
-          <text x="80" y="92" textAnchor="middle" fill="#6B7280" fontSize="12">
+          <text x="80" y="92" textAnchor="middle" fill="rgb(var(--gray-500))" fontSize="12">
             {label || '正常'}
           </text>
         </svg>
@@ -514,11 +514,11 @@ export default function DashboardPage() {
   }
 
   return (
-    <div ref={dashboardRef} className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
+    <div ref={dashboardRef} className="p-2 md:p-4 space-y-3 md:space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="hidden md:block text-2xl font-bold gradient-text">A股看板大屏</h1>
+          <h1 className="hidden md:block text-2xl font-bold text-primary">A股看板大屏</h1>
           <p className="text-xs text-gray-400 mt-1">
             <span className="hidden md:inline">数据来源：Tushare Pro → AkShare → 东方财富 · </span>{loading ? '加载中...' : `最后更新 ${new Date().toLocaleTimeString('zh-CN')}`}
             {overview?.trade_date && <span className="ml-2 text-primary">交易日: {overview.trade_date}</span>}
@@ -542,7 +542,7 @@ export default function DashboardPage() {
       {/* ==================== 大盘速览 ==================== */}
       <div className="glass-card p-4">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800">
-          <TrendingUp size={16} style={{ color: '#513CC8' }} /> 大盘速览
+          <TrendingUp size={16} style={{ color: 'rgb(var(--primary))' }} /> 大盘速览
           <RefreshBtn onClick={() => refreshSection('overview')} />
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
@@ -554,20 +554,20 @@ export default function DashboardPage() {
                 { name: '深证成指', price: 0, change: 0, change_pct: 0 },
                 { name: '创业板指', price: 0, change: 0, change_pct: 0 },
               ]).map((idx, i) => (
-                <div key={i} className="rounded-xl p-2 sm:p-3 border transition hover:shadow-md min-w-0"
+                <div key={i} className="rounded-xl p-2 sm:p-3 border transition min-w-0"
                   style={{
-                    background: (idx.change_pct || 0) >= 0 ? 'linear-gradient(135deg, #FEF2F2, #FFFFFF)' : 'linear-gradient(135deg, #F0FDF4, #FFFFFF)',
-                    borderColor: (idx.change_pct || 0) >= 0 ? '#FECACA' : '#BBF7D0'
+                    background: (idx.change_pct || 0) >= 0 ? 'rgb(var(--red-50))' : 'rgb(var(--green-50))',
+                    borderColor: (idx.change_pct || 0) >= 0 ? 'rgb(var(--red-200))' : 'rgb(var(--green-200))'
                   }}>
-                  <p className="text-[11px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1 truncate">{idx.name}</p>
-                  <p className={`text-[15px] sm:text-xl font-bold tabular-nums ${(idx.change_pct || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  <p className="text-xs sm:text-xs text-gray-500 mb-1 sm:mb-1 truncate">{idx.name}</p>
+                  <p className={`text-base sm:text-xl font-bold tabular-nums ${(idx.change_pct || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                     {idx.price ? idx.price.toFixed(2) : '---'}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                     <span className={`hidden sm:inline text-xs font-medium ${(idx.change_pct || 0) >= 0 ? 'text-red-500' : 'text-green-500'}`}>
                       {(idx.change || 0) >= 0 ? '+' : ''}{idx.change?.toFixed(2) || '0.00'}
                     </span>
-                    <span className={`text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded tabular-nums ${(idx.change_pct || 0) >= 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                    <span className={`text-xs sm:text-xs font-bold px-2 py-1 rounded tabular-nums ${(idx.change_pct || 0) >= 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
                       {(idx.change_pct || 0) >= 0 ? '+' : ''}{idx.change_pct?.toFixed(2) || '0.00'}%
                     </span>
                   </div>
@@ -584,8 +584,8 @@ export default function DashboardPage() {
                   const total = up + down || 1
                   return (
                     <>
-                      <div className="h-full rounded-l-full" style={{ width: `${(up / total) * 100}%`, background: 'linear-gradient(90deg, #EF4444, #F87171)' }}></div>
-                      <div className="h-full rounded-r-full" style={{ width: `${(down / total) * 100}%`, background: 'linear-gradient(90deg, #4ADE80, #22C55E)' }}></div>
+                      <div className="h-full rounded-l-full" style={{ width: `${(up / total) * 100}%`, background: 'rgb(var(--red-500))' }}></div>
+                      <div className="h-full rounded-r-full" style={{ width: `${(down / total) * 100}%`, background: 'rgb(var(--green-400))' }}></div>
                     </>
                   )
                 })()}
@@ -629,16 +629,16 @@ export default function DashboardPage() {
           {/* Quick Stats */}
           <div className="col-span-1 md:col-span-5 grid grid-cols-3 gap-2">
             {[
-              { label: '涨停', value: sentimentData.limit_up || tsSentiment.limit_up_count || 0, color: '#EF4444', suffix: '家' },
-              { label: '跌停', value: sentimentData.limit_down || tsSentiment.limit_down_count || 0, color: '#22C55E', suffix: '家' },
-              { label: '炸板率', value: (sentimentData.broken_rate || 0).toFixed(1), color: '#F59E0B', suffix: '%' },
-              { label: '最高板', value: sentimentData.highest_board || tsSentiment.highest_board || 0, color: '#513CC8', suffix: '板' },
-              { label: '封板比', value: sentimentData.seal_ratio || '---', color: '#3B82F6', suffix: '' },
+              { label: '涨停', value: sentimentData.limit_up || tsSentiment.limit_up_count || 0, color: 'rgb(var(--red-500))', suffix: '家' },
+              { label: '跌停', value: sentimentData.limit_down || tsSentiment.limit_down_count || 0, color: 'rgb(var(--green-500))', suffix: '家' },
+              { label: '炸板率', value: (sentimentData.broken_rate || 0).toFixed(1), color: 'rgb(var(--amber-500))', suffix: '%' },
+              { label: '最高板', value: sentimentData.highest_board || tsSentiment.highest_board || 0, color: 'rgb(var(--primary))', suffix: '板' },
+              { label: '封板比', value: sentimentData.seal_ratio || '---', color: 'rgb(var(--blue-500))', suffix: '' },
               { label: '情绪分', value: Math.round(sentimentData.score || tsSentiment.score || 0), color: getScoreColor(sentimentData.score || tsSentiment.score || 0), suffix: '分' },
             ].map((item, i) => (
-              <div key={i} className="rounded-lg p-2.5 text-center border border-gray-100 hover:shadow-sm transition" style={{ background: `${item.color}05` }}>
-                <p className="text-[10px] text-gray-400 mb-0.5">{item.label}</p>
-                <p className="text-lg font-bold" style={{ color: item.color }}>{item.value}<span className="text-[10px] ml-0.5 font-normal text-gray-400">{item.suffix}</span></p>
+              <div key={i} className="rounded-lg p-3 text-center border border-gray-100 transition" style={{ background: a(item.color, 0.02) }}>
+                <p className="text-xs text-gray-400 mb-1">{item.label}</p>
+                <p className="text-lg font-bold" style={{ color: item.color }}>{item.value}<span className="text-xs ml-1 font-normal text-gray-400">{item.suffix}</span></p>
               </div>
             ))}
           </div>
@@ -650,18 +650,18 @@ export default function DashboardPage() {
         {/* 涨跌分布 */}
         <div className="col-span-1 md:col-span-4 glass-card p-3 md:p-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800">
-            <BarChart3 size={16} style={{ color: '#513CC8' }} /> 涨跌分布
-            {overview?.trade_date && <span className="text-[10px] text-gray-400 font-normal ml-1">({overview.trade_date})</span>}
+            <BarChart3 size={16} style={{ color: 'rgb(var(--primary))' }} /> 涨跌分布
+            {overview?.trade_date && <span className="text-xs text-gray-400 font-normal ml-1">({overview.trade_date})</span>}
           </h3>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {distribution.map((item, i) => {
               const maxVal = Math.max(...distribution.map(d => d.value || 0), 1)
               const widthPct = ((item.value || 0) / maxVal) * 100
               return (
                 <div key={i} className="flex items-center gap-2">
-                  <span className="text-[10px] text-gray-500 w-14 text-right flex-shrink-0">{item.label}</span>
+                  <span className="text-xs text-gray-500 w-14 text-right flex-shrink-0">{item.label}</span>
                   <div className="flex-1 h-5 rounded-sm overflow-hidden bg-gray-50 relative">
-                    <div className="h-full rounded-sm transition-all duration-500" style={{ width: `${widthPct}%`, background: item.color || '#D1D5DB' }}></div>
+                    <div className="h-full rounded-sm transition-all duration-500" style={{ width: `${widthPct}%`, background: item.color || 'rgb(var(--gray-300))' }}></div>
                   </div>
                   <span className="text-xs font-bold text-gray-700 w-10 text-right">{item.value || 0}</span>
                 </div>
@@ -674,15 +674,15 @@ export default function DashboardPage() {
           {/* Summary */}
           <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-100">
             <div className="text-center">
-              <p className="text-[10px] text-gray-400">涨停</p>
+              <p className="text-xs text-gray-400">涨停</p>
               <p className="text-sm font-bold text-red-500">{sentimentData.limit_up || distribution[0]?.value || 0}</p>
             </div>
             <div className="text-center">
-              <p className="text-[10px] text-gray-400">跌停</p>
+              <p className="text-xs text-gray-400">跌停</p>
               <p className="text-sm font-bold text-green-500">{sentimentData.limit_down || distribution[distribution.length - 1]?.value || 0}</p>
             </div>
             <div className="text-center">
-              <p className="text-[10px] text-gray-400">炸板率</p>
+              <p className="text-xs text-gray-400">炸板率</p>
               <p className="text-sm font-bold text-yellow-500">{(sentimentData.broken_rate || 0).toFixed(1)}%</p>
             </div>
           </div>
@@ -691,8 +691,8 @@ export default function DashboardPage() {
         {/* 情绪温度计 */}
         <div className="col-span-1 md:col-span-4 glass-card p-3 md:p-4">
           <h3 className="text-sm font-semibold mb-2 flex items-center gap-2 text-gray-800">
-            <Activity size={16} style={{ color: '#F59E0B' }} /> 情绪温度计
-            {overview?.trade_date && <span className="text-[10px] text-gray-400 font-normal ml-1">({overview.trade_date})</span>}
+            <Activity size={16} style={{ color: 'rgb(var(--amber-500))' }} /> 情绪温度计
+            {overview?.trade_date && <span className="text-xs text-gray-400 font-normal ml-1">({overview.trade_date})</span>}
           </h3>
           <SentimentGauge 
             score={sentimentData.score || tsSentiment.score || 0} 
@@ -700,11 +700,11 @@ export default function DashboardPage() {
           />
           {/* Quick indicator */}
           <div className="flex justify-center mb-2">
-            <span className="px-3 py-1 rounded-full text-xs font-medium border"
+            <span className="px-3 py-1 rounded-sm text-xs font-medium border"
               style={{
                 color: getScoreColor(sentimentData.score || 0),
                 borderColor: getScoreColor(sentimentData.score || 0),
-                background: `${getScoreColor(sentimentData.score || 0)}10`
+                background: a(getScoreColor(sentimentData.score || 0), 0.06)
               }}>
               {sentimentData.label || '均衡配置'}
             </span>
@@ -712,33 +712,33 @@ export default function DashboardPage() {
           {/* 5-day sentiment stats */}
           <div className="grid grid-cols-3 md:grid-cols-5 gap-1 mb-2">
             {[
-              { label: '涨停', value: sentimentData.limit_up || 0, color: '#EF4444' },
-              { label: '跌停', value: sentimentData.limit_down || 0, color: '#22C55E' },
-              { label: '炸板率', value: `${(sentimentData.broken_rate || 0).toFixed(1)}%`, color: '#F59E0B' },
-              { label: '最高板', value: `${sentimentData.highest_board || 0}板`, color: '#513CC8' },
-              { label: '封板比', value: sentimentData.seal_ratio || '---', color: '#3B82F6' },
+              { label: '涨停', value: sentimentData.limit_up || 0, color: 'rgb(var(--red-500))' },
+              { label: '跌停', value: sentimentData.limit_down || 0, color: 'rgb(var(--green-500))' },
+              { label: '炸板率', value: `${(sentimentData.broken_rate || 0).toFixed(1)}%`, color: 'rgb(var(--amber-500))' },
+              { label: '最高板', value: `${sentimentData.highest_board || 0}板`, color: 'rgb(var(--primary))' },
+              { label: '封板比', value: sentimentData.seal_ratio || '---', color: 'rgb(var(--blue-500))' },
             ].map((item, i) => (
               <div key={i} className="text-center p-1 rounded border border-gray-100">
-                <p className="text-[9px] text-gray-400">{item.label}</p>
+                <p className="text-xs text-gray-400">{item.label}</p>
                 <p className="text-xs font-bold" style={{ color: item.color }}>{item.value}</p>
               </div>
             ))}
           </div>
           {/* 5-day trend chart */}
           <div>
-            <p className="text-[10px] text-gray-400 mb-1">近5日情绪走势</p>
+            <p className="text-xs text-gray-400 mb-1">近5日情绪走势</p>
             <ResponsiveContainer width="100%" height={60}>
               <AreaChart data={sentimentHistory}>
                 <defs>
                   <linearGradient id="sentGradNew" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#F59E0B" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="rgb(var(--amber-500))" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="rgb(var(--amber-500))" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="trade_date" tick={{fontSize: 9, fill: '#9CA3AF'}} tickFormatter={v => v?.slice(5)} />
+                <XAxis dataKey="trade_date" tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} tickFormatter={v => v?.slice(5)} />
                 <YAxis tick={false} domain={[0, 100]} width={0} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v) => [Math.round(v), '情绪分']} />
-                <Area type="monotone" dataKey="score" stroke="#F59E0B" fill="url(#sentGradNew)" strokeWidth={2} dot={{ fill: '#F59E0B', r: 3 }} />
+                <Area type="monotone" dataKey="score" stroke="rgb(var(--amber-500))" fill="url(#sentGradNew)" strokeWidth={2} dot={{ fill: 'rgb(var(--amber-500))', r: 3 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -749,17 +749,17 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2 text-gray-800">
               <Crown size={16} className="text-red-500" /> 连板天梯
-              {(overview?.trade_date || tsLimitStep?.trade_date) && <span className="text-[10px] text-gray-400 font-normal ml-1">({overview?.trade_date || tsLimitStep?.trade_date})</span>}
+              {(overview?.trade_date || tsLimitStep?.trade_date) && <span className="text-xs text-gray-400 font-normal ml-1">({overview?.trade_date || tsLimitStep?.trade_date})</span>}
             </h3>
             <RefreshBtn onClick={() => refreshSection('step')} />
           </div>
           {/* Summary stats - 炸板 & 最高X板 from AkShare market_stats */}
-          <div className="flex items-center gap-2 mb-3 flex-wrap text-[10px]">
-            <span className="px-2 py-0.5 rounded bg-red-50 text-red-600 font-bold border border-red-100">封板 {sentimentData.limit_up || tsSentiment.limit_up_count || 0}</span>
-            <span className="px-2 py-0.5 rounded bg-yellow-50 text-yellow-600 font-bold border border-yellow-100">炸板 {sentimentData.broken || tsSentiment.broken_count || 0}</span>
-            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-600 font-bold border border-purple-100">最高 {sentimentData.highest_board || boardLadder.max_board || 0}板</span>
+          <div className="flex items-center gap-2 mb-3 flex-wrap text-xs">
+            <span className="px-2 py-1 rounded bg-red-50 text-red-600 font-bold border border-red-100">封板 {sentimentData.limit_up || tsSentiment.limit_up_count || 0}</span>
+            <span className="px-2 py-1 rounded bg-yellow-50 text-yellow-600 font-bold border border-yellow-100">炸板 {sentimentData.broken || tsSentiment.broken_count || 0}</span>
+            <span className="px-2 py-1 rounded bg-purple-50 text-purple-600 font-bold border border-purple-100">最高 {sentimentData.highest_board || boardLadder.max_board || 0}板</span>
             {ladderList.length > 0 && ladderList.slice(0, 3).map((lv, idx) => (
-              <span key={idx} className="px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-100">
+              <span key={idx} className="px-2 py-1 rounded bg-orange-50 text-orange-600 border border-orange-100">
                 {lv.level}板 {lv.count}只
               </span>
             ))}
@@ -768,41 +768,41 @@ export default function DashboardPage() {
           <div className="overflow-x-auto max-h-[280px] overflow-y-auto">
             {ladderList.length > 0 ? (
               <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-white z-10">
+                <thead className="sticky top-0 bg-card z-10">
                   <tr className="text-gray-400 border-b border-gray-100">
-                    <th className="text-left p-1.5">股票</th>
-                    <th className="text-right p-1.5">现价</th>
-                    <th className="text-right p-1.5">涨跌幅</th>
-                    <th className="text-left p-1.5">标签</th>
-                    <th className="text-center p-1.5">状态</th>
-                    <th className="text-right p-1.5">换手%</th>
-                    <th className="text-right p-1.5">成交</th>
+                    <th className="text-left p-2">股票</th>
+                    <th className="text-right p-2">现价</th>
+                    <th className="text-right p-2">涨跌幅</th>
+                    <th className="text-left p-2">标签</th>
+                    <th className="text-center p-2">状态</th>
+                    <th className="text-right p-2">换手%</th>
+                    <th className="text-right p-2">成交</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ladderList.map((level) => (
                     (level.stocks || []).map((s, j) => (
                       <tr key={`${level.level}-${j}`} className="border-b border-gray-50 hover:bg-red-50/30 transition">
-                        <td className="p-1.5">
+                        <td className="p-2">
                           <div className="flex items-center gap-1">
-                            <span className="w-4 h-4 rounded bg-red-500 text-white flex items-center justify-center text-[9px] font-bold flex-shrink-0">
+                            <span className="size-4 rounded bg-red-500 text-on-color flex items-center justify-center text-xs font-bold flex-shrink-0">
                               {level.level}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-gray-800 font-medium truncate text-[11px]">{s.name}</div>
-                              <div className="text-[9px] text-gray-400">{s.code}</div>
+                              <div className="text-gray-800 font-medium truncate text-xs">{s.name}</div>
+                              <div className="text-xs text-gray-400">{s.code}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="p-1.5 text-right font-medium text-gray-800">{s.close ? s.close.toFixed(2) : '---'}</td>
-                        <td className="p-1.5 text-right">
+                        <td className="p-2 text-right font-medium text-gray-800">{s.close ? s.close.toFixed(2) : '---'}</td>
+                        <td className="p-2 text-right">
                           <span className={`font-medium ${(s.pct_chg || 0) >= 0 ? 'stock-up' : 'stock-down'}`}>
                             {s.pct_chg ? (s.pct_chg >= 0 ? '+' : '') + s.pct_chg.toFixed(2) + '%' : '---'}
                           </span>
                         </td>
-                        <td className="p-1.5 text-left text-gray-500 truncate max-w-[60px]" title={s.tag}>{s.tag || '---'}</td>
-                        <td className="p-1.5 text-center">
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${
+                        <td className="p-2 text-left text-gray-500 truncate max-w-[60px]" title={s.tag}>{s.tag || '---'}</td>
+                        <td className="p-2 text-center">
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${
                             s.status?.includes('连板') ? 'bg-red-100 text-red-600 border border-red-200' :
                             s.status === '炸板' ? 'bg-yellow-100 text-yellow-700 border border-yellow-200' :
                             'bg-gray-100 text-gray-600'
@@ -810,8 +810,8 @@ export default function DashboardPage() {
                             {s.status || '封板'}
                           </span>
                         </td>
-                        <td className="p-1.5 text-right text-gray-600">{s.turnover_ratio ? s.turnover_ratio.toFixed(2) : '---'}</td>
-                        <td className="p-1.5 text-right text-gray-600">{s.amount ? formatAmount(s.amount) : '---'}</td>
+                        <td className="p-2 text-right text-gray-600">{s.turnover_ratio ? s.turnover_ratio.toFixed(2) : '---'}</td>
+                        <td className="p-2 text-right text-gray-600">{s.amount ? formatAmount(s.amount) : '---'}</td>
                       </tr>
                     ))
                   ))}
@@ -821,43 +821,43 @@ export default function DashboardPage() {
               // Fallback: display from limitUps
               limitUps.length > 0 ? (
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0 bg-white z-10">
+                  <thead className="sticky top-0 bg-card z-10">
                     <tr className="text-gray-400 border-b border-gray-100">
-                      <th className="text-left p-1.5">股票</th>
-                      <th className="text-right p-1.5">现价</th>
-                      <th className="text-right p-1.5">涨跌幅</th>
-                      <th className="text-left p-1.5">标签</th>
-                      <th className="text-center p-1.5">状态</th>
-                      <th className="text-right p-1.5">换手%</th>
-                      <th className="text-right p-1.5">成交</th>
+                      <th className="text-left p-2">股票</th>
+                      <th className="text-right p-2">现价</th>
+                      <th className="text-right p-2">涨跌幅</th>
+                      <th className="text-left p-2">标签</th>
+                      <th className="text-center p-2">状态</th>
+                      <th className="text-right p-2">换手%</th>
+                      <th className="text-right p-2">成交</th>
                     </tr>
                   </thead>
                   <tbody>
                     {limitUps.slice(0, 15).map((s, i) => (
                       <tr key={i} className="border-b border-gray-50 hover:bg-red-50/30 transition">
-                        <td className="p-1.5">
+                        <td className="p-2">
                           <div className="flex items-center gap-1">
-                            <span className="w-4 h-4 rounded bg-red-500 text-white flex items-center justify-center text-[9px] font-bold flex-shrink-0">
+                            <span className="size-4 rounded bg-red-500 text-on-color flex items-center justify-center text-xs font-bold flex-shrink-0">
                               {s.board_count || s.limit_times || 1}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-gray-800 font-medium truncate text-[11px]">{s.name}</div>
-                              <div className="text-[9px] text-gray-400">{s.code}</div>
+                              <div className="text-gray-800 font-medium truncate text-xs">{s.name}</div>
+                              <div className="text-xs text-gray-400">{s.code}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="p-1.5 text-right font-medium text-gray-800">{s.close ? s.close.toFixed(2) : '---'}</td>
-                        <td className="p-1.5 text-right">
+                        <td className="p-2 text-right font-medium text-gray-800">{s.close ? s.close.toFixed(2) : '---'}</td>
+                        <td className="p-2 text-right">
                           <span className="stock-up font-medium">+{(s.change_pct || s.pct_chg)?.toFixed(2)}%</span>
                         </td>
-                        <td className="p-1.5 text-left text-gray-500 truncate max-w-[60px]">{s.tag || s.industry || '---'}</td>
-                        <td className="p-1.5 text-center">
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-red-100 text-red-600 border border-red-200">
+                        <td className="p-2 text-left text-gray-500 truncate max-w-[60px]">{s.tag || s.industry || '---'}</td>
+                        <td className="p-2 text-center">
+                          <span className="px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-600 border border-red-200">
                             {s.board_count > 1 || s.limit_times > 1 ? `${s.board_count || s.limit_times}连板` : '封板'}
                           </span>
                         </td>
-                        <td className="p-1.5 text-right text-gray-600">{s.turnover_ratio ? s.turnover_ratio.toFixed(2) : '---'}</td>
-                        <td className="p-1.5 text-right text-gray-600">{s.amount ? formatAmount(s.amount) : '---'}</td>
+                        <td className="p-2 text-right text-gray-600">{s.turnover_ratio ? s.turnover_ratio.toFixed(2) : '---'}</td>
+                        <td className="p-2 text-right text-gray-600">{s.amount ? formatAmount(s.amount) : '---'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -876,28 +876,28 @@ export default function DashboardPage() {
         <div className="col-span-1 md:col-span-6 glass-card p-3 md:p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2 text-gray-800">
-              <Eye size={16} style={{ color: '#EF4444' }} /> 当日涨跌停个股
-              {(overviewLimitStocks.trade_date || tsLimitData?.trade_date) && <span className="text-[10px] text-gray-400 font-normal ml-1">({overviewLimitStocks.trade_date || tsLimitData?.trade_date})</span>}
+              <Eye size={16} style={{ color: 'rgb(var(--red-500))' }} /> 当日涨跌停个股
+              {(overviewLimitStocks.trade_date || tsLimitData?.trade_date) && <span className="text-xs text-gray-400 font-normal ml-1">({overviewLimitStocks.trade_date || tsLimitData?.trade_date})</span>}
             </h3>
             <div className="flex gap-1 items-center">
               <RefreshBtn onClick={() => refreshSection('limit')} />
               <button onClick={() => { setLimitTab('up'); setLimitPage(1) }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'up' ? 'text-white bg-red-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'up' ? 'text-on-color bg-red-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
                 涨停 {overviewLimitStocks.limit_up || tsLimitData?.limit_up || limitUpStocks.length}
               </button>
               <button onClick={() => { setLimitTab('down'); setLimitPage(1) }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'down' ? 'text-white bg-green-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'down' ? 'text-on-color bg-green-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
                 跌停 {overviewLimitStocks.limit_down || tsLimitData?.limit_down || limitDownStocks.length}
               </button>
               <button onClick={() => { setLimitTab('broken'); setLimitPage(1) }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'broken' ? 'text-white bg-yellow-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${limitTab === 'broken' ? 'text-on-color bg-yellow-500' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}>
                 炸板 {overviewLimitStocks.broken || brokenStocks.length}
               </button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-white">
+              <thead className="sticky top-0 bg-card">
                 <tr className="text-gray-400 border-b border-gray-100">
                   <th className="text-left p-2">股票</th>
                   <th className="text-right p-2 cursor-pointer select-none hover:text-primary transition"
@@ -925,7 +925,7 @@ export default function DashboardPage() {
                   <tr key={i} className="border-b border-gray-50 hover:bg-gray-50 transition">
                     <td className="p-2">
                       <span className="text-gray-800 font-medium">{s.name}</span>
-                      <span className="text-gray-400 ml-1 text-[10px]">{s.code}</span>
+                      <span className="text-gray-400 ml-1 text-xs">{s.code}</span>
                     </td>
                     <td className={`p-2 text-right font-medium ${limitTab === 'down' ? 'stock-down' : 'stock-up'}`}>
                       {s.close?.toFixed(2) || '---'}
@@ -935,22 +935,22 @@ export default function DashboardPage() {
                     </td>
                     <td className="p-2 text-left max-w-[80px]">
                       {(s.tag || s.industry) ? (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-orange-50 text-orange-600 border border-orange-100 truncate inline-block max-w-full" title={s.tag || s.industry}>
+                        <span className="px-2 py-1 rounded text-xs bg-orange-50 text-orange-600 border border-orange-100 truncate inline-block max-w-full" title={s.tag || s.industry}>
                           {s.tag || s.industry}
                         </span>
                       ) : '---'}
                     </td>
                     <td className="p-2 text-center">
                       {s.status && s.status !== '---' ? (
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`px-2 py-1 rounded text-xs font-bold ${
                           s.status.includes('连板') ? 'bg-red-50 text-red-500 border border-red-100' :
                           s.status.includes('一字') ? 'bg-purple-50 text-purple-500 border border-purple-100' :
                           'bg-gray-50 text-gray-500 border border-gray-100'
                         }`}>{s.status}</span>
                       ) : s.limit_times > 1 ? (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-500 border border-red-100">{s.limit_times}连板</span>
+                        <span className="px-2 py-1 rounded text-xs font-bold bg-red-50 text-red-500 border border-red-100">{s.limit_times}连板</span>
                       ) : (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-50 text-orange-500 border border-orange-100">1连板</span>
+                        <span className="px-2 py-1 rounded text-xs font-bold bg-orange-50 text-orange-500 border border-orange-100">1连板</span>
                       )}
                     </td>
                     <td className="p-2 text-right text-gray-600">{s.turnover_ratio?.toFixed(2) || '---'}</td>
@@ -972,26 +972,26 @@ export default function DashboardPage() {
         <div className="col-span-1 md:col-span-6 glass-card p-3 md:p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2 text-gray-800">
-              <DollarSign size={16} style={{ color: '#3B82F6' }} /> 资金流向
-              {tsMoneyflow?.trade_date && <span className="text-[10px] text-gray-400 font-normal ml-1">({tsMoneyflow.trade_date})</span>}
+              <DollarSign size={16} style={{ color: 'rgb(var(--blue-500))' }} /> 资金流向
+              {tsMoneyflow?.trade_date && <span className="text-xs text-gray-400 font-normal ml-1">({tsMoneyflow.trade_date})</span>}
             </h3>
             <div className="flex gap-1 items-center">
               <RefreshBtn onClick={() => refreshSection('moneyflow')} />
               <button onClick={() => { setMoneyflowTab('stock'); setMoneyflowPage(1); loadMoneyflow('stock', 1) }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${moneyflowTab === 'stock' ? 'text-white' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}
-                style={moneyflowTab === 'stock' ? { background: '#513CC8' } : {}}>
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${moneyflowTab === 'stock' ? 'text-on-color' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}
+                style={moneyflowTab === 'stock' ? { background: 'rgb(var(--primary))' } : {}}>
                 个股
               </button>
               <button onClick={() => { setMoneyflowTab('concept'); setMoneyflowPage(1); loadMoneyflow('concept', 1) }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${moneyflowTab === 'concept' ? 'text-white' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}
-                style={moneyflowTab === 'concept' ? { background: '#513CC8' } : {}}>
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${moneyflowTab === 'concept' ? 'text-on-color' : 'text-gray-500 bg-gray-50 border border-gray-200'}`}
+                style={moneyflowTab === 'concept' ? { background: 'rgb(var(--primary))' } : {}}>
                 概念
               </button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-white">
+              <thead className="sticky top-0 bg-card">
                 <tr className="text-gray-400 border-b border-gray-100">
                   <th className="text-left p-2">名称</th>
                   {moneyflowTab === 'stock' ? (
@@ -1016,7 +1016,7 @@ export default function DashboardPage() {
                   <tr key={i} className="border-b border-gray-50 hover:bg-gray-50 transition">
                     <td className="p-2 font-medium text-gray-800">
                       {f.name}
-                      {f.code && <span className="text-gray-400 ml-1 text-[10px]">{f.code}</span>}
+                      {f.code && <span className="text-gray-400 ml-1 text-xs">{f.code}</span>}
                     </td>
                     {moneyflowTab === 'stock' ? (
                       <>
@@ -1053,20 +1053,20 @@ export default function DashboardPage() {
       {/* ==================== Row 4: 热力板块 + 热力概念 ==================== */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3" style={{ alignItems: 'stretch' }}>
         <div className="col-span-1 md:col-span-6 glass-card p-3 md:p-4 flex flex-col">
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800"><Flame size={16} style={{ color: '#513CC8' }} /> 热力板块 {overview?.trade_date && <span className="text-[10px] text-gray-400 font-normal ml-1">({overview.trade_date})</span>} <span className="text-[10px] text-gray-400 font-normal">({sectorHeatTotal || sectors.length}个)</span></h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 flex-1">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800"><Flame size={16} style={{ color: 'rgb(var(--primary))' }} /> 热力板块 {overview?.trade_date && <span className="text-xs text-gray-400 font-normal ml-1">({overview.trade_date})</span>} <span className="text-xs text-gray-400 font-normal">({sectorHeatTotal || sectors.length}个)</span></h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 flex-1">
             {sectors.slice((sectorHeatPage - 1) * 16, sectorHeatPage * 16).map((s, i) => {
               const intensity = Math.min(Math.abs(s.change_pct) / 4, 1)
               const bg = s.change_pct >= 0
-                ? `rgba(239,68,68,${0.08 + intensity * 0.25})`
-                : `rgba(34,197,94,${0.08 + intensity * 0.25})`
+                ? `rgb(var(--up) / ${(0.08 + intensity * 0.25).toFixed(2)})`
+                : `rgb(var(--down) / ${(0.08 + intensity * 0.25).toFixed(2)})`
               return (
-                <div key={i} className="rounded-lg p-2.5 text-center border border-transparent hover:border-gray-200 transition flex flex-col justify-center" style={{ background: bg, minHeight: '72px' }}>
+                <div key={i} className="rounded-lg p-3 text-center border border-transparent hover:border-gray-200 transition flex flex-col justify-center" style={{ background: bg, minHeight: '72px' }}>
                   <p className="text-xs font-medium truncate text-gray-700">{s.name}</p>
                   <p className={`text-sm font-bold ${s.change_pct >= 0 ? 'stock-up' : 'stock-down'}`}>
                     {s.change_pct > 0 ? '+' : ''}{s.change_pct?.toFixed(2)}%
                   </p>
-                  <p className="text-[10px] text-gray-400 truncate">{s.lead_stock || '\u00A0'}</p>
+                  <p className="text-xs text-gray-400 truncate">{s.lead_stock || '\u00A0'}</p>
                 </div>
               )
             })}
@@ -1077,21 +1077,21 @@ export default function DashboardPage() {
         </div>
 
         <div className="col-span-1 md:col-span-6 glass-card p-3 md:p-4 flex flex-col">
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800"><Lightbulb size={16} style={{ color: '#513CC8' }} /> 热力概念 {overview?.trade_date && <span className="text-[10px] text-gray-400 font-normal ml-1">({overview.trade_date})</span>} <span className="text-[10px] text-gray-400 font-normal">({finalConceptData.length}个)</span></h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 flex-1">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-800"><Lightbulb size={16} style={{ color: 'rgb(var(--primary))' }} /> 热力概念 {overview?.trade_date && <span className="text-xs text-gray-400 font-normal ml-1">({overview.trade_date})</span>} <span className="text-xs text-gray-400 font-normal">({finalConceptData.length}个)</span></h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 flex-1">
             {finalConceptData.slice((conceptHeatPage - 1) * 16, conceptHeatPage * 16).map((c, i) => {
               const changePct = c.change_pct || c.pct_change || 0
               const intensity = Math.min(Math.abs(changePct) / 4, 1)
               const bg = changePct >= 0
-                ? `rgba(239,68,68,${0.08 + intensity * 0.25})`
-                : `rgba(34,197,94,${0.08 + intensity * 0.25})`
+                ? `rgb(var(--up) / ${(0.08 + intensity * 0.25).toFixed(2)})`
+                : `rgb(var(--down) / ${(0.08 + intensity * 0.25).toFixed(2)})`
               return (
-                <div key={i} className="rounded-lg p-2.5 text-center border border-transparent hover:border-gray-200 transition flex flex-col justify-center" style={{ background: bg, minHeight: '72px' }}>
+                <div key={i} className="rounded-lg p-3 text-center border border-transparent hover:border-gray-200 transition flex flex-col justify-center" style={{ background: bg, minHeight: '72px' }}>
                   <p className="text-xs font-medium truncate text-gray-700">{c.name}</p>
                   <p className={`text-sm font-bold ${changePct >= 0 ? 'stock-up' : 'stock-down'}`}>
                     {changePct > 0 ? '+' : ''}{changePct?.toFixed(2)}%
                   </p>
-                  <p className="text-[10px] text-gray-400 truncate">{c.net_flow ? formatFlow(c.net_flow * 10000) : (c.volume ? `${(c.volume / 10000).toFixed(0)}万` : '\u00A0')}</p>
+                  <p className="text-xs text-gray-400 truncate">{c.net_flow ? formatFlow(c.net_flow * 10000) : (c.volume ? `${(c.volume / 10000).toFixed(0)}万` : '\u00A0')}</p>
                 </div>
               )
             })}

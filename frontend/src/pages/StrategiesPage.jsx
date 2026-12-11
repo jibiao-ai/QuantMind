@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
+import { a } from '../lib/colors'
 import { getStrategyList } from '../services/api'
 import useStore from '../store/useStore'
 import { Crown, ArrowDownUp, TrendingUp, Zap, Lightbulb, Timer, Users, Star, Moon } from 'lucide-react'
 
 const ICONS = { Crown, ArrowDownUp, TrendingUp, Zap, Lightbulb, Timer, Users, Star, Moon }
-const COLORS = ['#EF4444','#F59E0B','#3B82F6','#513CC8','#22C55E','#EC4899','#06B6D4','#F97316','#6366F1']
+const COLORS = ['rgb(var(--red-500))','rgb(var(--amber-500))','rgb(var(--blue-500))','rgb(var(--primary))','rgb(var(--green-500))','rgb(var(--pink-500))','rgb(var(--cyan-500))','rgb(var(--orange-500))','rgb(var(--indigo-500))']
 
 const STRATEGY_DETAILS = {
   dragon_board: {
@@ -86,9 +87,9 @@ export default function StrategiesPage() {
   const displayStrategies = strategies.length > 0 ? strategies : defaultStrategies
 
   return (
-    <div className="p-4 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 space-y-4">
       <div>
-        <h1 className="text-2xl font-bold gradient-text">量化策略中心</h1>
+        <h1 className="text-2xl font-bold text-primary">量化策略中心</h1>
         <p className="text-xs text-gray-400 mt-1">9大量化策略 · 基于外部数据分析 · 禁止编造数据</p>
       </div>
 
@@ -100,9 +101,9 @@ export default function StrategiesPage() {
           return (
             <div key={s.name} onClick={() => setSelected(isSelected ? null : s.name)}
               className={`glass-card p-4 cursor-pointer transition-all hover:scale-[1.02] ${isSelected ? 'ring-2' : ''}`}
-              style={isSelected ? { borderColor: COLORS[i], ringColor: COLORS[i], boxShadow: `0 4px 20px ${COLORS[i]}15` } : {}}>
+              style={isSelected ? { borderColor: COLORS[i], ringColor: COLORS[i] } : {}}>
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${COLORS[i]}10` }}>
+                <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: a(COLORS[i], 0.06) }}>
                   <IconComp size={20} style={{ color: COLORS[i] }} />
                 </div>
                 <div>
@@ -117,7 +118,7 @@ export default function StrategiesPage() {
                     <p className="text-xs text-gray-500 mb-2">评分因子:</p>
                     <div className="flex flex-wrap gap-1">
                       {detail.factors.map((f, j) => (
-                        <span key={j} className="px-2 py-0.5 rounded text-[10px] bg-gray-50 text-gray-600 border border-gray-200">{f}</span>
+                        <span key={j} className="px-2 py-1 rounded text-xs bg-gray-50 text-gray-600 border border-gray-200">{f}</span>
                       ))}
                     </div>
                   </div>
@@ -130,8 +131,8 @@ export default function StrategiesPage() {
                     <p className="text-xs text-gray-700">{detail.description}</p>
                   </div>
                   <button onClick={(e) => { e.stopPropagation(); setCurrentPage('signals') }}
-                    className="w-full py-2 rounded-xl text-xs font-medium mt-2 transition hover:shadow-md"
-                    style={{ background: `${COLORS[i]}10`, color: COLORS[i] }}>
+                    className="w-full py-2 rounded-xl text-xs font-medium mt-2 transition"
+                    style={{ background: a(COLORS[i], 0.06), color: COLORS[i] }}>
                     查看策略信号 &rarr;
                   </button>
                 </div>

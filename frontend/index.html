@@ -5,12 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="QuantMind" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#513CC8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F8F9FC" />
     <meta name="format-detection" content="telephone=no" />
     <title>QuantMind - A股AI量化炒股平台</title>
+    <!-- 首帧前应用主题，避免深色用户看到白屏闪烁（逻辑与 src/lib/theme.js 保持一致） -->
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem('theme') || 'system';
+          var dark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var d = document.documentElement;
+          if (dark) d.classList.add('dark');
+          d.style.colorScheme = dark ? 'dark' : 'light';
+          var t = document.querySelector('meta[name="theme-color"]');
+          if (t) t.setAttribute('content', dark ? '#121418' : '#F8F9FC');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

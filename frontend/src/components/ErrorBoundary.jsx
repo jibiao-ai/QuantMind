@@ -18,8 +18,8 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center h-full min-h-[400px]" style={{ background: '#F8F9FB' }}>
-          <div className="text-center p-8 bg-white rounded-xl border border-gray-200 shadow-sm max-w-md">
+        <div className="flex items-center justify-center h-full min-h-[400px]">
+          <div className="text-center p-8 bg-card rounded-xl border border-gray-200 max-w-md">
             <AlertTriangle size={40} className="mx-auto mb-4 text-amber-500" />
             <h3 className="text-lg font-bold text-gray-900 mb-2">页面加载异常</h3>
             <p className="text-sm text-gray-500 mb-4">
@@ -33,10 +33,10 @@ export default class ErrorBoundary extends Component {
                 this.setState({ hasError: false, error: null })
                 window.location.reload()
               }}
-              className="px-5 py-2.5 text-white text-sm font-semibold rounded-lg hover:opacity-90 transition flex items-center gap-2 mx-auto"
-              style={{ background: '#513CC8' }}
+              className="px-5 py-3 text-on-color text-sm font-semibold rounded-lg hover:opacity-90 transition flex items-center gap-2 mx-auto"
+              style={{ background: 'rgb(var(--primary))' }}
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={16} />
               刷新页面
             </button>
           </div>

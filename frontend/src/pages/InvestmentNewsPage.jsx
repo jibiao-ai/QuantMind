@@ -8,18 +8,18 @@ import { getInvestmentNews, getInvestmentHighlights, getNewsDates, refreshInvest
 
 // Track definitions with icons and colors
 const TRACKS = [
-  { key: 'ai', label: 'AI/大模型', icon: Sparkles, color: '#8B5CF6', bg: '#F5F3FF' },
-  { key: 'semi', label: '半导体/芯片', icon: Cpu, color: '#EC4899', bg: '#FDF2F8' },
-  { key: 'robot', label: '机器人/自动化', icon: Bot, color: '#06B6D4', bg: '#ECFEFF' },
-  { key: 'auto', label: '汽车/新能源车', icon: Car, color: '#10B981', bg: '#ECFDF5' },
-  { key: 'energy', label: '能源/新能源', icon: Zap, color: '#F59E0B', bg: '#FFFBEB' },
-  { key: 'bio', label: '生物医药/健康', icon: Heart, color: '#EF4444', bg: '#FEF2F2' },
-  { key: 'space', label: '航天/太空', icon: Rocket, color: '#3B82F6', bg: '#EFF6FF' },
-  { key: 'security', label: '网络安全', icon: Shield, color: '#6366F1', bg: '#EEF2FF' },
-  { key: 'tech', label: '科技/互联网', icon: Monitor, color: '#0EA5E9', bg: '#F0F9FF' },
-  { key: 'consumer', label: '消费电子/数码', icon: Smartphone, color: '#F97316', bg: '#FFF7ED' },
-  { key: 'macro', label: '财经/宏观', icon: TrendingUp, color: '#14B8A6', bg: '#F0FDFA' },
-  { key: 'science', label: '科学/前沿', icon: Atom, color: '#A855F7', bg: '#FAF5FF' },
+  { key: 'ai', label: 'AI/大模型', icon: Sparkles, color: 'rgb(var(--violet-500))', bg: 'rgb(var(--violet-50))' },
+  { key: 'semi', label: '半导体/芯片', icon: Cpu, color: 'rgb(var(--pink-500))', bg: 'rgb(var(--pink-50))' },
+  { key: 'robot', label: '机器人/自动化', icon: Bot, color: 'rgb(var(--cyan-500))', bg: 'rgb(var(--cyan-50))' },
+  { key: 'auto', label: '汽车/新能源车', icon: Car, color: 'rgb(var(--emerald-500))', bg: 'rgb(var(--emerald-50))' },
+  { key: 'energy', label: '能源/新能源', icon: Zap, color: 'rgb(var(--amber-500))', bg: 'rgb(var(--amber-50))' },
+  { key: 'bio', label: '生物医药/健康', icon: Heart, color: 'rgb(var(--red-500))', bg: 'rgb(var(--red-50))' },
+  { key: 'space', label: '航天/太空', icon: Rocket, color: 'rgb(var(--blue-500))', bg: 'rgb(var(--blue-50))' },
+  { key: 'security', label: '网络安全', icon: Shield, color: 'rgb(var(--indigo-500))', bg: 'rgb(var(--indigo-50))' },
+  { key: 'tech', label: '科技/互联网', icon: Monitor, color: 'rgb(var(--sky-500))', bg: 'rgb(var(--sky-50))' },
+  { key: 'consumer', label: '消费电子/数码', icon: Smartphone, color: 'rgb(var(--orange-500))', bg: 'rgb(var(--orange-50))' },
+  { key: 'macro', label: '财经/宏观', icon: TrendingUp, color: 'rgb(var(--teal-500))', bg: 'rgb(var(--teal-50))' },
+  { key: 'science', label: '科学/前沿', icon: Atom, color: 'rgb(var(--purple-500))', bg: 'rgb(var(--purple-50))' },
 ]
 
 export default function InvestmentNewsPage() {
@@ -121,14 +121,14 @@ export default function InvestmentNewsPage() {
   }
 
   return (
-    <div className="p-3 md:p-6" style={{ background: '#F8F9FC' }}>
+    <div className="p-3 md:p-6">
       {/* Header */}
       <div className="mb-4 md:mb-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm"
-              style={{ background: 'linear-gradient(135deg, #513CC8, #7C3AED)' }}>
-              <Newspaper size={20} className="text-white" />
+            <div className="size-10 rounded-xl flex items-center justify-center"
+              style={{ background: 'rgb(var(--primary))' }}>
+              <Newspaper size={24} className="text-on-color" />
             </div>
             <div>
               <h1 className="text-lg md:text-xl font-bold text-gray-900">投资资讯</h1>
@@ -140,24 +140,24 @@ export default function InvestmentNewsPage() {
             <div className="relative">
               <button 
                 onClick={() => setShowDatePicker(!showDatePicker)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-primary transition"
-                style={{ background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(81,60,200,0.1)' }}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-primary transition"
+                style={{ background: 'rgb(var(--card))', border: '1px solid rgb(var(--border))' }}
               >
-                <Calendar size={14} />
+                <Calendar size={16} />
                 <span>{selectedDate || '最新'}</span>
               </button>
               {showDatePicker && dates.length > 0 && (
-                <div className="absolute right-0 top-full mt-1 z-50 rounded-xl shadow-xl border border-gray-100 overflow-hidden"
-                  style={{ background: 'rgba(255,255,255,0.98)', backdropFilter: 'blur(20px)', minWidth: '160px' }}>
+                <div className="absolute right-0 top-full mt-1 z-50 rounded-xl border border-gray-100 overflow-hidden"
+                  style={{ background: 'rgb(var(--card))', minWidth: '160px' }}>
                   <button 
                     onClick={() => { setSelectedDate(''); setShowDatePicker(false) }}
-                    className={`w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition ${!selectedDate ? 'text-primary font-medium' : 'text-gray-600'}`}
+                    className={`w-full px-4 py-3 text-left text-sm hover:bg-accent transition ${!selectedDate ? 'text-primary font-medium' : 'text-gray-600'}`}
                   >
                     最新资讯
                   </button>
                   {dates.map(d => (
                     <button key={d} onClick={() => { setSelectedDate(d); setShowDatePicker(false) }}
-                      className={`w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition ${selectedDate === d ? 'text-primary font-medium' : 'text-gray-600'}`}
+                      className={`w-full px-4 py-3 text-left text-sm hover:bg-accent transition ${selectedDate === d ? 'text-primary font-medium' : 'text-gray-600'}`}
                     >
                       {d}
                     </button>
@@ -169,10 +169,10 @@ export default function InvestmentNewsPage() {
             <button 
               onClick={handleRefresh} 
               disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-white font-medium transition hover:opacity-90 disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, #513CC8, #7C3AED)' }}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-on-color font-medium transition hover:opacity-90 disabled:opacity-50"
+              style={{ background: 'rgb(var(--primary))' }}
             >
-              <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+              <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
               <span className="hidden sm:inline">{refreshing ? '刷新中...' : '刷新资讯'}</span>
             </button>
           </div>
@@ -189,11 +189,11 @@ export default function InvestmentNewsPage() {
               <button
                 key={track.key}
                 onClick={() => setActiveTrack(track.key)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs md:text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0
-                  ${isActive ? 'text-white shadow-md scale-[1.02]' : 'text-gray-600 hover:text-gray-900'}`}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs md:text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0
+                  ${isActive ? 'text-on-color scale-[1.02]' : 'text-gray-600 hover:text-gray-900'}`}
                 style={isActive 
-                  ? { background: `linear-gradient(135deg, ${track.color}, ${track.color}dd)`, boxShadow: `0 4px 14px ${track.color}40` }
-                  : { background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(0,0,0,0.05)' }}
+                  ? { background: `${track.color}` }
+                  : { background: 'rgb(var(--card))', border: '1px solid rgb(var(--border))' }}
               >
                 <Icon size={14} />
                 <span>{track.label}</span>
@@ -207,25 +207,25 @@ export default function InvestmentNewsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Left: Highlights Panel */}
         <div className="lg:col-span-1">
-          <div className="rounded-2xl p-4 md:p-5 border border-white/60 shadow-sm"
-            style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(20px)' }}>
+          <div className="rounded-2xl p-4 md:p-5 border border-border"
+            style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+              <div className="size-8 rounded-lg flex items-center justify-center"
                 style={{ background: currentTrack?.bg, color: currentTrack?.color }}>
                 <TrackIcon size={16} />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-gray-900">今日要点</h2>
-                <p className="text-[10px] text-gray-400">AI 智能摘要</p>
+                <p className="text-xs text-gray-400">AI 智能摘要</p>
               </div>
-              <Sparkles size={14} className="ml-auto text-primary opacity-60" />
+              <Sparkles size={16} className="ml-auto text-primary opacity-60" />
             </div>
 
             {highlightsLoading ? (
               <div className="space-y-3">
                 {[1,2,3].map(i => (
                   <div key={i} className="animate-pulse">
-                    <div className="h-3 bg-gray-200 rounded w-full mb-1.5"></div>
+                    <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
                     <div className="h-3 bg-gray-200 rounded w-3/4"></div>
                   </div>
                 ))}
@@ -233,9 +233,9 @@ export default function InvestmentNewsPage() {
             ) : highlights.length > 0 ? (
               <div className="space-y-3">
                 {highlights.map((h, idx) => (
-                  <div key={idx} className="flex gap-2.5 group">
-                    <div className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white mt-0.5"
-                      style={{ background: idx < 2 ? currentTrack?.color : '#94A3B8' }}>
+                  <div key={idx} className="flex gap-3 group">
+                    <div className="flex-shrink-0 size-6 rounded-md flex items-center justify-center text-xs font-bold text-on-color mt-1"
+                      style={{ background: idx < 2 ? currentTrack?.color : 'rgb(var(--gray-400))' }}>
                       {idx + 1}
                     </div>
                     <p className="text-sm text-gray-700 leading-relaxed group-hover:text-gray-900 transition">
@@ -255,11 +255,11 @@ export default function InvestmentNewsPage() {
             {/* Source badges */}
             {highlights.length > 0 && (
               <div className="mt-4 pt-3 border-t border-gray-100">
-                <p className="text-[10px] text-gray-400 mb-1.5">数据来源</p>
+                <p className="text-xs text-gray-400 mb-2">数据来源</p>
                 <div className="flex flex-wrap gap-1">
                   {getTrackSources(activeTrack).slice(0, 5).map(src => (
-                    <span key={src} className="px-2 py-0.5 rounded-full text-[10px] text-gray-500"
-                      style={{ background: 'rgba(81,60,200,0.05)' }}>
+                    <span key={src} className="px-2 py-1 rounded-sm text-xs text-gray-500"
+                      style={{ background: 'rgb(var(--accent))' }}>
                       {src}
                     </span>
                   ))}
@@ -271,24 +271,24 @@ export default function InvestmentNewsPage() {
 
         {/* Right: News List */}
         <div className="lg:col-span-2">
-          <div className="rounded-2xl p-4 md:p-5 border border-white/60 shadow-sm"
-            style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(20px)' }}>
+          <div className="rounded-2xl p-4 md:p-5 border border-border"
+            style={{ background: 'rgb(var(--card))' }}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Globe size={16} style={{ color: currentTrack?.color }} />
                 <h2 className="text-sm font-bold text-gray-900">{currentTrack?.label} 资讯</h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full text-gray-400"
-                  style={{ background: 'rgba(0,0,0,0.03)' }}>
+                <span className="text-xs px-2 py-1 rounded-sm text-gray-400"
+                  style={{ background: 'rgb(var(--secondary))' }}>
                   {news.length} 条
                 </span>
               </div>
-              {loading && <RefreshCw size={14} className="animate-spin text-primary" />}
+              {loading && <RefreshCw size={16} className="animate-spin text-primary" />}
             </div>
 
             {loading && news.length === 0 ? (
               <div className="space-y-4">
                 {[1,2,3,4,5].map(i => (
-                  <div key={i} className="animate-pulse p-3 rounded-xl" style={{ background: 'rgba(0,0,0,0.02)' }}>
+                  <div key={i} className="animate-pulse p-3 rounded-xl" style={{ background: 'rgb(var(--secondary))' }}>
                     <div className="h-4 bg-gray-200 rounded w-4/5 mb-2"></div>
                     <div className="h-3 bg-gray-100 rounded w-full mb-1"></div>
                     <div className="h-3 bg-gray-100 rounded w-2/3"></div>
@@ -296,7 +296,7 @@ export default function InvestmentNewsPage() {
                 ))}
               </div>
             ) : news.length > 0 ? (
-              <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
                 {news.map((item, idx) => (
                   <NewsCard key={item.id || idx} item={item} trackColor={currentTrack?.color} />
                 ))}
@@ -334,8 +334,8 @@ function NewsCard({ item, trackColor }) {
       href={link} 
       target="_blank" 
       rel="noopener noreferrer"
-      className="block p-3 md:p-4 rounded-xl transition-all duration-200 hover:shadow-md group cursor-pointer"
-      style={{ background: 'rgba(248,249,252,0.6)', border: '1px solid rgba(0,0,0,0.03)' }}
+      className="block p-3 md:p-4 rounded-xl transition-all duration-200 group cursor-pointer"
+      style={{ background: 'rgb(var(--secondary))', border: '1px solid rgb(var(--border))' }}
     >
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 w-1 h-full min-h-[40px] rounded-full opacity-60"
@@ -347,7 +347,7 @@ function NewsCard({ item, trackColor }) {
           </h3>
           {/* Original title (if different) */}
           {originalTitle && originalTitle !== title && (
-            <p className="text-xs text-gray-400 mb-1.5 line-clamp-1 italic">
+            <p className="text-xs text-gray-400 mb-2 line-clamp-1 italic">
               {originalTitle}
             </p>
           )}
@@ -358,20 +358,20 @@ function NewsCard({ item, trackColor }) {
             </p>
           )}
           {/* Meta info */}
-          <div className="flex items-center gap-3 text-[11px] text-gray-400">
+          <div className="flex items-center gap-3 text-xs text-gray-400">
             {source && (
               <span className="flex items-center gap-1">
-                <Globe size={10} />
+                <Globe size={16} />
                 {source}
               </span>
             )}
             {publishedAt && (
               <span className="flex items-center gap-1">
-                <Clock size={10} />
+                <Clock size={16} />
                 {formatTimeDisplay(publishedAt)}
               </span>
             )}
-            <ExternalLink size={10} className="ml-auto opacity-0 group-hover:opacity-100 transition text-primary" />
+            <ExternalLink size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition text-primary" />
           </div>
         </div>
       </div>

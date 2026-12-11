@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell } = require('electron')
+const { app, BrowserWindow, Menu, shell, nativeTheme, ipcMain } = require('electron')
 const path = require('path')
 
 // 单实例：重复启动时聚焦已有窗口
@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 680,
     title: 'QuantMind',
-    backgroundColor: '#F8F9FC',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#121418' : '#F8F9FC',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -46,6 +46,11 @@ function createWindow() {
 
 app.on('second-instance', () => {
   if (win) { if (win.isMinimized()) win.restore(); win.focus() }
+})
+
+ipcMain.on('theme:set', (_e, mode) => {
+  nativeTheme.themeSource = ['light', 'dark'].includes(mode) ? mode : 'system'
+  win?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#121418' : '#F8F9FC')
 })
 
 app.whenReady().then(() => {

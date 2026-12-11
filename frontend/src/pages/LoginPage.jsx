@@ -5,6 +5,7 @@ import useStore from '../store/useStore'
 import toast from 'react-hot-toast'
 import { Lock, User, Eye, EyeOff, Server, CheckCircle2, Loader2 } from 'lucide-react'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 
@@ -55,11 +56,12 @@ export default function LoginPage() {
     setLoading(false)
   }
 
+  // 字段：标签与输入间距 8；图标 16 放在 40 高输入框内垂直居中，距左 12，输入文字左内边距 40 → 所有字段文字共用一条左对齐线
   const Field = ({ label, icon: Icon, right, children }) => (
-    <div className="space-y-1.5">
-      <label className="text-xs font-medium text-gray-600">{label}</label>
+    <div className="space-y-2">
+      <label className="block text-xs font-medium text-gray-600">{label}</label>
       <div className="relative">
-        <Icon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Icon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
         {children}
         {right}
       </div>
@@ -68,26 +70,24 @@ export default function LoginPage() {
 
   return (
     <div
-      className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden px-4"
-      style={{
-        background:
-          'radial-gradient(900px 500px at 15% 10%, hsl(254 80% 94% / .9), transparent 60%), radial-gradient(800px 500px at 90% 95%, hsl(249 70% 92% / .8), transparent 55%), hsl(var(--background))',
-        paddingTop: 'max(1rem, var(--safe-top))',
-        paddingBottom: 'max(1rem, var(--safe-bottom))',
-      }}
+      className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden bg-background px-4"
+      style={{ paddingTop: 'max(16px, var(--safe-top))', paddingBottom: 'max(16px, var(--safe-bottom))' }}
     >
-      <div className="w-full max-w-[22rem] py-6 page-in">
-        {/* Logo */}
+      <div className="absolute right-4 top-4 w-24" style={{ top: 'max(16px, var(--safe-top))' }}>
+        <ThemeToggle compact className="w-full" />
+      </div>
+      <div className="page-in w-full max-w-sm py-6">
+        {/* Logo：64 展示尺寸，其余元素与其居中对齐 */}
         <div className="mb-6 text-center">
-          <Logo size={64} className="mx-auto mb-3 drop-shadow-[0_8px_20px_rgba(81,60,200,0.35)]" />
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">QuantMind</h1>
-          <p className="mt-1 text-[13px] text-gray-500">A股 AI 量化炒股平台</p>
+          <Logo size={64} className="mx-auto mb-4" />
+          <h1 className="text-2xl font-semibold text-gray-900">QuantMind</h1>
+          <p className="mt-1 text-sm text-gray-500">A股 AI 量化炒股平台</p>
         </div>
 
-        {/* 登录卡片 */}
-        <div className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-pop backdrop-blur sm:p-6">
+        {/* 登录卡片：圆角 16 / 内边距 24 → 内部控件圆角 8（≤ 16-24 的同心下限，使用控件档位 8） */}
+        <div className="rounded-2xl border bg-card p-6">
           <h2 className="mb-4 text-center text-base font-semibold text-gray-900">登录系统</h2>
-          <form onSubmit={handleLogin} className="space-y-3.5">
+          <form onSubmit={handleLogin} className="space-y-4">
             {client && (
               <Field label="服务器地址" icon={Server}>
                 <div className="flex gap-2">
@@ -95,10 +95,10 @@ export default function LoginPage() {
                     type="text" value={serverUrl} inputMode="url" autoCapitalize="off" autoCorrect="off"
                     onChange={(e) => { setServerInput(e.target.value); setServerOk(false) }}
                     placeholder="http://192.168.1.10 或 https://…"
-                    className="h-10 pl-9 text-[13px]"
+                    className="pl-10"
                   />
-                  <Button type="button" variant="outline" onClick={verifyServer} disabled={checking} className="h-10 shrink-0 px-3 text-[13px]">
-                    {serverOk ? <CheckCircle2 size={16} className="text-green-500" /> : checking ? <Loader2 size={14} className="animate-spin" /> : '测试'}
+                  <Button type="button" variant="outline" size="lg" onClick={verifyServer} disabled={checking} className="shrink-0 px-4">
+                    {serverOk ? <CheckCircle2 size={16} className="text-green-500" /> : checking ? <Loader2 size={16} className="animate-spin" /> : '测试'}
                   </Button>
                 </div>
               </Field>
@@ -107,14 +107,14 @@ export default function LoginPage() {
               <Input
                 type="text" value={username} onChange={(e) => setUsername(e.target.value)}
                 placeholder="请输入用户名" autoComplete="username" autoCapitalize="off"
-                className="h-10 pl-9"
+                className="pl-10"
               />
             </Field>
             <Field
               label="密码" icon={Lock}
               right={
                 <button type="button" onClick={() => setShowPwd(!showPwd)} aria-label={showPwd ? '隐藏密码' : '显示密码'}
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                  className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-secondary hover:text-gray-700">
                   {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               }
@@ -122,17 +122,17 @@ export default function LoginPage() {
               <Input
                 type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
                 placeholder="请输入密码" autoComplete="current-password"
-                className="h-10 pl-9 pr-10"
+                className="pl-10 pr-10"
               />
             </Field>
-            <Button type="submit" disabled={loading} className="mt-1 h-10 w-full text-sm shadow-[0_4px_14px_rgba(81,60,200,0.30)]">
-              {loading ? <><Loader2 size={15} className="animate-spin" /> 登录中…</> : '登 录'}
+            <Button type="submit" size="lg" disabled={loading} className="w-full">
+              {loading ? <><Loader2 size={16} className="animate-spin" /> 登录中…</> : '登 录'}
             </Button>
           </form>
-          <p className="mt-4 text-center text-[11px] text-gray-400">智能量化 · 数据驱动 · AI 赋能投资决策</p>
+          <p className="mt-4 text-center text-xs text-gray-500">智能量化 · 数据驱动 · AI 赋能投资决策</p>
         </div>
 
-        <p className="mt-5 text-center text-[11px] leading-relaxed text-gray-400">
+        <p className="mt-6 text-center text-xs text-gray-500">
           Powered by Hermes Agent · DeepSeek · Baostock · 东方财富
           <br />QuantMind v2.5 &copy; 2026
         </p>

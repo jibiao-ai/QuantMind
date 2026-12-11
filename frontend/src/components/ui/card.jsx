@@ -1,8 +1,9 @@
 import * as React from 'react'
 import { cn } from '../../lib/utils'
 
+// 卡片 = 纯色表面 + 1px 边框，圆角 12；内边距 16（内容与卡片边缘的距离 ≥ 外圆角，内层不再需要圆角）
 const Card = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('rounded-xl border bg-card text-card-foreground shadow-card', className)} {...props} />
+  <div ref={ref} className={cn('rounded-xl border bg-card text-card-foreground', className)} {...props} />
 ))
 Card.displayName = 'Card'
 
@@ -12,7 +13,7 @@ const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
 CardHeader.displayName = 'CardHeader'
 
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn('text-sm font-semibold leading-none tracking-tight', className)} {...props} />
+  <h3 ref={ref} className={cn('text-sm font-semibold', className)} {...props} />
 ))
 CardTitle.displayName = 'CardTitle'
 

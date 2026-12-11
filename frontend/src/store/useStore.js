@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { getThemeMode, resolveTheme, setThemeMode } from '../lib/theme'
 
 const useStore = create((set, get) => ({
   // Auth
@@ -17,6 +18,12 @@ const useStore = create((set, get) => ({
     localStorage.removeItem('user')
     set({ token: null, user: null, isAuthenticated: false })
   },
+
+  // Theme：light / dark / system；resolvedTheme 是当前实际生效的 light | dark（图表等需要读取具体色值的组件订阅它）
+  themeMode: getThemeMode(),
+  resolvedTheme: resolveTheme(),
+  setTheme: (mode) => set({ themeMode: mode, resolvedTheme: setThemeMode(mode) }),
+  syncTheme: (resolved) => set({ resolvedTheme: resolved }),
 
   // Navigation
   currentPage: 'dashboard',

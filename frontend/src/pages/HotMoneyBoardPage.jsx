@@ -37,10 +37,8 @@ function HotMoneyTicker({ items, speed = 30 }) {
   if (!items || items.length === 0) return null
 
   return (
-    <div className="overflow-hidden whitespace-nowrap relative rounded-lg border py-2.5 px-3"
-      style={{ background: 'linear-gradient(90deg, #F0EDFA, #E8E3F8, #F0EDFA)', borderColor: '#D4C8F0' }}>
-      <div className="absolute left-0 top-0 bottom-0 w-10 z-10" style={{ background: 'linear-gradient(90deg, #F0EDFA, transparent)' }} />
-      <div className="absolute right-0 top-0 bottom-0 w-10 z-10" style={{ background: 'linear-gradient(270deg, #F0EDFA, transparent)' }} />
+    <div className="overflow-hidden whitespace-nowrap relative rounded-lg border py-3 px-3"
+      style={{ background: 'rgb(var(--brand-50))', borderColor: 'rgb(var(--gray-300))' }}>
       <div
         ref={contentRef}
         className="inline-block"
@@ -49,17 +47,17 @@ function HotMoneyTicker({ items, speed = 30 }) {
         {[...items, ...items].map((item, idx) => (
           <span key={idx} className="inline-flex items-center mx-3 text-sm">
             <span className={`font-bold ${item.is_known ? 'text-primary' : 'text-gray-600'}`}>
-              {item.is_known && <Crown size={12} className="inline mr-0.5 text-primary" />}
+              {item.is_known && <Crown size={16} className="inline mr-1 text-primary" />}
               {item.trader}
             </span>
-            <span className="mx-1.5">
-              {item.action === '买入' ? <ArrowUpRight size={14} className="inline text-red-500" /> : <ArrowDownRight size={14} className="inline text-green-500" />}
+            <span className="mx-2">
+              {item.action === '买入' ? <ArrowUpRight size={16} className="inline text-red-500" /> : <ArrowDownRight size={16} className="inline text-green-500" />}
             </span>
             <span className={`font-medium ${item.action === '买入' ? 'text-red-600' : 'text-green-600'}`}>
               {item.action}
             </span>
             <span className="mx-1 font-semibold text-gray-800">{item.stock}</span>
-            <span className="ml-1.5 text-xs font-mono font-bold" style={{ color: '#513CC8' }}>
+            <span className="ml-2 text-xs font-mono font-bold" style={{ color: 'rgb(var(--primary))' }}>
               {formatAmt(item.amount)}
             </span>
             {idx < items.length * 2 - 1 && <span className="mx-3 text-gray-300">|</span>}
@@ -94,27 +92,27 @@ function SummaryCards({ traders }) {
   }, null)
 
   const cards = [
-    { label: '最大笔数', value: maxTrades?.trade_count + '笔', trader: maxTrades?.trader_name, color: '#513CC8' },
-    { label: '最大金额', value: formatAmt((maxAmount?.total_buy || 0) + (maxAmount?.total_sell || 0)), trader: maxAmount?.trader_name, color: '#3B82F6' },
-    { label: '最大净额', value: formatAmt(maxNet?.total_net), trader: maxNet?.trader_name, color: '#F59E0B' },
-    { label: '最大买入', value: formatAmt(maxBuy?.total_buy), trader: maxBuy?.trader_name, color: '#EF4444' },
-    { label: '最大卖出', value: formatAmt(maxSell?.total_sell), trader: maxSell?.trader_name, color: '#22C55E' },
+    { label: '最大笔数', value: maxTrades?.trade_count + '笔', trader: maxTrades?.trader_name, color: 'rgb(var(--primary))' },
+    { label: '最大金额', value: formatAmt((maxAmount?.total_buy || 0) + (maxAmount?.total_sell || 0)), trader: maxAmount?.trader_name, color: 'rgb(var(--blue-500))' },
+    { label: '最大净额', value: formatAmt(maxNet?.total_net), trader: maxNet?.trader_name, color: 'rgb(var(--amber-500))' },
+    { label: '最大买入', value: formatAmt(maxBuy?.total_buy), trader: maxBuy?.trader_name, color: 'rgb(var(--red-500))' },
+    { label: '最大卖出', value: formatAmt(maxSell?.total_sell), trader: maxSell?.trader_name, color: 'rgb(var(--green-500))' },
   ]
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
       {cards.map((card, i) => (
-        <div key={i} className="relative rounded-lg p-2.5 text-center border border-gray-100 bg-white hover:shadow-md transition cursor-default"
+        <div key={i} className="relative rounded-lg p-3 text-center border border-gray-100 bg-card transition cursor-default"
           onMouseEnter={() => setHoveredCard(i)}
           onMouseLeave={() => setHoveredCard(null)}>
-          <p className="text-[10px] text-gray-400">{card.label}</p>
+          <p className="text-xs text-gray-400">{card.label}</p>
           <p className="text-base font-bold" style={{ color: card.color }}>{card.value}</p>
           {/* Tooltip */}
           {hoveredCard === i && card.trader && (
-            <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md text-xs font-medium text-white whitespace-nowrap z-50 shadow-lg"
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-md text-xs font-medium text-on-color whitespace-nowrap z-50"
               style={{ background: card.color }}>
               {card.trader}
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45" style={{ background: card.color }} />
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 size-2 rotate-45" style={{ background: card.color }} />
             </div>
           )}
         </div>
@@ -232,21 +230,21 @@ function CalendarPicker({ dates, tradeDate, onChange }) {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:border-primary transition text-sm shadow-sm whitespace-nowrap">
-        <Calendar size={14} style={{ color: '#513CC8' }} />
+        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-card hover:border-primary transition text-sm whitespace-nowrap">
+        <Calendar size={16} style={{ color: 'rgb(var(--primary))' }} />
         <span className="font-medium text-gray-700">{selectedLabel}</span>
-        <ChevronDown size={14} className={`text-gray-400 transition ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={`text-gray-400 transition ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 mt-2 w-[300px] bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full right-0 mt-2 w-[300px] bg-card rounded-xl border border-gray-200 z-50 overflow-hidden">
           {/* Month Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: 'linear-gradient(135deg, #F0EDFA, #E8E3F8)' }}>
-            <button onClick={prevMonth} className="p-1 rounded-lg hover:bg-white/50 transition text-gray-600">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: 'rgb(var(--brand-50))' }}>
+            <button onClick={prevMonth} className="p-1 rounded-lg hover:bg-card/50 transition text-gray-600">
               <ChevronLeft size={16} />
             </button>
-            <span className="text-sm font-bold" style={{ color: '#513CC8' }}>{year}年 {monthNames[month]}</span>
-            <button onClick={nextMonth} className="p-1 rounded-lg hover:bg-white/50 transition text-gray-600"
+            <span className="text-sm font-bold" style={{ color: 'rgb(var(--primary))' }}>{year}年 {monthNames[month]}</span>
+            <button onClick={nextMonth} className="p-1 rounded-lg hover:bg-card/50 transition text-gray-600"
               disabled={new Date(year, month + 1, 1) > today}>
               <ChevronRight size={16} />
             </button>
@@ -276,31 +274,31 @@ function CalendarPicker({ dates, tradeDate, onChange }) {
                       key={di}
                       onClick={() => handleDayClick(day)}
                       disabled={!day || future || weekend}
-                      className={`relative flex flex-col items-center justify-center py-1.5 mx-0.5 my-0.5 rounded-lg text-xs transition
+                      className={`relative flex flex-col items-center justify-center py-2 mx-1 my-1 rounded-lg text-xs transition
                         ${!day ? '' : selected
-                          ? 'text-white font-bold shadow-md'
+                          ? 'text-on-color font-bold'
                           : available
                             ? 'hover:bg-accent cursor-pointer font-medium text-gray-700'
                             : weekend || future
                               ? 'text-gray-300 cursor-not-allowed'
                               : 'hover:bg-gray-50 cursor-pointer text-gray-500'
                         }`}
-                      style={selected ? { background: '#513CC8' } : {}}
+                      style={selected ? { background: 'rgb(var(--primary))' } : {}}
                     >
                       {day && (
                         <>
                           <span className={todayMark && !selected ? 'text-primary font-bold' : ''}>{day}</span>
                           {available && !selected && (
-                            <span className="text-[8px] text-primary opacity-60">{count}只</span>
+                            <span className="text-xs text-primary opacity-60">{count}只</span>
                           )}
                           {selected && count && (
-                            <span className="text-[8px] text-white/80">{count}只</span>
+                            <span className="text-xs text-on-color/80">{count}只</span>
                           )}
                           {!available && !weekend && !future && !selected && (
-                            <span className="text-[8px] text-gray-300">可查</span>
+                            <span className="text-xs text-gray-300">可查</span>
                           )}
                           {todayMark && !selected && (
-                            <div className="absolute bottom-0.5 w-1 h-1 rounded-full" style={{ background: '#513CC8' }} />
+                            <div className="absolute bottom-1 size-2 rounded-full" style={{ background: 'rgb(var(--primary))' }} />
                           )}
                         </>
                       )}
@@ -324,15 +322,15 @@ function BuySellRatioBar({ buy, sell }) {
   const sellPct = ((sell || 0) / total) * 100
 
   return (
-    <div className="flex items-center gap-1.5 w-full">
-      <span className="text-[10px] font-bold text-red-500 w-12 text-right">{formatAmt(buy)}</span>
-      <div className="flex-1 h-2.5 rounded-full overflow-hidden flex bg-gray-100">
+    <div className="flex items-center gap-2 w-full">
+      <span className="text-xs font-bold text-red-500 w-12 text-right">{formatAmt(buy)}</span>
+      <div className="flex-1 h-3 rounded-full overflow-hidden flex bg-gray-100">
         <div className="h-full rounded-l-full transition-all duration-500" 
-          style={{ width: `${buyPct}%`, background: 'linear-gradient(90deg, #EF4444, #F87171)' }} />
+          style={{ width: `${buyPct}%`, background: 'rgb(var(--red-500))' }} />
         <div className="h-full rounded-r-full transition-all duration-500" 
-          style={{ width: `${sellPct}%`, background: 'linear-gradient(90deg, #4ADE80, #22C55E)' }} />
+          style={{ width: `${sellPct}%`, background: 'rgb(var(--green-400))' }} />
       </div>
-      <span className="text-[10px] font-bold text-green-500 w-12 text-left">{formatAmt(sell)}</span>
+      <span className="text-xs font-bold text-green-500 w-12 text-left">{formatAmt(sell)}</span>
     </div>
   )
 }
@@ -354,18 +352,18 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
   }, [traders])
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm h-full flex flex-col" style={{ minHeight: 'calc(100vh - 380px)' }}>
+    <div className="bg-card rounded-xl border border-gray-100 overflow-hidden h-full flex flex-col" style={{ minHeight: 'calc(100vh - 380px)' }}>
       {/* Sort Buttons */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100" style={{ background: '#F9F8FC' }}>
-        <h3 className="text-sm font-bold text-gray-700 flex items-center gap-1.5">
-          <Zap size={14} style={{ color: '#513CC8' }} /> 游资排行
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: 'rgb(var(--gray-50))' }}>
+        <h3 className="text-sm font-bold text-gray-700 flex items-center gap-2">
+          <Zap size={16} style={{ color: 'rgb(var(--primary))' }} /> 游资排行
         </h3>
-        <div className="flex gap-1 bg-gray-100 rounded-lg p-0.5">
+        <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           {[{key:'net',label:'净额'},{key:'buy',label:'买入'},{key:'sell',label:'卖出'}].map(s => (
             <button key={s.key} onClick={() => onSortChange(s.key)}
-              className={`px-2.5 py-1 text-xs rounded-md transition ${
-                sortBy === s.key ? 'bg-white shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700'}`}
-              style={sortBy === s.key ? { color: '#513CC8' } : {}}>
+              className={`px-3 py-1 text-xs rounded-md transition ${
+                sortBy === s.key ? 'bg-card font-bold' : 'text-gray-500 hover:text-gray-700'}`}
+              style={sortBy === s.key ? { color: 'rgb(var(--primary))' } : {}}>
               {s.label}
             </button>
           ))}
@@ -379,24 +377,24 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
           return (
           <div key={globalIdx} className="border-b border-gray-50 last:border-0">
             <div
-              className="px-4 py-2.5 hover:bg-[#F9F8FC] cursor-pointer transition"
+              className="px-4 py-3 hover:bg-[rgb(var(--gray-50))] cursor-pointer transition"
               onClick={() => setExpandedTrader(expandedTrader === globalIdx ? null : globalIdx)}
             >
               {/* Top row: rank, name, net amount */}
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span className={`text-xs w-5 text-center font-bold ${globalIdx < 3 ? 'text-primary' : 'text-gray-400'}`}>{globalIdx + 1}</span>
                   <span className={`text-sm font-semibold truncate max-w-[140px] ${trader.is_known ? 'text-primary' : 'text-gray-700'}`}>
-                    {trader.is_known && <Crown size={11} className="inline mr-0.5" style={{ color: '#513CC8' }} />}
+                    {trader.is_known && <Crown size={16} className="inline mr-1" style={{ color: 'rgb(var(--primary))' }} />}
                     {trader.trader_name}
                   </span>
-                  <span className="text-[10px] text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">{trader.trade_count}笔</span>
+                  <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded">{trader.trade_count}笔</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-bold font-mono ${(trader.total_net || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                     净{formatAmt(trader.total_net)}
                   </span>
-                  {expandedTrader === globalIdx ? <ChevronUp size={14} className="text-gray-400" /> : <ChevronDown size={14} className="text-gray-400" />}
+                  {expandedTrader === globalIdx ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
                 </div>
               </div>
               {/* Buy/Sell ratio bar */}
@@ -407,8 +405,8 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
 
             {/* Expanded trades */}
             {expandedTrader === globalIdx && (
-              <div className="px-3 pb-3" style={{ background: '#FAFAFF' }}>
-                <div className="flex items-center gap-3 text-[10px] text-gray-500 mb-1.5 px-2 py-1">
+              <div className="px-3 pb-3" style={{ background: 'rgb(var(--gray-50))' }}>
+                <div className="flex items-center gap-3 text-xs text-gray-500 mb-2 px-2 py-1">
                   <span>买入 <span className="text-red-500 font-bold">{formatAmt(trader.total_buy)}</span></span>
                   <span>卖出 <span className="text-green-500 font-bold">{formatAmt(trader.total_sell)}</span></span>
                   <span>净额 <span className={`font-bold ${(trader.total_net || 0) >= 0 ? 'text-red-500' : 'text-green-500'}`}>{formatAmt(trader.total_net)}</span></span>
@@ -418,14 +416,14 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
                     <div key={sIdx}
                       onClick={() => onSelectStock(stock)}
                       className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition text-xs
-                        ${selectedCode === stock.code ? 'border shadow-sm' : 'bg-white hover:bg-gray-50 border border-transparent'}`}
-                      style={selectedCode === stock.code ? { borderColor: '#513CC8', background: '#F0EDFA' } : {}}>
+                        ${selectedCode === stock.code ? 'border' : 'bg-card hover:bg-gray-50 border border-transparent'}`}
+                      style={selectedCode === stock.code ? { borderColor: 'rgb(var(--primary))', background: 'rgb(var(--brand-50))' } : {}}>
                       <div className="flex items-center gap-2">
                         <span className={`font-medium ${(stock.pct_chg || 0) >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {stock.name}
                         </span>
                         <span className="text-gray-400">{stock.code}</span>
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${
                           stock.side === '0' ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-green-50 text-green-600 border border-green-100'}`}>
                           {stock.side === '0' ? '买' : '卖'}
                         </span>
@@ -448,15 +446,15 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center px-4 py-2.5 border-t border-gray-100 gap-3" style={{ background: '#F9F8FC' }}>
+        <div className="flex items-center justify-center px-4 py-3 border-t border-gray-100 gap-3" style={{ background: 'rgb(var(--gray-50))' }}>
           <span className="text-xs text-gray-500 whitespace-nowrap shrink-0">
             共{traders?.length || 0}位游资
           </span>
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage <= 1}
-              className={`px-1.5 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="首页"
             >
               {'<<'}
@@ -464,7 +462,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
-              className={`px-1.5 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="上一页"
             >
               {'<'}
@@ -485,11 +483,11 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
               for (let p = startPage; p <= endPage; p++) {
                 pages.push(
                   <button key={p} onClick={() => setCurrentPage(p)}
-                    className={`w-6 h-6 rounded text-xs font-medium transition ${
+                    className={`size-6 rounded text-xs font-medium transition ${
                       p === currentPage 
-                        ? 'text-white shadow-sm' 
+                        ? 'text-on-color' 
                         : 'text-gray-500 hover:bg-gray-100'}`}
-                    style={p === currentPage ? { background: '#513CC8' } : {}}
+                    style={p === currentPage ? { background: 'rgb(var(--primary))' } : {}}
                   >
                     {p}
                   </button>
@@ -503,7 +501,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
-              className={`px-1.5 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="下一页"
             >
               {'>'}
@@ -511,7 +509,7 @@ function TraderListPanel({ traders, onSelectStock, selectedCode, sortBy, onSortC
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage >= totalPages}
-              className={`px-1.5 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
+              className={`px-2 py-1 rounded text-xs transition ${currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'}`}
               title="末页"
             >
               {'>>'}
@@ -538,11 +536,11 @@ function StockDetailPanel({ code, stockInfo, onClose }) {
   const [loading, setLoading] = useState(false)
 
   const tabs = [
-    { key: 'trend', label: '分时走势', icon: <Activity size={13} /> },
-    { key: 'daily', label: '日K筹码峰', icon: <BarChart3 size={13} /> },
-    { key: 'weekly', label: '周K筹码峰', icon: <TrendingUp size={13} /> },
-    { key: 'fund', label: '主力资金', icon: <DollarSign size={13} /> },
-    { key: 'guba', label: '股吧讨论', icon: <MessageSquare size={13} /> },
+    { key: 'trend', label: '分时走势', icon: <Activity size={16} /> },
+    { key: 'daily', label: '日K筹码峰', icon: <BarChart3 size={16} /> },
+    { key: 'weekly', label: '周K筹码峰', icon: <TrendingUp size={16} /> },
+    { key: 'fund', label: '主力资金', icon: <DollarSign size={16} /> },
+    { key: 'guba', label: '股吧讨论', icon: <MessageSquare size={16} /> },
   ]
 
   useEffect(() => {
@@ -585,19 +583,19 @@ function StockDetailPanel({ code, stockInfo, onClose }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-lg flex flex-col h-full" style={{ minHeight: 'calc(100vh - 380px)' }}>
+    <div className="bg-card rounded-xl border border-gray-200 overflow-hidden flex flex-col h-full" style={{ minHeight: 'calc(100vh - 380px)' }}>
       {/* Stock Header */}
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style={{ background: '#F9F8FC' }}>
+      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style={{ background: 'rgb(var(--gray-50))' }}>
         <div className="flex items-center gap-3">
           <span className="text-base font-bold text-gray-800">{stockInfo?.name || code}</span>
           <span className="text-sm text-gray-500">{code}</span>
           {stockInfo?.pct_change != null && (
-            <span className={`text-sm font-bold px-2 py-0.5 rounded ${stockInfo.pct_change >= 0 ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'}`}>
+            <span className={`text-sm font-bold px-2 py-1 rounded ${stockInfo.pct_change >= 0 ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'}`}>
               {stockInfo.pct_change >= 0 ? '+' : ''}{stockInfo.pct_change?.toFixed(2)}%
             </span>
           )}
           {stockInfo?.reason && (
-            <span className="text-xs px-2 py-0.5 rounded border" style={{ borderColor: '#D4C8F0', color: '#513CC8', background: '#F0EDFA' }}>{stockInfo.reason}</span>
+            <span className="text-xs px-2 py-1 rounded border" style={{ borderColor: 'rgb(var(--gray-300))', color: 'rgb(var(--primary))', background: 'rgb(var(--brand-50))' }}>{stockInfo.reason}</span>
           )}
         </div>
         <button onClick={onClose} className="p-1 rounded hover:bg-gray-100 transition text-gray-400 hover:text-gray-600">
@@ -609,7 +607,7 @@ function StockDetailPanel({ code, stockInfo, onClose }) {
       <div className="flex border-b border-gray-100 px-2">
         {tabs.map(tab => (
           <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-1 px-3 py-2.5 text-xs font-medium border-b-2 transition
+            className={`flex items-center gap-1 px-3 py-3 text-xs font-medium border-b-2 transition
               ${activeTab === tab.key 
                 ? 'border-primary text-primary' 
                 : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
@@ -622,7 +620,7 @@ function StockDetailPanel({ code, stockInfo, onClose }) {
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
           <div className="flex items-center justify-center h-40">
-            <Loader2 size={20} className="animate-spin" style={{ color: '#513CC8' }} />
+            <Loader2 size={24} className="animate-spin" style={{ color: 'rgb(var(--primary))' }} />
             <span className="ml-2 text-sm text-gray-500">加载中...</span>
           </div>
         ) : (
@@ -666,27 +664,27 @@ function TrendView({ data, chipData }) {
           {preClose && (
             <line x1="0" y1={((maxPrice - preClose) / range) * 100} 
               x2={trends.length} y2={((maxPrice - preClose) / range) * 100}
-              stroke="#9ca3af" strokeWidth="0.5" strokeDasharray="3,3" />
+              stroke="rgb(var(--gray-400))" strokeWidth="0.5" strokeDasharray="3,3" />
           )}
           <polyline
             points={trends.map((t, i) => `${i},${((maxPrice - t.price) / range) * 100}`).join(' ')}
-            fill="none" stroke="#513CC8" strokeWidth="1.5" />
+            fill="none" stroke="rgb(var(--primary))" strokeWidth="1.5" />
           <polygon
             points={`0,100 ${trends.map((t, i) => `${i},${((maxPrice - t.price) / range) * 100}`).join(' ')} ${trends.length - 1},100`}
             fill="url(#trendGrad2)" opacity="0.3" />
           <defs>
             <linearGradient id="trendGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#513CC8" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#513CC8" stopOpacity="0" />
+              <stop offset="0%" stopColor="rgb(var(--primary))" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="rgb(var(--primary))" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>
       </div>
-      <div className="h-12 bg-gray-50 rounded-lg border border-gray-100 overflow-hidden flex items-end px-0.5">
+      <div className="h-12 bg-gray-50 rounded-lg border border-gray-100 overflow-hidden flex items-end px-1">
         {trends.filter((_, i) => i % Math.max(1, Math.floor(trends.length / 100)) === 0).map((t, i) => {
           const maxVol = Math.max(...trends.map(x => x.vol || 0)) || 1
           const h = ((t.vol || 0) / maxVol) * 100
-          return <div key={i} className="flex-1 mx-px" style={{ height: `${h}%`, background: t.price >= (preClose || 0) ? '#ef4444' : '#22c55e' }} />
+          return <div key={i} className="flex-1 mx-px" style={{ height: `${h}%`, background: t.price >= (preClose || 0) ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))' }} />
         })}
       </div>
 
@@ -737,24 +735,24 @@ function ChipBarChart({ chips, currentPrice, chipSummary }) {
   const displayConcentration = chipSummary?.concentration?.toFixed(1) || null
 
   return (
-    <div className="rounded-lg border overflow-hidden" style={{ borderColor: '#E8E3F8' }}>
+    <div className="rounded-lg border overflow-hidden" style={{ borderColor: 'rgb(var(--gray-200))' }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2" style={{ background: '#F9F8FC' }}>
-        <span className="text-xs font-bold flex items-center gap-1" style={{ color: '#513CC8' }}>
-          <BarChart3 size={12} /> 主散筹码分布
+      <div className="flex items-center justify-between px-3 py-2" style={{ background: 'rgb(var(--gray-50))' }}>
+        <span className="text-xs font-bold flex items-center gap-1" style={{ color: 'rgb(var(--primary))' }}>
+          <BarChart3 size={16} /> 主散筹码分布
         </span>
-        <div className="flex items-center gap-3 text-[10px]">
+        <div className="flex items-center gap-3 text-xs">
           <span className="text-gray-500">获利: <span className="font-bold text-red-500">{displayProfitRatio}%</span></span>
           <span className="text-gray-500">均价: <span className="font-bold text-gray-800">{displayAvgCost}</span></span>
-          {displayConcentration && <span className="text-gray-500">集中度: <span className="font-bold" style={{ color: '#513CC8' }}>{displayConcentration}%</span></span>}
+          {displayConcentration && <span className="text-gray-500">集中度: <span className="font-bold" style={{ color: 'rgb(var(--primary))' }}>{displayConcentration}%</span></span>}
         </div>
       </div>
       
       {/* Horizontal Bar Chart - chips displayed as horizontal bars */}
-      <div className="px-3 py-2 bg-white">
+      <div className="px-3 py-2 bg-card">
         <div className="flex gap-2" style={{ height: '120px' }}>
           {/* Price axis (left side) */}
-          <div className="flex flex-col justify-between text-[9px] text-gray-400 font-mono w-10 shrink-0">
+          <div className="flex flex-col justify-between text-xs text-gray-400 font-mono w-10 shrink-0">
             <span>{chips[chips.length - 1]?.price?.toFixed(1)}</span>
             <span className="text-primary font-bold">{currentPrice?.toFixed(1)}</span>
             <span>{chips[0]?.price?.toFixed(1)}</span>
@@ -770,8 +768,8 @@ function ChipBarChart({ chips, currentPrice, chipSummary }) {
               const linePos = ((maxChipPrice - currentPrice) / priceRange) * 100
               return linePos >= 0 && linePos <= 100 ? (
                 <div className="absolute left-0 right-0 border-t border-dashed z-10" 
-                  style={{ top: `${linePos}%`, borderColor: '#513CC8' }}>
-                  <span className="absolute -right-1 -top-2 text-[8px] px-1 rounded text-white" style={{ background: '#513CC8' }}>现价</span>
+                  style={{ top: `${linePos}%`, borderColor: 'rgb(var(--primary))' }}>
+                  <span className="absolute -right-1 -top-2 text-xs px-1 rounded text-on-color" style={{ background: 'rgb(var(--primary))' }}>现价</span>
                 </div>
               ) : null
             })()}
@@ -783,12 +781,12 @@ function ChipBarChart({ chips, currentPrice, chipSummary }) {
               return (
                 <div key={i} className="flex items-center h-full" style={{ flex: 1 }}>
                   <div 
-                    className="h-[3px] rounded-r-sm transition-all"
+                    className="h-1 rounded-r-sm transition-all"
                     style={{ 
                       width: `${Math.max(1, width)}%`,
                       background: isProfit 
-                        ? 'linear-gradient(90deg, #ef4444, #f87171)' 
-                        : 'linear-gradient(90deg, #3b82f6, #60a5fa)'
+                        ? 'rgb(var(--red-500))' 
+                        : 'rgb(var(--blue-500))'
                     }} 
                   />
                 </div>
@@ -798,13 +796,13 @@ function ChipBarChart({ chips, currentPrice, chipSummary }) {
         </div>
         
         {/* Legend */}
-        <div className="flex items-center justify-center gap-4 mt-2 text-[10px] text-gray-500">
+        <div className="flex items-center justify-center gap-4 mt-2 text-xs text-gray-500">
           <span className="flex items-center gap-1">
-            <span className="w-3 h-2 rounded-sm inline-block" style={{ background: '#ef4444' }} />
+            <span className="w-3 h-2 rounded-sm inline-block" style={{ background: 'rgb(var(--red-500))' }} />
             获利筹码 {displayProfitRatio}%
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-2 rounded-sm inline-block" style={{ background: '#3b82f6' }} />
+            <span className="w-3 h-2 rounded-sm inline-block" style={{ background: 'rgb(var(--blue-500))' }} />
             套牢筹码 {(100 - parseFloat(displayProfitRatio)).toFixed(1)}%
           </span>
         </div>
@@ -829,19 +827,19 @@ function ChipKlineView({ data, period }) {
           const isUp = k.close >= k.open
           return (
             <div key={i} className="flex-1 relative mx-px" style={{ height: '100%' }}>
-              <div className="absolute left-1/2 -translate-x-1/2 w-px" style={{ top: `${((maxH - k.high) / r) * 100}%`, height: `${((k.high - k.low) / r) * 100}%`, background: isUp ? '#ef4444' : '#22c55e' }} />
-              <div className="absolute left-0 right-0 rounded-sm" style={{ top: `${top}%`, height: `${bodyH}%`, background: isUp ? '#ef4444' : '#22c55e', minHeight: '1px' }} />
+              <div className="absolute left-1/2 -translate-x-1/2 w-px" style={{ top: `${((maxH - k.high) / r) * 100}%`, height: `${((k.high - k.low) / r) * 100}%`, background: isUp ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))' }} />
+              <div className="absolute left-0 right-0 rounded-sm" style={{ top: `${top}%`, height: `${bodyH}%`, background: isUp ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))', minHeight: '1px' }} />
             </div>
           )
         })}
       </div>
       {data.chip_data?.length > 0 && (
-        <div className="rounded-lg p-3 border" style={{ background: '#F9F8FC', borderColor: '#E8E3F8' }}>
-          <p className="text-xs font-medium mb-2" style={{ color: '#513CC8' }}>筹码分布概要</p>
+        <div className="rounded-lg p-3 border" style={{ background: 'rgb(var(--gray-50))', borderColor: 'rgb(var(--gray-200))' }}>
+          <p className="text-xs font-medium mb-2" style={{ color: 'rgb(var(--primary))' }}>筹码分布概要</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
             <div><span className="text-gray-500">获利比例</span> <span className="ml-1 font-bold text-red-500">{data.chip_data[0]?.profit_ratio?.toFixed(1)}%</span></div>
             <div><span className="text-gray-500">平均成本</span> <span className="ml-1 font-bold text-gray-800">{data.chip_data[0]?.avg_cost?.toFixed(2)}</span></div>
-            <div><span className="text-gray-500">集中度</span> <span className="ml-1 font-bold" style={{ color: '#513CC8' }}>{data.chip_data[0]?.concentration?.toFixed(1)}%</span></div>
+            <div><span className="text-gray-500">集中度</span> <span className="ml-1 font-bold" style={{ color: 'rgb(var(--primary))' }}>{data.chip_data[0]?.concentration?.toFixed(1)}%</span></div>
           </div>
         </div>
       )}
@@ -865,8 +863,8 @@ function WeeklyKlineView({ data }) {
           const isUp = k.close >= k.open
           return (
             <div key={i} className="flex-1 relative mx-px" style={{ height: '100%' }}>
-              <div className="absolute left-1/2 -translate-x-1/2 w-px" style={{ top: `${((maxH - k.high) / r) * 100}%`, height: `${((k.high - k.low) / r) * 100}%`, background: isUp ? '#ef4444' : '#22c55e' }} />
-              <div className="absolute left-0 right-0 rounded-sm" style={{ top: `${top}%`, height: `${bodyH}%`, background: isUp ? '#ef4444' : '#22c55e', minHeight: '1px' }} />
+              <div className="absolute left-1/2 -translate-x-1/2 w-px" style={{ top: `${((maxH - k.high) / r) * 100}%`, height: `${((k.high - k.low) / r) * 100}%`, background: isUp ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))' }} />
+              <div className="absolute left-0 right-0 rounded-sm" style={{ top: `${top}%`, height: `${bodyH}%`, background: isUp ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))', minHeight: '1px' }} />
             </div>
           )
         })}
@@ -903,7 +901,7 @@ function FundFlowView({ data }) {
             { label: '中小单', value: data.summary.small_net },
           ].map((item, i) => (
             <div key={i} className="bg-gray-50 rounded-lg p-2 text-center">
-              <div className="text-[10px] text-gray-500">{item.label}</div>
+              <div className="text-xs text-gray-500">{item.label}</div>
               <div className={`text-sm font-bold font-mono ${(item.value || 0) >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.value)}</div>
             </div>
           ))}
@@ -913,19 +911,19 @@ function FundFlowView({ data }) {
         <table className="w-full text-xs">
           <thead className="bg-gray-50 sticky top-0">
             <tr>
-              <th className="px-2 py-1.5 text-left text-gray-500">日期</th>
-              <th className="px-2 py-1.5 text-right text-gray-500">主力净流入</th>
-              <th className="px-2 py-1.5 text-right text-gray-500">超大单</th>
-              <th className="px-2 py-1.5 text-right text-gray-500">大单</th>
+              <th className="px-2 py-2 text-left text-gray-500">日期</th>
+              <th className="px-2 py-2 text-right text-gray-500">主力净流入</th>
+              <th className="px-2 py-2 text-right text-gray-500">超大单</th>
+              <th className="px-2 py-2 text-right text-gray-500">大单</th>
             </tr>
           </thead>
           <tbody>
             {data.items.slice(0, 20).map((item, idx) => (
               <tr key={idx} className="border-t border-gray-50 hover:bg-gray-50">
-                <td className="px-2 py-1.5 text-gray-700">{item.date}</td>
-                <td className={`px-2 py-1.5 text-right font-mono ${item.main_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.main_net)}</td>
-                <td className={`px-2 py-1.5 text-right font-mono ${item.super_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.super_net)}</td>
-                <td className={`px-2 py-1.5 text-right font-mono ${item.big_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.big_net)}</td>
+                <td className="px-2 py-2 text-gray-700">{item.date}</td>
+                <td className={`px-2 py-2 text-right font-mono ${item.main_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.main_net)}</td>
+                <td className={`px-2 py-2 text-right font-mono ${item.super_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.super_net)}</td>
+                <td className={`px-2 py-2 text-right font-mono ${item.big_net >= 0 ? 'text-red-500' : 'text-green-600'}`}>{formatAmt(item.big_net)}</td>
               </tr>
             ))}
           </tbody>
@@ -940,7 +938,7 @@ function GubaView({ data }) {
   return (
     <div className="space-y-2 max-h-[400px] overflow-y-auto">
       {data.posts.map((post, idx) => (
-        <div key={idx} className="p-3 rounded-lg border border-gray-100 hover:border-[#D4C8F0] transition" style={{ background: '#FAFAFF' }}>
+        <div key={idx} className="p-3 rounded-lg border border-gray-100 hover:border-[rgb(var(--gray-300))] transition" style={{ background: 'rgb(var(--gray-50))' }}>
           <p className="text-sm text-gray-800 font-medium line-clamp-2">{post.title}</p>
           <div className="mt-1 flex items-center gap-3 text-xs text-gray-400">
             <span>{post.author}</span>
@@ -1036,12 +1034,12 @@ export default function HotMoneyBoardPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-4 md:p-6 space-y-4">
       {/* Header - styled like BroadcastPage */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: '#513CC8' }}>
-            <Zap size={18} className="text-white" />
+          <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: 'rgb(var(--primary))' }}>
+            <Zap size={16} className="text-on-color" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-gray-800">游资打板</h1>
@@ -1058,7 +1056,7 @@ export default function HotMoneyBoardPage() {
             <Download size={16} />
           </button>
           <button onClick={fetchBoard}
-            className="p-2 rounded-lg transition hover:bg-accent" style={{ color: '#513CC8' }}>
+            className="p-2 rounded-lg transition hover:bg-accent" style={{ color: 'rgb(var(--primary))' }}>
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
@@ -1075,8 +1073,8 @@ export default function HotMoneyBoardPage() {
         {/* Left: Trader List - always 50% */}
         <div className="h-full">
           {loading && !boardData ? (
-            <div className="flex items-center justify-center h-40 bg-white rounded-xl border border-gray-100">
-              <Loader2 size={24} className="animate-spin" style={{ color: '#513CC8' }} />
+            <div className="flex items-center justify-center h-40 bg-card rounded-xl border border-gray-100">
+              <Loader2 size={24} className="animate-spin" style={{ color: 'rgb(var(--primary))' }} />
               <span className="ml-2 text-sm text-gray-500">加载游资数据...</span>
             </div>
           ) : (
@@ -1095,7 +1093,7 @@ export default function HotMoneyBoardPage() {
           {selectedCode ? (
             <StockDetailPanel code={selectedCode} stockInfo={selectedStock} onClose={handleCloseDetail} />
           ) : (
-            <div className="bg-white rounded-xl border border-gray-100 h-full flex items-center justify-center shadow-sm">
+            <div className="bg-card rounded-xl border border-gray-100 h-full flex items-center justify-center">
               <div className="text-center text-gray-400">
                 <Activity size={32} className="mx-auto mb-2 opacity-40" />
                 <p className="text-sm">点击左侧游资展开后选择个股</p>
@@ -1112,7 +1110,7 @@ export default function HotMoneyBoardPage() {
           <span>日期: <span className="font-medium text-gray-600">{boardData.trade_date}</span></span>
           <span>游资: <span className="font-medium text-gray-600">{boardData.total_traders}位</span></span>
           <span>个股: <span className="font-medium text-gray-600">{boardData.total_stocks}只</span></span>
-          <span className="text-[10px]" style={{ color: '#513CC8' }}>数据来源: Tushare Pro</span>
+          <span className="text-xs" style={{ color: 'rgb(var(--primary))' }}>数据来源: Tushare Pro</span>
         </div>
       )}
     </div>

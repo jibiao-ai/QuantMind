@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { tooltipStyle as tooltipStyleFn, canvasColors } from '../lib/colors'
+import useStore from '../store/useStore'
 import { getWatchlistQuotes, addWatchlistItem, removeWatchlistItem, getStockQuote, getTrendChart, getChipDistribution, getStockFundFlow, getDragonTigerHotMoney, getGubaDiscussion } from '../services/api'
 import { Plus, Trash2, RefreshCw, Star, Search, TrendingUp, TrendingDown, ArrowUpDown, X, BarChart3, Activity, DollarSign, Users, LineChart, MessageCircle, Eye, Share2, Image, Video, ExternalLink, Loader2, AlertTriangle } from 'lucide-react'
 import { AreaChart, Area, BarChart, Bar, LineChart as RLineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ComposedChart, ReferenceLine } from 'recharts'
@@ -14,6 +16,7 @@ function ChipPeakChart({ klines, chips, summary }) {
   const [hoveredIdx, setHoveredIdx] = useState(null)
   const [tooltipData, setTooltipData] = useState(null)
   const [containerWidth, setContainerWidth] = useState(500)
+  const theme = useStore((st) => st.resolvedTheme) // 主题切换后重绘
 
   // ResizeObserver for responsive canvas
   useEffect(() => {
@@ -85,6 +88,7 @@ function ChipPeakChart({ klines, chips, summary }) {
     canvas.style.height = H + 'px'
 
     const ctx = canvas.getContext('2d')
+    const C = canvasColors(canvas)
     ctx.scale(dpr, dpr)
     ctx.clearRect(0, 0, W, H)
 
@@ -103,11 +107,11 @@ function ChipPeakChart({ klines, chips, summary }) {
     const kDrawH = klineH - padT - padB
 
     // ===== Background =====
-    ctx.fillStyle = '#FFFFFF'
+    ctx.fillStyle = C('card')
     ctx.fillRect(0, 0, W, H)
 
     // ===== Grid lines =====
-    ctx.strokeStyle = 'rgba(0,0,0,0.06)'
+    ctx.strokeStyle = C('foreground', 0.06)
     ctx.lineWidth = 0.5
     const numGridH = 5
     for (let i = 0; i <= numGridH; i++) {
@@ -119,7 +123,7 @@ function ChipPeakChart({ klines, chips, summary }) {
     }
 
     // ===== Y-axis labels (price) =====
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'
+    ctx.fillStyle = C('foreground', 0.45)
     ctx.font = '9px monospace'
     ctx.textAlign = 'right'
     for (let i = 0; i <= numGridH; i++) {
@@ -148,7 +152,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       const cx = x + barW / 2
 
       // Wick (shadow)
-      ctx.strokeStyle = isUp ? '#ef4444' : '#22c55e'
+      ctx.strokeStyle = isUp ? C('up') : C('down')
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.moveTo(cx, wickTop)
@@ -156,7 +160,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       ctx.stroke()
 
       // Body
-      ctx.fillStyle = isUp ? '#ef4444' : '#22c55e'
+      ctx.fillStyle = isUp ? C('up') : C('down')
       if (bodyH <= 1) {
         ctx.fillRect(x, bodyTop, barW, 1)
       } else {
@@ -180,23 +184,23 @@ function ChipPeakChart({ klines, chips, summary }) {
       ctx.stroke()
     }
 
-    drawMA(maData.ma5, '#f59e0b')  // yellow
-    drawMA(maData.ma10, '#3b82f6') // blue
-    drawMA(maData.ma20, '#a855f7') // purple
+    drawMA(maData.ma5, C('amber-500'))  // yellow
+    drawMA(maData.ma10, C('blue-500')) // blue
+    drawMA(maData.ma20, C('purple-500')) // purple
 
     // ===== MA Legend =====
     ctx.font = '8px sans-serif'
     const legends = [
-      { label: 'MA5', color: '#f59e0b', val: maData.ma5[maData.ma5.length - 1] },
-      { label: 'MA10', color: '#3b82f6', val: maData.ma10[maData.ma10.length - 1] },
-      { label: 'MA20', color: '#a855f7', val: maData.ma20[maData.ma20.length - 1] },
+      { label: 'MA5', color: C('amber-500'), val: maData.ma5[maData.ma5.length - 1] },
+      { label: 'MA10', color: C('blue-500'), val: maData.ma10[maData.ma10.length - 1] },
+      { label: 'MA20', color: C('purple-500'), val: maData.ma20[maData.ma20.length - 1] },
     ]
     let lx = padL + 5
     legends.forEach(l => {
       if (l.val === null) return
       ctx.fillStyle = l.color
       ctx.fillRect(lx, 4, 12, 6)
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'
+      ctx.fillStyle = C('foreground', 0.55)
       ctx.textAlign = 'left'
       ctx.fillText(`${l.label}:${l.val.toFixed(2)}`, lx + 15, 10)
       lx += 85
@@ -205,7 +209,7 @@ function ChipPeakChart({ klines, chips, summary }) {
     // ===== Average cost reference line =====
     if (summary.avg_cost > 0 && summary.avg_cost >= priceRange.min && summary.avg_cost <= priceRange.max) {
       const y = priceToY(summary.avg_cost)
-      ctx.strokeStyle = 'rgba(245,158,11,0.6)'
+      ctx.strokeStyle = C('amber-500', 0.6)
       ctx.lineWidth = 1
       ctx.setLineDash([4, 3])
       ctx.beginPath()
@@ -213,14 +217,14 @@ function ChipPeakChart({ klines, chips, summary }) {
       ctx.lineTo(klineW - padR, y)
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = '#f59e0b'
+      ctx.fillStyle = C('amber-500')
       ctx.font = '8px sans-serif'
       ctx.textAlign = 'left'
       ctx.fillText('成本' + summary.avg_cost.toFixed(2), klineW - padR - 60, y - 3)
     }
 
     // ===== X-axis date labels =====
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'
+    ctx.fillStyle = C('foreground', 0.4)
     ctx.font = '8px monospace'
     ctx.textAlign = 'center'
     const labelInterval = Math.max(1, Math.floor(displayKlines.length / 6))
@@ -238,12 +242,12 @@ function ChipPeakChart({ klines, chips, summary }) {
       const x = padL + barGap + (barW + barGap) * i
       const isUp = k.close >= k.open
       const h = Math.max(1, (k.volume / volRange.max) * volDrawH)
-      ctx.fillStyle = isUp ? 'rgba(239,68,68,0.6)' : 'rgba(34,197,94,0.6)'
+      ctx.fillStyle = isUp ? C('up', 0.6) : C('down', 0.6)
       ctx.fillRect(x, volTop + volDrawH - h, barW, h)
     })
 
     // VOL label
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'
+    ctx.fillStyle = C('foreground', 0.3)
     ctx.font = '8px sans-serif'
     ctx.textAlign = 'left'
     ctx.fillText('VOL', padL, volTop + 8)
@@ -259,7 +263,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       const latestPrice = summary.latest_price || displayKlines[displayKlines.length - 1]?.close || 0
 
       // Separator line
-      ctx.strokeStyle = 'rgba(0,0,0,0.1)'
+      ctx.strokeStyle = C('foreground', 0.1)
       ctx.lineWidth = 0.5
       ctx.beginPath()
       ctx.moveTo(chipX, padT)
@@ -267,20 +271,14 @@ function ChipPeakChart({ klines, chips, summary }) {
       ctx.stroke()
 
       // Label
-      ctx.fillStyle = 'rgba(0,0,0,0.4)'
+      ctx.fillStyle = C('foreground', 0.4)
       ctx.font = '8px sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText('筹码分布', chipX + chipDrawW / 2 + 5, 10)
 
-      // Draw each chip bar (horizontal, growing from right to left)
-      // Use gradient fills for professional look
-      const profitGrad = ctx.createLinearGradient(chipX, 0, chipX + chipDrawW, 0)
-      profitGrad.addColorStop(0, 'rgba(239, 68, 68, 0.2)')
-      profitGrad.addColorStop(1, 'rgba(239, 68, 68, 0.9)')
-
-      const lossGrad = ctx.createLinearGradient(chipX, 0, chipX + chipDrawW, 0)
-      lossGrad.addColorStop(0, 'rgba(59, 130, 246, 0.2)')
-      lossGrad.addColorStop(1, 'rgba(59, 130, 246, 0.85)')
+      // 筹码柱：纯色（获利盘 = 涨色，套牢盘 = 蓝），不使用渐变
+      const profitGrad = C('up', 0.7)
+      const lossGrad = C('blue-500', 0.7)
 
       chips.forEach((chip) => {
         const price = chip.price || 0
@@ -307,7 +305,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       // Current price line across chip area
       if (latestPrice >= priceRange.min && latestPrice <= priceRange.max) {
         const priceY = priceToY(latestPrice)
-        ctx.strokeStyle = 'rgba(0,0,0,0.35)'
+        ctx.strokeStyle = C('foreground', 0.35)
         ctx.lineWidth = 0.5
         ctx.setLineDash([3, 2])
         ctx.beginPath()
@@ -317,7 +315,7 @@ function ChipPeakChart({ klines, chips, summary }) {
         ctx.setLineDash([])
 
         // Price label on chip area
-        ctx.fillStyle = '#fbbf24'
+        ctx.fillStyle = C('amber-400')
         ctx.font = 'bold 8px monospace'
         ctx.textAlign = 'right'
         ctx.fillText(latestPrice.toFixed(2), W - 2, priceY - 3)
@@ -327,7 +325,7 @@ function ChipPeakChart({ klines, chips, summary }) {
     // ===== Hover highlight =====
     if (hoveredIdx !== null && hoveredIdx >= 0 && hoveredIdx < displayKlines.length) {
       const x = padL + barGap + (barW + barGap) * hoveredIdx + barW / 2
-      ctx.strokeStyle = 'rgba(0,0,0,0.2)'
+      ctx.strokeStyle = C('foreground', 0.2)
       ctx.lineWidth = 0.5
       ctx.setLineDash([2, 2])
       ctx.beginPath()
@@ -337,7 +335,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       ctx.setLineDash([])
     }
 
-  }, [displayKlines, chips, summary, priceRange, volRange, maData, hoveredIdx, containerWidth])
+  }, [displayKlines, chips, summary, priceRange, volRange, maData, hoveredIdx, containerWidth, theme])
 
   // Handle mouse move for tooltip
   const handleMouseMove = useCallback((e) => {
@@ -374,32 +372,32 @@ function ChipPeakChart({ klines, chips, summary }) {
     <div className="space-y-3">
       {/* Summary stats bar */}
       {summary.avg_cost > 0 && (
-        <div className="grid grid-cols-5 gap-1.5 p-2.5 rounded-xl border border-gray-200" style={{ background: '#F8F9FB' }}>
+        <div className="grid grid-cols-5 gap-2 p-3 rounded-xl border border-gray-200" style={{ background: C('gray-50') }}>
           <div className="text-center">
-            <p className="text-[9px] text-gray-400">获利比例</p>
+            <p className="text-xs text-gray-400">获利比例</p>
             <p className="text-xs font-bold text-red-600">{summary.profit_ratio?.toFixed(1)}%</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] text-gray-400">平均成本</p>
+            <p className="text-xs text-gray-400">平均成本</p>
             <p className="text-xs font-bold text-amber-600">{summary.avg_cost?.toFixed(2)}</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] text-gray-400">90%筹码</p>
+            <p className="text-xs text-gray-400">90%筹码</p>
             <p className="text-xs font-bold text-blue-600">{summary.chip_low_90?.toFixed(2)}-{summary.chip_high_90?.toFixed(2)}</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] text-gray-400">集中度</p>
+            <p className="text-xs text-gray-400">集中度</p>
             <p className="text-xs font-bold text-purple-600">{summary.concentration?.toFixed(1)}%</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] text-gray-400">最新价</p>
+            <p className="text-xs text-gray-400">最新价</p>
             <p className="text-xs font-bold text-gray-900">{summary.latest_price?.toFixed(2)}</p>
           </div>
         </div>
       )}
 
       {/* Main chart area: Canvas-based K-line + Chip Peak */}
-      <div ref={containerRef} className="relative rounded-xl overflow-hidden border border-gray-200" style={{ background: '#FFFFFF' }}>
+      <div ref={containerRef} className="relative rounded-xl overflow-hidden border border-gray-200" style={{ background: C('card') }}>
         <canvas
           ref={canvasRef}
           onMouseMove={handleMouseMove}
@@ -409,7 +407,7 @@ function ChipPeakChart({ klines, chips, summary }) {
 
         {/* Floating tooltip */}
         {tooltipData && (
-          <div className="absolute top-2 left-12 bg-white/95 border border-gray-200 rounded-lg px-2.5 py-1.5 text-[10px] space-y-0.5 pointer-events-none z-10 shadow-md backdrop-blur-sm">
+          <div className="absolute top-2 left-12 bg-card border border-gray-200 rounded-lg px-3 py-2 text-xs space-y-1 pointer-events-none z-10">
             <div className="text-gray-700 font-medium">{tooltipData.date}</div>
             <div className="flex gap-3">
               <span className="text-gray-500">开:<span className={tooltipData.close >= tooltipData.open ? 'text-red-600' : 'text-green-600'}>{tooltipData.open?.toFixed(2)}</span></span>
@@ -429,9 +427,9 @@ function ChipPeakChart({ klines, chips, summary }) {
         )}
 
         {/* Chip legend */}
-        <div className="absolute bottom-1 right-2 flex items-center gap-3 text-[8px]">
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: 'rgba(239,68,68,0.85)' }}></span><span className="text-gray-500">获利筹码</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: 'rgba(59,130,246,0.75)' }}></span><span className="text-gray-500">套牢筹码</span></span>
+        <div className="absolute bottom-1 right-2 flex items-center gap-3 text-xs">
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: C('up', 0.85) }}></span><span className="text-gray-500">获利筹码</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: C('blue-500', 0.75) }}></span><span className="text-gray-500">套牢筹码</span></span>
         </div>
       </div>
     </div>
@@ -456,20 +454,20 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       onClick={(e) => { if (e.target === overlayRef.current) onCancel?.() }}>
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" style={{ animation: 'fadeIn 0.15s ease-out' }} />
+      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" style={{ animation: 'fadeIn 0.15s ease-out' }} />
       {/* Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden"
+      <div className="relative bg-card rounded-2xl w-full max-w-sm mx-4 overflow-hidden"
         style={{ animation: 'scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1)' }}>
         <div className="p-6">
           {/* Icon */}
-          <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
+          <div className={`size-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${
             danger ? 'bg-red-50' : 'bg-accent'}`}>
             {danger
-              ? <Trash2 size={22} className="text-red-500" />
-              : <AlertTriangle size={22} className="text-primary" />}
+              ? <Trash2 size={24} className="text-red-500" />
+              : <AlertTriangle size={24} className="text-primary" />}
           </div>
           {/* Title */}
-          <h3 className="text-center text-base font-bold text-gray-900 mb-1.5">{title}</h3>
+          <h3 className="text-center text-base font-bold text-gray-900 mb-2">{title}</h3>
           {/* Message */}
           <p className="text-center text-sm text-gray-500 leading-relaxed">{message}</p>
           {/* Detail info */}
@@ -482,15 +480,15 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
         {/* Buttons */}
         <div className="flex gap-3 px-6 pb-6">
           <button onClick={onCancel}
-            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
+            className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all active:scale-[0.97]">
             {cancelText || '取消'}
           </button>
           <button onClick={onConfirm}
-            className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-white transition-all active:scale-[0.97] shadow-sm ${
+            className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium text-on-color transition-all active:scale-[0.97] ${
               danger
-                ? 'bg-red-500 hover:bg-red-600 shadow-red-200'
-                : 'hover:opacity-90 shadow-purple-200'}`}
-            style={danger ? {} : { background: '#513CC8' }}>
+                ? 'bg-red-500 hover:bg-red-600'
+                : 'hover:opacity-90'}`}
+            style={danger ? {} : { background: 'rgb(var(--primary))' }}>
             {confirmText || '确认'}
           </button>
         </div>
@@ -749,7 +747,7 @@ export default function WatchlistPage() {
     return v.toFixed(0) + '万'
   }
 
-  const tooltipStyle = { background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 11, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }
+  const tooltipStyle = tooltipStyleFn(11)
 
   // Detail tabs
   const detailTabs = [
@@ -764,7 +762,7 @@ export default function WatchlistPage() {
     if (detailLoading) {
       return (
         <div className="flex items-center justify-center h-64 text-gray-400">
-          <RefreshCw size={20} className="animate-spin mr-2" /> 加载中...
+          <RefreshCw size={24} className="animate-spin mr-2" /> 加载中...
         </div>
       )
     }
@@ -785,9 +783,9 @@ export default function WatchlistPage() {
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={trends}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="time" tick={{fontSize: 9, fill: '#9CA3AF'}} tickFormatter={v => v?.split(' ')?.[1]?.slice(0,5) || v} interval={Math.floor(trends.length / 6)} />
-              <YAxis tick={{fontSize: 9, fill: '#9CA3AF'}} domain={['auto', 'auto']} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--gray-100))" />
+              <XAxis dataKey="time" tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} tickFormatter={v => v?.split(' ')?.[1]?.slice(0,5) || v} interval={Math.floor(trends.length / 6)} />
+              <YAxis tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} domain={['auto', 'auto']} />
               <Tooltip contentStyle={tooltipStyle}
                 labelFormatter={v => v?.split(' ')?.[1]?.slice(0,5) || v}
                 formatter={(v, name) => {
@@ -795,17 +793,17 @@ export default function WatchlistPage() {
                   if (name === '均价') return [v?.toFixed(2), '均价']
                   return [v, name]
                 }} />
-              <ReferenceLine y={preClose} stroke="#9CA3AF" strokeDasharray="3 3" label={{ value: '昨收', position: 'right', fontSize: 9, fill: '#9CA3AF' }} />
-              <Area type="monotone" dataKey="price" stroke="#EF4444" fill="rgba(239,68,68,0.08)" strokeWidth={1.5} name="价格" dot={false} />
-              <Line type="monotone" dataKey="avg" stroke="#F59E0B" strokeWidth={1} name="均价" dot={false} strokeDasharray="4 2" />
+              <ReferenceLine y={preClose} stroke="rgb(var(--gray-400))" strokeDasharray="3 3" label={{ value: '昨收', position: 'right', fontSize: 9, fill: 'rgb(var(--gray-400))' }} />
+              <Area type="monotone" dataKey="price" stroke="rgb(var(--red-500))" fill="rgba(239,68,68,0.08)" strokeWidth={1.5} name="价格" dot={false} />
+              <Line type="monotone" dataKey="avg" stroke="rgb(var(--amber-500))" strokeWidth={1} name="均价" dot={false} strokeDasharray="4 2" />
             </ComposedChart>
           </ResponsiveContainer>
           <ResponsiveContainer width="100%" height={80}>
             <BarChart data={trends}>
-              <XAxis dataKey="time" tick={{fontSize: 8, fill: '#9CA3AF'}} tickFormatter={v => v?.split(' ')?.[1]?.slice(0,5) || v} interval={Math.floor(trends.length / 6)} />
-              <YAxis tick={{fontSize: 8, fill: '#9CA3AF'}} />
+              <XAxis dataKey="time" tick={{fontSize: 8, fill: 'rgb(var(--gray-400))'}} tickFormatter={v => v?.split(' ')?.[1]?.slice(0,5) || v} interval={Math.floor(trends.length / 6)} />
+              <YAxis tick={{fontSize: 8, fill: 'rgb(var(--gray-400))'}} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => [(v || 0).toFixed(0), '成交量']} />
-              <Bar dataKey="volume" fill="#CBD5E1" radius={[1,1,0,0]} name="成交量" />
+              <Bar dataKey="volume" fill="rgb(var(--gray-300))" radius={[1,1,0,0]} name="成交量" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -831,30 +829,30 @@ export default function WatchlistPage() {
       return (
         <div>
           <div className="flex items-center gap-3 mb-2 text-xs">
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500"></span> 主力净流入</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500"></span> 散户净流入</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-500"></span> 超大单</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500"></span> 大单</span>
+            <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-red-500"></span> 主力净流入</span>
+            <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-blue-500"></span> 散户净流入</span>
+            <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-purple-500"></span> 超大单</span>
+            <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-orange-500"></span> 大单</span>
           </div>
           {/* Bar chart for main_net and retail_net */}
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={klines}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="date" tick={{fontSize: 9, fill: '#9CA3AF'}} tickFormatter={v => v?.slice(5)} />
-              <YAxis tick={{fontSize: 9, fill: '#9CA3AF'}} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--gray-100))" />
+              <XAxis dataKey="date" tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} tickFormatter={v => v?.slice(5)} />
+              <YAxis tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => {
                 const labels = { main_net: '主力净流入', retail_net: '散户净流入' }
                 return [typeof v === 'number' ? v.toFixed(2) : v, labels[name] || name]
               }} />
-              <ReferenceLine y={0} stroke="#D1D5DB" />
+              <ReferenceLine y={0} stroke="rgb(var(--gray-300))" />
               <Bar dataKey="main_net" name="main_net" radius={[3,3,0,0]}>
                 {klines.map((entry, index) => (
-                  <rect key={index} fill={(entry.main_net || 0) >= 0 ? '#EF4444' : '#22C55E'} />
+                  <rect key={index} fill={(entry.main_net || 0) >= 0 ? 'rgb(var(--red-500))' : 'rgb(var(--green-500))'} />
                 ))}
               </Bar>
               <Bar dataKey="retail_net" name="retail_net" radius={[3,3,0,0]}>
                 {klines.map((entry, index) => (
-                  <rect key={index} fill={(entry.retail_net || 0) >= 0 ? '#3B82F6' : '#93C5FD'} />
+                  <rect key={index} fill={(entry.retail_net || 0) >= 0 ? 'rgb(var(--blue-500))' : 'rgb(var(--blue-300))'} />
                 ))}
               </Bar>
             </BarChart>
@@ -862,17 +860,17 @@ export default function WatchlistPage() {
           {/* Line chart for super_big, big, mid */}
           <ResponsiveContainer width="100%" height={140}>
             <RLineChart data={klines}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="date" tick={{fontSize: 9, fill: '#9CA3AF'}} tickFormatter={v => v?.slice(5)} />
-              <YAxis tick={{fontSize: 9, fill: '#9CA3AF'}} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--gray-100))" />
+              <XAxis dataKey="date" tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} tickFormatter={v => v?.slice(5)} />
+              <YAxis tick={{fontSize: 9, fill: 'rgb(var(--gray-400))'}} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => {
                 const labels = { super_big: '超大单', big: '大单', mid: '中单' }
                 return [typeof v === 'number' ? v.toFixed(2) : v, labels[name] || name]
               }} />
-              <ReferenceLine y={0} stroke="#D1D5DB" />
-              <Line type="monotone" dataKey="super_big" stroke="#7C3AED" strokeWidth={2} name="super_big" dot={{ r: 2 }} />
-              <Line type="monotone" dataKey="big" stroke="#F59E0B" strokeWidth={2} name="big" dot={{ r: 2 }} />
-              <Line type="monotone" dataKey="mid" stroke="#06B6D4" strokeWidth={2} name="mid" dot={{ r: 2 }} />
+              <ReferenceLine y={0} stroke="rgb(var(--gray-300))" />
+              <Line type="monotone" dataKey="super_big" stroke="rgb(var(--violet-600))" strokeWidth={2} name="super_big" dot={{ r: 2 }} />
+              <Line type="monotone" dataKey="big" stroke="rgb(var(--amber-500))" strokeWidth={2} name="big" dot={{ r: 2 }} />
+              <Line type="monotone" dataKey="mid" stroke="rgb(var(--cyan-500))" strokeWidth={2} name="mid" dot={{ r: 2 }} />
             </RLineChart>
           </ResponsiveContainer>
         </div>
@@ -888,12 +886,12 @@ export default function WatchlistPage() {
       <div className="flex flex-col" style={{ height: 'calc(100vh - 380px)', minHeight: '360px' }}>
         {/* Guba header bar */}
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] text-gray-400">
+          <span className="text-xs text-gray-400">
             {detailStock?.name}吧 {gubaTotal > 0 && <>&middot; {gubaTotal > 10000 ? (gubaTotal / 10000).toFixed(0) + '万' : gubaTotal} 条帖子</>}
           </span>
           <button onClick={handleGubaRefresh} disabled={gubaLoading}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-gray-500 hover:text-primary hover:bg-accent transition">
-            <RefreshCw size={11} className={gubaLoading ? 'animate-spin' : ''} /> 刷新
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-gray-500 hover:text-primary hover:bg-accent transition">
+            <RefreshCw size={16} className={gubaLoading ? 'animate-spin' : ''} /> 刷新
           </button>
         </div>
 
@@ -914,22 +912,22 @@ export default function WatchlistPage() {
                   href={post.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block px-3 py-2.5 hover:bg-[#F8F6FF] rounded-lg transition group border-b border-gray-50 last:border-0">
+                  className="block px-3 py-3 hover:bg-[rgb(var(--purple-50))] rounded-lg transition group border-b border-gray-50 last:border-0">
                   {/* Title */}
-                  <div className="flex items-start gap-1.5">
+                  <div className="flex items-start gap-2">
                     <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                       {post.title}
                     </p>
-                    <ExternalLink size={10} className="text-gray-300 group-hover:text-primary mt-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                    <ExternalLink size={16} className="text-gray-300 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                   </div>
                   {/* Meta row */}
-                  <div className="flex items-center gap-3 mt-1.5 text-[10px] text-gray-400">
+                  <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
                     <span className="font-medium text-gray-500 truncate max-w-[80px]">{post.author}</span>
-                    <span className="flex items-center gap-0.5"><Eye size={9} /> {formatReadCount(post.read_count)}</span>
-                    <span className="flex items-center gap-0.5"><MessageCircle size={9} /> {post.comment_count}</span>
-                    {post.forward_count > 0 && <span className="flex items-center gap-0.5"><Share2 size={9} /> {post.forward_count}</span>}
-                    {post.has_pic && <Image size={9} className="text-blue-400" />}
-                    {post.has_video && <Video size={9} className="text-red-400" />}
+                    <span className="flex items-center gap-1"><Eye size={16} /> {formatReadCount(post.read_count)}</span>
+                    <span className="flex items-center gap-1"><MessageCircle size={16} /> {post.comment_count}</span>
+                    {post.forward_count > 0 && <span className="flex items-center gap-1"><Share2 size={16} /> {post.forward_count}</span>}
+                    {post.has_pic && <Image size={16} className="text-blue-400" />}
+                    {post.has_video && <Video size={16} className="text-red-400" />}
                     <span className="ml-auto">{formatRelativeTime(post.publish_time)}</span>
                   </div>
                 </a>
@@ -939,11 +937,11 @@ export default function WatchlistPage() {
               {gubaLoadingMore && (
                 <div className="flex items-center justify-center py-3">
                   <Loader2 size={16} className="animate-spin text-primary mr-2" />
-                  <span className="text-[10px] text-gray-400">加载更多...</span>
+                  <span className="text-xs text-gray-400">加载更多...</span>
                 </div>
               )}
               {!gubaHasMore && gubaPosts.length > 0 && (
-                <div className="text-center py-3 text-[10px] text-gray-300">— 已加载全部 —</div>
+                <div className="text-center py-3 text-xs text-gray-300">— 已加载全部 —</div>
               )}
             </>
           )}
@@ -953,17 +951,17 @@ export default function WatchlistPage() {
   }
 
   return (
-    <div className="p-2 md:p-4 space-y-3 md:space-y-4" style={{ background: '#F8F9FC' }}>
+    <div className="p-2 md:p-4 space-y-3 md:space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold gradient-text">自选个股</h1>
+          <h1 className="text-2xl font-bold text-primary">自选个股</h1>
           <p className="text-xs text-gray-400 mt-1">对接东方财富 · 实时涨幅 · 主力/散户资金 · 5日收盘价 · 点击查看详情</p>
         </div>
         <div className="flex items-center gap-2">
           {selected.size > 0 && (
             <button onClick={handleBatchRemove}
               className="px-3 py-2 rounded-xl text-xs font-medium text-red-500 bg-red-50 hover:bg-red-100 transition flex items-center gap-1 border border-red-100">
-              <Trash2 size={14} />
+              <Trash2 size={16} />
               删除选中 ({selected.size})
             </button>
           )}
@@ -978,17 +976,17 @@ export default function WatchlistPage() {
       <div className="glass-card p-4">
         <div className="flex items-center gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text" value={addCode} onChange={e => setAddCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAdd()}
               placeholder="输入股票代码添加自选 如 600519 / h01164 / AAPL"
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none text-sm"
+              className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none text-sm"
             />
           </div>
           <button onClick={handleAdd} disabled={adding}
-            className="px-4 py-2.5 rounded-xl text-sm font-medium text-white flex items-center gap-2 transition hover:shadow-lg"
-            style={{ background: '#513CC8', boxShadow: '0 2px 8px rgba(81,60,200,0.3)' }}>
+            className="px-4 py-3 rounded-xl text-sm font-medium text-on-color flex items-center gap-2 transition"
+            style={{ background: 'rgb(var(--primary))' }}>
             {adding ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />}
             添加自选
           </button>
@@ -1021,8 +1019,8 @@ export default function WatchlistPage() {
             </div>
           ) : stocks.length === 0 ? (
             <div className="glass-card p-8 text-center">
-              <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: '#F0EDFA' }}>
-                <Star size={32} style={{ color: '#513CC8' }} />
+              <div className="size-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: 'rgb(var(--brand-50))' }}>
+                <Star size={32} style={{ color: 'rgb(var(--primary))' }} />
               </div>
               <h3 className="text-lg text-gray-700 mb-2 font-medium">暂无自选股</h3>
               <p className="text-sm text-gray-400">在上方输入股票代码添加到自选列表</p>
@@ -1058,7 +1056,7 @@ export default function WatchlistPage() {
                     return (
                       <tr key={s.code}
                         className={`border-b border-gray-50 transition cursor-pointer ${
-                          isActive ? 'bg-accent/60 border-l-2 border-l-[#513CC8]' :
+                          isActive ? 'bg-accent/60 border-l-2 border-l-[rgb(var(--primary))]' :
                           selected.has(s.code) ? 'bg-accent/30 hover:bg-accent/40' :
                           'hover:bg-gray-50'
                         }`}
@@ -1081,7 +1079,7 @@ export default function WatchlistPage() {
                         </td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
-                            <div className={`w-1 h-8 rounded-full ${isUp ? 'bg-red-400' : 'bg-green-400'}`}></div>
+                            <div className={`w-1 h-8 rounded-md ${isUp ? 'bg-red-400' : 'bg-green-400'}`}></div>
                             <div>
                               <p className="font-medium text-gray-800">{s.name}</p>
                               <p className="text-xs text-gray-400">{s.code}</p>
@@ -1092,7 +1090,7 @@ export default function WatchlistPage() {
                           {s.price ? s.price.toFixed(2) : '---'}
                         </td>
                         <td className={`p-3 text-right font-medium ${isUp ? 'stock-up' : 'stock-down'}`}>
-                          <span className="px-2 py-0.5 rounded text-xs" 
+                          <span className="px-2 py-1 rounded text-xs" 
                             style={{ background: isUp ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)' }}>
                             {isUp ? '+' : ''}{(s.change_pct || 0).toFixed(2)}%
                           </span>
@@ -1108,7 +1106,7 @@ export default function WatchlistPage() {
                             <div className="flex items-center justify-center gap-1">
                               {(s.five_day_close || []).map((d, j) => (
                                 <div key={j} className="text-center">
-                                  <div className="text-[10px] text-gray-400">{d.date?.slice(5)}</div>
+                                  <div className="text-xs text-gray-400">{d.date?.slice(5)}</div>
                                   <div className="text-xs font-medium text-gray-600">{d.close?.toFixed(2)}</div>
                                 </div>
                               ))}
@@ -1120,8 +1118,8 @@ export default function WatchlistPage() {
                         )}
                         <td className="p-3 text-center" onClick={e => e.stopPropagation()}>
                           <button onClick={() => handleRemove(s.code, s.name)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition">
-                            <Trash2 size={14} />
+                            className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition">
+                            <Trash2 size={16} />
                           </button>
                         </td>
                       </tr>
@@ -1144,7 +1142,7 @@ export default function WatchlistPage() {
               {/* Header */}
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className={`w-1.5 h-8 rounded-full ${(detailStock.change_pct || 0) >= 0 ? 'bg-red-400' : 'bg-green-400'}`}></div>
+                  <div className={`w-2 h-8 rounded-md ${(detailStock.change_pct || 0) >= 0 ? 'bg-red-400' : 'bg-green-400'}`}></div>
                   <div>
                     <h3 className="text-lg font-bold text-gray-800">{detailStock.name}</h3>
                     <p className="text-xs text-gray-400">{detailStock.code}</p>
@@ -1152,12 +1150,12 @@ export default function WatchlistPage() {
                   <span className={`text-lg font-bold ml-2 ${(detailStock.change_pct || 0) >= 0 ? 'stock-up' : 'stock-down'}`}>
                     {detailStock.price?.toFixed(2)}
                   </span>
-                  <span className={`text-sm px-2 py-0.5 rounded ${(detailStock.change_pct || 0) >= 0 ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-500'}`}>
+                  <span className={`text-sm px-2 py-1 rounded ${(detailStock.change_pct || 0) >= 0 ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-500'}`}>
                     {(detailStock.change_pct || 0) >= 0 ? '+' : ''}{(detailStock.change_pct || 0).toFixed(2)}%
                   </span>
                 </div>
                 <button onClick={() => setDetailStock(null)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition">
+                  className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition">
                   <X size={16} />
                 </button>
               </div>
@@ -1167,10 +1165,10 @@ export default function WatchlistPage() {
                 {detailTabs.map(tab => (
                   <button key={tab.key}
                     onClick={() => setDetailTab(tab.key)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
-                      detailTab === tab.key ? 'text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-white'
+                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition ${
+                      detailTab === tab.key ? 'text-on-color' : 'text-gray-500 hover:text-gray-700 hover:bg-card'
                     }`}
-                    style={detailTab === tab.key ? { background: '#513CC8' } : {}}>
+                    style={detailTab === tab.key ? { background: 'rgb(var(--primary))' } : {}}>
                     <tab.icon size={13} />
                     {tab.label}
                   </button>
@@ -1186,19 +1184,19 @@ export default function WatchlistPage() {
               {detailTab !== 'guba' && (
               <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-gray-100">
                 <div className="text-center">
-                  <p className="text-[10px] text-gray-400">最高</p>
+                  <p className="text-xs text-gray-400">最高</p>
                   <p className="text-xs font-bold stock-up">{detailStock.high?.toFixed(2) || '---'}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] text-gray-400">最低</p>
+                  <p className="text-xs text-gray-400">最低</p>
                   <p className="text-xs font-bold stock-down">{detailStock.low?.toFixed(2) || '---'}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] text-gray-400">主力净额</p>
+                  <p className="text-xs text-gray-400">主力净额</p>
                   <p className={`text-xs font-bold ${(detailStock.main_net || 0) >= 0 ? 'stock-up' : 'stock-down'}`}>{formatAmount(detailStock.main_net)}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] text-gray-400">散户净额</p>
+                  <p className="text-xs text-gray-400">散户净额</p>
                   <p className={`text-xs font-bold ${(detailStock.retail_net || 0) >= 0 ? 'stock-up' : 'stock-down'}`}>{formatAmount(detailStock.retail_net)}</p>
                 </div>
               </div>
