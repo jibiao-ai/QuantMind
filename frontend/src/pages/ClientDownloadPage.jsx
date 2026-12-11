@@ -5,7 +5,9 @@ import { isClientApp, getServerUrl } from '../services/api'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
 // 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.6.0'
+const VERSION = '2.6.0' // Android
+// Windows / macOS 安装包尚未重新构建，仍为 2.5.0（不含深色主题窗口联动）；构建 2.6.0 后改成同一个版本号
+const DESKTOP_VERSION = '2.5.0'
 
 const PACKAGES = [
   {
@@ -28,7 +30,7 @@ const PACKAGES = [
     color: 'rgb(var(--blue-600))',
     bg: 'rgb(var(--blue-50))',
     items: [
-      { label: '便携版 .exe（免安装）', file: `QuantMind-${VERSION}-win-x64-portable.exe`, note: '双击即可运行，无需安装' },
+      { label: '便携版 .exe（免安装）', file: `QuantMind-${DESKTOP_VERSION}-win-x64-portable.exe`, note: '双击即可运行，无需安装' },
     ],
     tips: ['未做代码签名，首次运行若出现 SmartScreen 提示，点「更多信息 → 仍要运行」', '应用已预置服务器地址，打开后直接登录'],
   },
@@ -40,8 +42,8 @@ const PACKAGES = [
     color: 'rgb(var(--primary))',
     bg: 'rgb(var(--brand-50))',
     items: [
-      { label: 'Apple 芯片（M1/M2/M3/M4）', file: `QuantMind-${VERSION}-mac-arm64.zip`, note: '下载后解压得到 QuantMind.app' },
-      { label: 'Intel 芯片', file: `QuantMind-${VERSION}-mac-x64.zip`, note: '下载后解压得到 QuantMind.app' },
+      { label: 'Apple 芯片（M1/M2/M3/M4）', file: `QuantMind-${DESKTOP_VERSION}-mac-arm64.zip`, note: '下载后解压得到 QuantMind.app' },
+      { label: 'Intel 芯片', file: `QuantMind-${DESKTOP_VERSION}-mac-x64.zip`, note: '下载后解压得到 QuantMind.app' },
     ],
     tips: ['未做代码签名：首次请「右键 → 打开」，或在 系统设置 → 隐私与安全性 中点「仍要打开」', '不确定芯片类型：左上角  → 关于本机 查看'],
   },
@@ -99,7 +101,7 @@ export default function ClientDownloadPage() {
           <Download size={24} style={{ color: 'rgb(var(--primary))' }} /> 客户端下载
         </h2>
         <p className="text-sm text-gray-500 mt-1">
-          QuantMind {VERSION} · 安卓 / Windows / macOS 客户端，安装后用与网页端相同的账号登录。
+          QuantMind 安卓 {VERSION} · Windows / macOS {DESKTOP_VERSION} 客户端，安装后用与网页端相同的账号登录。
         </p>
       </header>
 
