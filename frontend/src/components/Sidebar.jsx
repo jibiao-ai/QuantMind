@@ -9,7 +9,7 @@ import ThemeToggle from './ThemeToggle'
 import BrandPicker from './BrandPicker'
 import { SECTIONS, GROUPS, sectionOf } from './nav'
 
-export const APP_VERSION = '2.8.0'
+export const APP_VERSION = '2.8.1'
 
 function NavItem({ item, active, collapsed, onClick }) {
   const Icon = item.icon

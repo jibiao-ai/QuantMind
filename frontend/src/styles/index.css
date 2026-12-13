@@ -82,8 +82,16 @@
 @media (max-width: 767px) { .ambient i { filter: blur(56px); } }
 
 /* ============ 玻璃：L1（外壳 / 面板 / 卡片） ============ */
+/* 定位放进 @layer components（排在 Tailwind utilities 之前）：玻璃类只给 ::after 高光环提供定位上下文，
+   组件自己写的 fixed / absolute / sticky 工具类必须能覆盖它。之前写在 utilities 之后、同优先级，
+   导致 Sheet 抽屉 / Dialog 弹窗的 fixed 被改成 relative —— 手机菜单抽屉被排到屏幕外（2.7.0 起）。
+   不用 :where()，兼容 Chrome 88 以下的旧 Android WebView。 */
+@layer components {
+  .glass, .glass-shell, .glass-panel, .glass-card, .card, .glass-overlay, .surface, .surface-raised, .card-pop {
+    position: relative;
+  }
+}
 .glass, .glass-shell, .glass-panel, .glass-card, .card {
-  position: relative;
   background: var(--g-surface);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
@@ -108,7 +116,6 @@
 
 /* ============ 玻璃：L2（弹窗 / 下拉 / 抽屉 / Toast） ============ */
 .glass-overlay, .surface, .surface-raised {
-  position: relative;
   background: var(--g-raised);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
@@ -118,7 +125,6 @@
 }
 /* 列表里重复出现的卡片：取消模糊，实底 + 高光边；悬停上移 2px */
 .card-pop {
-  position: relative;
   background: var(--g-raised);
   border: 1px solid var(--g-line);
   border-radius: var(--radius-pop);
