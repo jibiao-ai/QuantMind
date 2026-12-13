@@ -316,6 +316,8 @@ func main() {
 
 		// v2.8.0 数据源健康度面板（只读）
 		auth.GET("/ds-health/summary", h.GetDsHealthSummary)
+		auth.GET("/ds-health/timeseries", h.GetDsHealthTimeseries)
+		auth.GET("/ds-health/events", h.GetDsHealthEvents)
 	}
 
 	// Serve frontend static files from ../frontend/dist
