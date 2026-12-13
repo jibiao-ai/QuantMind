@@ -5,9 +5,9 @@ import { isClientApp, getServerUrl } from '../services/api'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
 // 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.6.0' // Android
-// Windows / macOS 安装包尚未重新构建，仍为 2.5.0（不含深色主题窗口联动）；构建 2.6.0 后改成同一个版本号
-const DESKTOP_VERSION = '2.5.0'
+const VERSION = '2.7.0' // Android
+// Windows / macOS 与 Android 同步为 2.7.0
+const DESKTOP_VERSION = '2.7.0'
 
 const PACKAGES = [
   {
@@ -105,13 +105,13 @@ export default function ClientDownloadPage() {
         </p>
       </header>
 
-      <section id="download-cards" className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section id="download-cards" className="rise-stagger grid grid-cols-1 md:grid-cols-3 gap-4">
         {PACKAGES.map((p) => {
           const Icon = p.icon
           return (
-            <article key={p.key} id={`download-${p.key}`} className="bg-card rounded-2xl border border-gray-100 p-5 flex flex-col">
+            <article key={p.key} id={`download-${p.key}`} className="glass-card p-5 flex flex-col">
               <div className="flex items-center gap-3 mb-4">
-                <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: p.bg }}>
+                <div className="size-10 rounded-full flex items-center justify-center" style={{ background: p.bg }}>
                   <Icon size={24} style={{ color: p.color }} />
                 </div>
                 <div>
@@ -130,7 +130,7 @@ export default function ClientDownloadPage() {
                         href={missing ? undefined : base + it.file}
                         download
                         aria-disabled={missing}
-                        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition ${
+                        className={`press w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full text-sm font-medium transition ${
                           missing ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-on-color hover:opacity-90'
                         }`}
                         style={missing ? {} : { background: p.color }}
@@ -166,7 +166,7 @@ export default function ClientDownloadPage() {
         })}
       </section>
 
-      <section id="download-notes" className="mt-6 bg-card rounded-2xl border border-gray-100 p-5">
+      <section id="download-notes" className="glass-card mt-6 p-5">
         <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-2">
           <ShieldCheck size={16} style={{ color: 'rgb(var(--primary))' }} /> 使用说明
         </h3>

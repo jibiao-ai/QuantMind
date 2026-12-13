@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 680,
     title: 'QuantMind',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#121418' : '#F8F9FC',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#121418' : '#EEF1F6',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -50,7 +50,7 @@ app.on('second-instance', () => {
 
 ipcMain.on('theme:set', (_e, mode) => {
   nativeTheme.themeSource = ['light', 'dark'].includes(mode) ? mode : 'system'
-  win?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#121418' : '#F8F9FC')
+  win?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#121418' : '#EEF1F6')
 })
 
 app.whenReady().then(() => {
