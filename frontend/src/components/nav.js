@@ -8,6 +8,7 @@ import {
   Bell,
   Activity,
   BarChart3, // v2.8
+  NotebookPen, // v2.9
 } from 'lucide-react'
 
 export const SECTIONS = [
@@ -33,11 +34,12 @@ export const SECTIONS = [
     ],
   },
   {
-    key: 'quant-pick', label: '量化选股', icon: Target, group: '研判智策', desc: '隔夜套利 · 金策罗盘',
+    key: 'quant-pick', label: '量化选股', icon: Target, group: '研判智策', desc: '隔夜套利 · 金策罗盘 · 复盘',
     tabs: [
       { key: 'ai-stock-pick', label: '隔夜套利', icon: Target },
       { key: 'jince-compass', label: '金策罗盘', icon: Compass },
       { key: 'signal-perf', label: '策略表现', icon: BarChart3 }, // v2.8
+      { key: 'daily-review', label: '复盘', icon: NotebookPen }, // v2.9 每日盘后复盘
     ],
   },
 

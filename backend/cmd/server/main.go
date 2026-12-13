@@ -49,6 +49,8 @@ func main() {
 	handler.StartDsHealthScheduler()
 	// v2.8 策略信号跟踪与胜率统计
 	handler.AutoMigrateSignalPerfModels(repository.DB)
+	// v2.9 每日盘后复盘
+	handler.AutoMigrateDailyReviewModels(repository.DB)
 
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
@@ -67,6 +69,9 @@ func main() {
 
 	// v2.8 策略表现：收盘后回填 T+1/T+3/T+5
 	handler.StartSignalPerfScheduler()
+
+	// v2.9 每日盘后复盘：交易日 15:45 / 18:15 / 21:15 生成
+	handler.StartDailyReviewScheduler()
 
 	// Backfill recent dragon tiger data on startup (past 5 trading days)
 	go handler.BackfillHotMoneyData(5)
@@ -282,6 +287,11 @@ func main() {
 		auth.GET("/signal-perf/signals", h.GetSignalPerfSignals)
 		auth.GET("/signal-perf/export", h.ExportSignalPerfCSV)
 
+		// v2.9 每日盘后复盘
+		auth.GET("/daily-review/list", h.GetDailyReviewList)
+		auth.GET("/daily-review/detail", h.GetDailyReviewDetail)
+		auth.GET("/daily-review/export", h.ExportDailyReviewMarkdown)
+
 		// Admin routes – must use `admin.` not `auth.` so AdminMiddleware is applied
 		admin := auth.Group("")
 		admin.Use(middleware.AdminMiddleware())
@@ -312,6 +322,8 @@ func main() {
 			admin.POST("/watch-alerts/scan", h.RunWatchAlertScanNow)
 			// v2.8 策略表现：手动回填
 			admin.POST("/signal-perf/backfill", h.RunSignalPerfBackfillAPI)
+			// v2.9 每日盘后复盘：手动生成/重算
+			admin.POST("/daily-review/generate", h.RunDailyReviewAPI)
 		}
 
 		// v2.8.0 数据源健康度面板（只读）
