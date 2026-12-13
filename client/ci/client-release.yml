@@ -98,11 +98,28 @@ jobs:
       - name: Generate Android project + sync web assets
         working-directory: client
         run: npm run android:init
-      - name: Build debug APK
+      # 签名：配置了仓库 Secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS
+      # 就用固定密钥签 release 包（以后每版都能覆盖安装）；没配则退回 debug 包（每次构建密钥不同，升级需先卸载旧版）。
+      - name: Build APK
         working-directory: client/android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - name: Rename APK
-        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk "QuantMind-${{ needs.version.outputs.version }}-android.apk"
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          chmod +x gradlew
+          OUT="$GITHUB_WORKSPACE/QuantMind-${{ needs.version.outputs.version }}-android.apk"
+          if [ -n "$KS_B64" ]; then
+            ./gradlew assembleRelease --no-daemon
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" verify --print-certs "$OUT"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: QuantMind-android
