@@ -529,10 +529,10 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.6.0-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.5.0-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
@@ -762,9 +762,9 @@ docker-compose up -d
 
 | 元素 | 值 | 用途 |
 |------|-----|------|
-| 主色 | `#513CC8` | 品牌紫色 |
+| 主色 | `#735AED`（可在侧栏切换预设） | 品牌紫色 |
 | 浅紫背景 | `#F0EDFA` | 选中状态 / 标签 |
-| 页面背景 | `#F8F9FC` | 全局底色 |
+| 页面背景 | `#EEF1F6` / 深色 `#121418` | 全局底色 + 柔光球 |
 | 卡片色 | `#FFFFFF` | 内容容器 |
 | 边框色 | `#E5E7EB` | 分隔线 |
 | 涨（红） | `#EF4444` | 股票上涨 / 高评分 |
@@ -774,6 +774,15 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.7
+
+- **Bug 修复**：审计日志页报错「页面加载异常 / a is not defined」——`AuditLogPage.jsx` 使用了 `a()` 却未从 `lib/colors` 导入；同时修复自选个股 / 小樊精选里同类的 `C is not defined`（全量 ESLint `no-undef` 扫描，现为 0）。错误边界在切换页面时自动复位，并新增「重试」按钮。
+- **前端重构（玻璃质感 + 日夜主题，规范见 `docs/glass-design-spec.md`）**：主题改为 `<html data-theme="light|dark">`（存储键 `qm_theme`，兼容旧键 `theme`），首帧脚本防闪烁；新增 L1 玻璃（`.glass-card/.glass-shell`）、L2 浮层（`.glass-overlay`）、列表实底卡（`.card-pop`）、凹陷输入框（`.field`）、遮罩（`.mask`）与背景柔光球（`.ambient`）；品牌色运行时可换（侧栏「主题色」5 个预设，`applyBrandColor` 按日 / 夜分别换算）。禁止 `dark:` 前缀与原生 `<select>`（`npm run lint:rules` 拦截）。
+- **组件参考 DawnUI 微交互**：弹性分段控件（选中块弹簧滑动）、弹性开关、按压回弹（`.press`）、弹跳点加载、玻璃下拉 `components/ui/select`、入场依次延迟（`.rise-stagger`）。
+- **功能合并**：侧栏 18 项 → 12 项，相近功能合并为「一个菜单 + 页内分段切换」：市场资讯（股市播报 / 市场热榜 / 投资资讯）、个股研判（买卖决策 / 大师研判）、量化选股（隔夜套利 / 金策罗盘）、小樊推荐（自选个股 / 小樊精选）、数据与客户端（MCP 数据源 / 客户端下载）、用户与审计（用户管理 / 审计日志）。旧页面 key 全部保留，手机底栏改为 5 个 section。
+- **性能**：页面懒加载（首屏 JS 由约 1.9MB 降到约 395KB，gzip 133KB）；记住上次页面与侧栏折叠状态。
+- **客户端 2.7.0**（`versionCode=20700`）：Android / Windows / macOS 三端统一 2.7.0，下载页同步。
 
 ### v2.6
 
