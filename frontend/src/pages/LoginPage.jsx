@@ -9,6 +9,20 @@ import ThemeToggle from '../components/ThemeToggle'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 
+// 注意：Field 必须定义在组件外部。定义在 LoginPage 内部时每次输入都会生成新的组件类型，
+// React 会卸载并重建输入框，导致焦点丢失、每次只能输入一个字符。
+// 字段：标签与输入间距 8；图标 16 放在 40 高输入框内垂直居中，距左 12，输入文字左内边距 40 → 所有字段文字共用一条左对齐线
+const Field = ({ label, icon: Icon, right, children }) => (
+  <div className="space-y-2">
+    <label className="block px-1 text-xs font-medium text-fg-muted">{label}</label>
+    <div className="relative">
+      <Icon size={16} className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-fg-subtle" />
+      {children}
+      {right}
+    </div>
+  </div>
+)
+
 export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -55,18 +69,6 @@ export default function LoginPage() {
     }
     setLoading(false)
   }
-
-  // 字段：标签与输入间距 8；图标 16 放在 40 高输入框内垂直居中，距左 12，输入文字左内边距 40 → 所有字段文字共用一条左对齐线
-  const Field = ({ label, icon: Icon, right, children }) => (
-    <div className="space-y-2">
-      <label className="block px-1 text-xs font-medium text-fg-muted">{label}</label>
-      <div className="relative">
-        <Icon size={16} className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-fg-subtle" />
-        {children}
-        {right}
-      </div>
-    </div>
-  )
 
   return (
     <div

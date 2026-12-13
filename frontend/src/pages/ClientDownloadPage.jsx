@@ -5,9 +5,9 @@ import { isClientApp, getServerUrl } from '../services/api'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
 // 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.7.1' // Android
-// Windows / macOS 仍为 2.7.0（2.7.1 仅调整侧栏，桌面端未重新打包）
-const DESKTOP_VERSION = '2.7.0'
+const VERSION = '2.7.2' // Android
+// Windows / macOS 与 Android 同步为 2.7.2（修复登录页无法输入）
+const DESKTOP_VERSION = '2.7.2'
 
 const PACKAGES = [
   {

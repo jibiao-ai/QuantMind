@@ -529,10 +529,10 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.1-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
@@ -774,6 +774,11 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.7.2
+
+- **修复：Chrome 等浏览器登录页无法输入账号 / 密码**（每次只能输入一个字符后失去焦点）。原因是登录页的 `Field` 组件定义在 `LoginPage` 函数内部，每次输入触发重新渲染时都会生成新的组件类型，React 随之卸载并重建输入框，焦点丢失。已移到组件外部。
+- 客户端 Android / Windows / macOS 同步为 2.7.2（`versionCode=20702`），桌面端与安卓端都包含此修复。
 
 ### v2.7.1
 
