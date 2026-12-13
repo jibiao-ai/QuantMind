@@ -5,6 +5,9 @@
 import {
   LayoutDashboard, TrendingUp, Zap, Newspaper, Brain, Target, Star, Plug, Download, Megaphone,
   Users, Settings, Radio, Flame, Crown, Compass, Bookmark, Shield,
+  Bell,
+  Activity,
+  BarChart3, // v2.8
 } from 'lucide-react'
 
 export const SECTIONS = [
@@ -34,15 +37,17 @@ export const SECTIONS = [
     tabs: [
       { key: 'ai-stock-pick', label: '隔夜套利', icon: Target },
       { key: 'jince-compass', label: '金策罗盘', icon: Compass },
+      { key: 'signal-perf', label: '策略表现', icon: BarChart3 }, // v2.8
     ],
   },
 
   // ---------------- 我的
   {
-    key: 'my-stocks', label: '小樊推荐', icon: Star, group: '我的', desc: '自选个股 · 小樊精选',
+    key: 'my-stocks', label: '小樊推荐', icon: Star, group: '我的', desc: '自选个股 · 小樊精选 · 提醒规则',
     tabs: [
       { key: 'watchlist', label: '自选个股', icon: Star },
       { key: 'xiaofan-select', label: '小樊精选', icon: Bookmark },
+      { key: 'watch-alert-rules', label: '提醒规则', icon: Bell }, // v2.8 自选股盯盘提醒
     ],
   },
   {
@@ -50,6 +55,7 @@ export const SECTIONS = [
     tabs: [
       { key: 'mcp-servers', label: 'MCP数据源', icon: Plug },
       { key: 'client-download', label: '客户端下载', icon: Download },
+      { key: 'ds-health', label: '数据源健康', icon: Activity }, // v2.8.0
     ],
   },
 

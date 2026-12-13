@@ -56,3 +56,4 @@ __pycache__/
 
 # 客户端安装包(由构建产出,不入库)
 downloads/
+.qa_logs/

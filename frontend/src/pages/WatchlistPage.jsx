@@ -6,6 +6,8 @@ import { Plus, Trash2, RefreshCw, Star, Search, TrendingUp, TrendingDown, ArrowU
 import { AreaChart, Area, BarChart, Bar, LineChart as RLineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ComposedChart, ReferenceLine } from 'recharts'
 import toast from 'react-hot-toast'
 import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
+import { Bell } from 'lucide-react'
+import WatchAlertRuleDialog from '../components/watch_alert_RuleDialog' // v2.8 盯盘提醒
 
 // ==================== ChipPeakChart Component ====================
 // A professional K-line candlestick chart with overlaid chip peak distribution bars
@@ -503,6 +505,7 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
 
 export default function WatchlistPage() {
   const [stocks, setStocks] = useState([])
+  const [alertStock, setAlertStock] = useState(null) // v2.8 盯盘提醒弹窗
   const [loading, setLoading] = useState(true)
   const [addCode, setAddCode] = useState('')
   const [adding, setAdding] = useState(false)
@@ -1046,7 +1049,7 @@ export default function WatchlistPage() {
                     <th className="text-right p-3 text-xs text-gray-500 font-medium">主力净额</th>
                     <th className="text-right p-3 text-xs text-gray-500 font-medium">散户净额</th>
                     {!detailStock && <th className="text-center p-3 text-xs text-gray-500 font-medium">近5日收盘</th>}
-                    <th className="text-center p-3 text-xs text-gray-500 font-medium w-16">操作</th>
+                    <th className="text-center p-3 text-xs text-gray-500 font-medium w-24">操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1120,6 +1123,10 @@ export default function WatchlistPage() {
                           <button onClick={() => handleRemove(s.code, s.name)}
                             className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition">
                             <Trash2 size={16} />
+                          </button>
+                          <button onClick={() => setAlertStock(s)} title="提醒" aria-label="提醒"
+                            className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-accent transition">
+                            <Bell size={16} />
                           </button>
                         </td>
                       </tr>
@@ -1218,6 +1225,7 @@ export default function WatchlistPage() {
         onConfirm={confirmDialog.onConfirm}
         onCancel={() => setConfirmDialog({ open: false })}
       />
+      {alertStock && <WatchAlertRuleDialog stock={alertStock} onClose={() => setAlertStock(null)} />}
     </div>
   )
 }
