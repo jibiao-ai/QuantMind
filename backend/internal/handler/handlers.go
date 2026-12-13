@@ -312,6 +312,9 @@ func (h *Handler) GetStockQuote(c *gin.Context) {
 	}
 
 	// 数据微服务(腾讯→新浪→Yahoo)：服务器可达，字段完整，支持 A/港/美
+	if isCNCode(code) {
+		dsHealthFallback(dsSrcAkShare) // v2.8 健康度埋点：Tushare 未取到 → 回退数据微服务
+	}
 	if list, err := fetchServiceDataArray("/quote?codes="+url.QueryEscape(code), 12*time.Second); err == nil && len(list) > 0 {
 		if d, ok := list[0].(map[string]interface{}); ok && safeFloat(d, "price") > 0 {
 			src := safeString(d, "source")
@@ -348,6 +351,7 @@ func (h *Handler) GetStockQuote(c *gin.Context) {
 	}
 
 	// Fallback to external source
+	dsHealthFallback(dsQuoteParamSource(source)) // v2.8 健康度埋点：回退直连源
 	quoteData, fetchErr := fetchQuoteFromSource(code, source)
 	if fetchErr != nil {
 		response.InternalError(c, "获取行情数据失败: "+fetchErr.Error())

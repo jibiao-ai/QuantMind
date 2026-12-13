@@ -44,6 +44,9 @@ func main() {
 
 	// v2.8 自选股盯盘提醒（watch_alert_ 前缀新表）
 	handler.AutoMigrateWatchAlertModels(repository.DB)
+	// v2.8.0 数据源健康度：建表 + 每分钟落库
+	handler.AutoMigrateDsHealthModels(repository.DB)
+	handler.StartDsHealthScheduler()
 
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
@@ -298,6 +301,9 @@ func main() {
 			// v2.8 自选股盯盘提醒：手动触发一轮扫描（验收用）
 			admin.POST("/watch-alerts/scan", h.RunWatchAlertScanNow)
 		}
+
+		// v2.8.0 数据源健康度面板（只读）
+		auth.GET("/ds-health/summary", h.GetDsHealthSummary)
 	}
 
 	// Serve frontend static files from ../frontend/dist
