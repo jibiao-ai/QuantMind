@@ -71,17 +71,14 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
       </div>
 
       {/* 菜单 */}
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2 scrollbar-hide">
-        {GROUPS.map((g) => {
+      <nav className="flex-1 space-y-2 overflow-y-auto px-2 py-2 scrollbar-hide">
+        {GROUPS.filter((g) => visible(g).length).map((g, gi) => {
           const items = visible(g)
           if (!items.length) return null
           return (
             <div key={g}>
-              {!collapsed ? (
-                <div className="px-3 pb-1 text-xs font-medium text-fg-subtle">{g}</div>
-              ) : (
-                <div className="mx-3 mb-2 h-px" style={{ background: 'var(--g-line)' }} />
-              )}
+              {/* 不显示分组名，组与组之间仅保留细分隔线 */}
+              {gi > 0 && <div className="mx-3 mb-2 h-px" style={{ background: 'var(--g-line)' }} />}
               <div className="space-y-1">
                 {items.map((item) => (
                   <NavItem
@@ -100,8 +97,8 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
 
       {/* 用户区 */}
       <div className="shrink-0 space-y-2 p-2" style={{ borderTop: '1px solid var(--g-line)' }}>
-        <ThemeToggle compact={collapsed} />
         {!collapsed && <BrandPicker />}
+        <ThemeToggle compact={collapsed} />
         {user && (
           <div className={cn('flex items-center', collapsed ? 'justify-center' : 'gap-2 px-2')}>
             <Avatar>

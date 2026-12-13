@@ -529,7 +529,7 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-android.apk` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.1-android.apk` |
 | Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-win-x64-portable.exe` |
 | macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-x64.zip` |
 | macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.7.0-mac-arm64.zip` |
@@ -774,6 +774,12 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.7.1
+
+- 侧栏去掉分组标题（市场总览 / 研判智策 / 我的 / 系统管理），功能全部保留，组之间只留细分隔线。
+- 「主题色」选择移到浅色 / 深色切换的上方。
+- Android 客户端 2.7.1（`versionCode=20701`）；Windows / macOS 仍为 2.7.0。
 
 ### v2.7
 
