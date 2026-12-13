@@ -3,6 +3,7 @@ import { a } from '../lib/colors'
 import { listAIProviders, updateAIProvider, testAIProvider, createAIProvider } from '../services/api'
 import { Database, Check, X, Loader2, Eye, EyeOff, Plus, TestTube } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Select from '../components/ui/select'
 
 export default function AIModelsPage() {
   const [providers, setProviders] = useState([])
@@ -151,7 +152,7 @@ export default function AIModelsPage() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+        <div className="fixed inset-0 z-50 flex items-center justify-center mask">
           <div className="bg-card rounded-2xl p-6 w-full max-w-lg border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">添加AI模型提供商</h3>
@@ -169,16 +170,12 @@ export default function AIModelsPage() {
                   <label className="text-xs text-gray-500 mb-1 block">{f.label}</label>
                   <input value={newProvider[f.key]} onChange={e => setNewProvider({...newProvider, [f.key]: e.target.value})}
                     placeholder={f.placeholder}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                    className="field" />
                 </div>
               ))}
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">类别</label>
-                <select value={newProvider.category} onChange={e => setNewProvider({...newProvider, category: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
-                  <option value="llm">大语言模型(LLM)</option>
-                  <option value="finance">金融数据API</option>
-                </select>
+                <Select ariaLabel="类别" value={newProvider.category} onChange={(v) => setNewProvider({ ...newProvider, category: v })} options={[{ value: 'llm', label: '大语言模型(LLM)' }, { value: 'finance', label: '金融数据API' }]} />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button onClick={() => setShowAdd(false)} className="px-4 py-2 rounded-xl text-sm text-gray-500 bg-gray-50 border border-gray-200">取消</button>

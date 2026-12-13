@@ -26,12 +26,13 @@ const useStore = create((set, get) => ({
   syncTheme: (resolved) => set({ resolvedTheme: resolved }),
 
   // Navigation
-  currentPage: 'dashboard',
-  setCurrentPage: (page) => set({ currentPage: page, mobileMenuOpen: false }),
+  // 记住上次所在页面（刷新后回到原处）
+  currentPage: localStorage.getItem('qm_page') || 'dashboard',
+  setCurrentPage: (page) => { localStorage.setItem('qm_page', page); set({ currentPage: page, mobileMenuOpen: false }) },
 
   // Sidebar
-  sidebarCollapsed: false,
-  toggleSidebar: () => set(state => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+  sidebarCollapsed: localStorage.getItem('qm_sidebar') === '1',
+  toggleSidebar: () => set(state => { localStorage.setItem('qm_sidebar', state.sidebarCollapsed ? '0' : '1'); return { sidebarCollapsed: !state.sidebarCollapsed } }),
 
   // Mobile
   mobileMenuOpen: false,

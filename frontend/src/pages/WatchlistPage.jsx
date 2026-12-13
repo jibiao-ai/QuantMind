@@ -454,7 +454,7 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       onClick={(e) => { if (e.target === overlayRef.current) onCancel?.() }}>
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" style={{ animation: 'fadeIn 0.15s ease-out' }} />
+      <div className="absolute inset-0 mask" style={{ animation: 'fadeIn 0.15s ease-out' }} />
       {/* Dialog */}
       <div className="relative bg-card rounded-2xl w-full max-w-sm mx-4 overflow-hidden"
         style={{ animation: 'scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1)' }}>
@@ -918,7 +918,7 @@ export default function WatchlistPage() {
                     <p className="text-xs text-gray-800 font-medium leading-relaxed flex-1 line-clamp-2 group-hover:text-primary transition">
                       {post.title}
                     </p>
-                    <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
+                    <ExternalLink size={16} className="text-fg-subtle group-hover:text-primary mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition" />
                   </div>
                   {/* Meta row */}
                   <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
@@ -941,7 +941,7 @@ export default function WatchlistPage() {
                 </div>
               )}
               {!gubaHasMore && gubaPosts.length > 0 && (
-                <div className="text-center py-3 text-xs text-gray-300 dark:text-gray-500">— 已加载全部 —</div>
+                <div className="text-center py-3 text-xs text-fg-subtle">— 已加载全部 —</div>
               )}
             </>
           )}
@@ -1111,7 +1111,7 @@ export default function WatchlistPage() {
                                 </div>
                               ))}
                               {(!s.five_day_close || s.five_day_close.length === 0) && (
-                                <span className="text-xs text-gray-300 dark:text-gray-500">---</span>
+                                <span className="text-xs text-fg-subtle">---</span>
                               )}
                             </div>
                           </td>

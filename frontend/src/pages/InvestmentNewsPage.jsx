@@ -246,9 +246,9 @@ export default function InvestmentNewsPage() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <AlertCircle size={32} className="mx-auto text-gray-300 dark:text-gray-500 mb-2" />
+                <AlertCircle size={32} className="mx-auto text-fg-subtle mb-2" />
                 <p className="text-sm text-gray-400">暂无要点数据</p>
-                <p className="text-xs text-gray-300 dark:text-gray-500 mt-1">点击「刷新资讯」获取最新内容</p>
+                <p className="text-xs text-fg-subtle mt-1">点击「刷新资讯」获取最新内容</p>
               </div>
             )}
 
@@ -303,9 +303,9 @@ export default function InvestmentNewsPage() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <Newspaper size={40} className="mx-auto text-gray-200 dark:text-gray-500 mb-3" />
+                <Newspaper size={40} className="mx-auto text-fg-subtle mb-3" />
                 <p className="text-sm text-gray-400">暂无资讯</p>
-                <p className="text-xs text-gray-300 dark:text-gray-500 mt-1">点击「刷新资讯」从RSS源获取最新内容</p>
+                <p className="text-xs text-fg-subtle mt-1">点击「刷新资讯」从RSS源获取最新内容</p>
               </div>
             )}
           </div>

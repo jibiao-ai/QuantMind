@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { listAgents, createAgent, updateAgent, deleteAgent, listSkills } from '../services/api'
 import { Bot, Plus, Edit3, Trash2, Save, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Select from '../components/ui/select'
 
 export default function AgentsPage() {
   const [agents, setAgents] = useState([])
@@ -107,7 +108,7 @@ export default function AgentsPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+        <div className="fixed inset-0 z-50 flex items-center justify-center mask">
           <div className="bg-card rounded-2xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">{editing ? '编辑智能体' : '新建智能体'}</h3>
@@ -118,20 +119,17 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">名称</label>
                   <input value={form.name} onChange={e => setForm({...form, name: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                    className="field" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">类型</label>
-                  <select value={form.agent_type} onChange={e => setForm({...form, agent_type: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
-                    {TYPES.map(t => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
-                  </select>
+                  <Select ariaLabel="类型" value={form.agent_type} onChange={(v) => setForm({ ...form, agent_type: v })} options={TYPES.map(t => ({ value: t, label: TYPE_LABELS[t] }))} />
                 </div>
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">描述</label>
                 <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={2}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                  className="field" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">系统提示词</label>
@@ -142,7 +140,7 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">模型</label>
                   <input value={form.model} onChange={e => setForm({...form, model: e.target.value})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                    className="field" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">温度 ({form.temperature})</label>
@@ -152,7 +150,7 @@ export default function AgentsPage() {
                 <div>
                   <label className="text-xs text-gray-500 mb-1 block">Max Tokens</label>
                   <input type="number" value={form.max_tokens} onChange={e => setForm({...form, max_tokens: parseInt(e.target.value)})}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                    className="field" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">

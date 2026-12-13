@@ -17,6 +17,8 @@ function App() {
 
   return (
     <Router>
+      {/* 背景柔光球：固定在最底层，日夜各一套颜色 */}
+      <div className="ambient" aria-hidden><i className="o1" /><i className="o2" /><i className="o3" /></div>
       <Toaster position="top-right" toastOptions={{ className: 'toast-surface' }} />
       <Routes>
         <Route path="/login" element={isAuthenticated ? <Navigate to="/" /> : <LoginPage />} />

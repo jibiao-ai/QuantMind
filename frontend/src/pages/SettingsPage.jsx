@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { getSystemSettings, updateSystemSettings, listAIProviders, createAIProvider, updateAIProvider, testAIProvider, getPushConfigs, updatePushConfig, testPushNotification } from '../services/api'
 import { Settings, Key, Database, Save, Eye, EyeOff, CheckCircle, AlertCircle, RefreshCw, Brain, Bell, Send, Mail, MessageSquare, Zap, Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Segmented from '../components/ui/segmented'
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('ai-model')
@@ -161,7 +162,7 @@ export default function SettingsPage() {
   ]
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-4 md:p-6 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: 'rgb(var(--brand-50))' }}>
@@ -173,25 +174,17 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tab Bar */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-xl mb-6">
-        {tabs.map(tab => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-medium transition ${
-              activeTab === tab.key
-                ? 'bg-card text-purple-700'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            <tab.icon size={16} />
-            {tab.label}
-            {tab.configured && (
-              <span className="size-2 rounded-full bg-green-500 shrink-0" />
-            )}
-          </button>
-        ))}
+      {/* Tab Bar：DawnUI 弹性分段 */}
+      <div className="mb-6 overflow-x-auto scrollbar-hide">
+        <Segmented
+          size="md"
+          fill
+          ariaLabel="设置分类"
+          className="glass-shell !rounded-full min-w-max"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={tabs.map((t) => ({ value: t.key, icon: t.icon, label: t.configured ? `${t.label} ●` : t.label, title: t.configured ? `${t.label}（已配置）` : t.label }))}
+        />
       </div>
 
       {/* AI Model Config */}

@@ -800,7 +800,7 @@ function NewsFeedPanel({ code, news, loading, onRefresh }) {
                   {item.date && <span className="text-xs text-gray-400">{item.date}</span>}
                 </div>
               </div>
-              <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary transition shrink-0 mt-1" />
+              <ExternalLink size={16} className="text-fg-subtle group-hover:text-primary transition shrink-0 mt-1" />
             </a>
           ))}
           {(!news || news.length === 0) && (

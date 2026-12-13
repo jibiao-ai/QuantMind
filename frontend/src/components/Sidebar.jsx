@@ -1,60 +1,43 @@
 import useStore from '../store/useStore'
-import {
-  LayoutDashboard, TrendingUp, Brain, Crown, Settings, Users, Shield, ChevronsLeft, ChevronsRight,
-  Zap, LogOut, Star, Flame, Target, Radio, Bookmark, Compass, Newspaper, Plug, Download, Megaphone,
-} from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react'
 import { cn } from '../lib/utils'
 import Logo from './Logo'
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from './ui/sheet'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip'
 import { Avatar, AvatarFallback } from './ui/avatar'
-import { Badge } from './ui/badge'
 import ThemeToggle from './ThemeToggle'
+import BrandPicker from './BrandPicker'
+import { SECTIONS, GROUPS, sectionOf } from './nav'
 
-export const menuItems = [
-  // 市场总览
-  { key: 'dashboard', label: '看板大屏', icon: LayoutDashboard, group: '市场总览' },
-  { key: 'realtime', label: '实时行情', icon: TrendingUp, group: '市场总览' },
-  { key: 'broadcast', label: '股市播报', icon: Radio, group: '市场总览' },
-  { key: 'hotmoney-board', label: '游资打板', icon: Zap, group: '市场总览' },
-  { key: 'hot-list', label: '市场热榜', icon: Flame, group: '市场总览' },
-  { key: 'investment-news', label: '投资资讯', icon: Newspaper, group: '市场总览' },
-  // 研判智策
-  { key: 'stock-decision', label: '买卖决策', icon: Brain, group: '研判智策' },
-  { key: 'master-judge', label: '大师研判', icon: Crown, group: '研判智策' },
-  { key: 'ai-stock-pick', label: '隔夜套利', icon: Target, group: '研判智策' },
-  { key: 'jince-compass', label: '金策罗盘', icon: Compass, group: '研判智策' },
-  // 数据源
-  { key: 'mcp-servers', label: 'MCP数据源', icon: Plug, group: '数据源' },
-  // 客户端
-  { key: 'client-download', label: '客户端下载', icon: Download, group: '客户端' },
-  // 小樊推荐
-  { key: 'watchlist', label: '自选个股', icon: Star, group: '小樊推荐' },
-  { key: 'xiaofan-select', label: '小樊精选', icon: Bookmark, group: '小樊推荐' },
-  // 系统管理
-  { key: 'stock-picks', label: '今日推荐', icon: Megaphone, group: '系统管理', adminOnly: true },
-  { key: 'users', label: '用户管理', icon: Users, group: '系统管理', adminOnly: true },
-  { key: 'audit-logs', label: '审计日志', icon: Shield, group: '系统管理', adminOnly: true },
-  { key: 'settings', label: '系统设置', icon: Settings, group: '系统管理', adminOnly: true },
-]
+export const APP_VERSION = '2.7'
 
 function NavItem({ item, active, collapsed, onClick }) {
   const Icon = item.icon
-  // 高 32 / 图标 16 / 图标与文字间距 8 / 左右内边距 8：同级菜单项共用同一条左对齐线，图标在 20px 行高内垂直居中
   const btn = (
     <button
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex h-8 w-full items-center rounded-md border text-sm transition-colors',
-        collapsed ? 'justify-center border-transparent' : 'gap-2 px-2',
+        'press group relative flex h-9 w-full items-center rounded-full text-sm transition-colors',
+        collapsed ? 'justify-center' : 'gap-3 px-3',
         active
-          ? 'border-primary/20 bg-accent font-medium text-accent-foreground'
-          : 'border-transparent text-gray-600 hover:bg-secondary hover:text-gray-900'
+          ? 'bg-primary/10 font-medium text-primary-text'
+          : 'text-fg-muted hover:bg-sunken hover:text-foreground'
       )}
     >
+      {/* 选中指示条：弹簧伸缩 */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-primary transition-transform duration-500 ease-spring',
+          active ? 'scale-y-100' : 'scale-y-0'
+        )}
+      />
       <Icon size={16} className="shrink-0" />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>}
+      {!collapsed && item.tabs.length > 1 && (
+        <span className={cn('text-xs tabular-nums', active ? 'text-primary-text/70' : 'text-fg-subtle')}>{item.tabs.length}</span>
+      )}
     </button>
   )
   if (!collapsed) return btn
@@ -68,36 +51,36 @@ function NavItem({ item, active, collapsed, onClick }) {
 
 function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
   const { currentPage, setCurrentPage, toggleSidebar, user, logout } = useStore()
-  const groups = [...new Set(menuItems.map((i) => i.group))]
-  const visible = (g) => menuItems.filter((i) => i.group === g && (!i.adminOnly || user?.role === 'admin'))
+  const activeSection = sectionOf(currentPage).key
+  const visible = (g) => SECTIONS.filter((s) => s.group === g && (!s.adminOnly || user?.role === 'admin'))
 
   return (
     <div className="flex h-full flex-col">
-      {/* 品牌：Logo 32 + 8 间距；与菜单项共用 16px 左对齐线 */}
-      <div className={cn('flex h-16 shrink-0 items-center border-b', collapsed ? 'justify-center' : 'gap-2 px-4')}>
+      {/* 品牌 */}
+      <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'gap-3 px-4')}>
         <Logo size={32} className="shrink-0" />
         {!collapsed && (
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-base font-semibold text-gray-900">QuantMind</span>
-              <Badge className="h-4 px-1 text-xs">v2.6</Badge>
+              <span className="text-base font-semibold text-fg-title">QuantMind</span>
+              <span className="rounded-full bg-primary/10 px-2 text-xs font-medium leading-5 text-primary-text">v{APP_VERSION}</span>
             </div>
-            <p className="text-xs text-gray-500">AI 量化平台</p>
+            <p className="text-xs text-fg-subtle">AI 量化平台</p>
           </div>
         )}
       </div>
 
-      {/* 菜单：分组之间 16，组内项目等距 4 */}
-      <nav className="flex-1 space-y-4 overflow-y-auto p-2">
-        {groups.map((g) => {
+      {/* 菜单 */}
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2 scrollbar-hide">
+        {GROUPS.map((g) => {
           const items = visible(g)
           if (!items.length) return null
           return (
             <div key={g}>
               {!collapsed ? (
-                <div className="px-2 pb-1 text-xs font-medium text-gray-500">{g}</div>
+                <div className="px-3 pb-1 text-xs font-medium text-fg-subtle">{g}</div>
               ) : (
-                <div className="mx-2 mb-2 h-px bg-border" />
+                <div className="mx-3 mb-2 h-px" style={{ background: 'var(--g-line)' }} />
               )}
               <div className="space-y-1">
                 {items.map((item) => (
@@ -105,8 +88,8 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
                     key={item.key}
                     item={item}
                     collapsed={collapsed}
-                    active={currentPage === item.key}
-                    onClick={() => { setCurrentPage(item.key); onNavigate?.() }}
+                    active={activeSection === item.key}
+                    onClick={() => { if (activeSection !== item.key) setCurrentPage(item.tabs[0].key); onNavigate?.() }}
                   />
                 ))}
               </div>
@@ -116,17 +99,18 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
       </nav>
 
       {/* 用户区 */}
-      <div className="shrink-0 space-y-2 border-t p-2">
-        <ThemeToggle compact={collapsed} className={collapsed ? 'mx-auto !h-auto w-8 flex-col' : ''} />
+      <div className="shrink-0 space-y-2 p-2" style={{ borderTop: '1px solid var(--g-line)' }}>
+        <ThemeToggle compact={collapsed} />
+        {!collapsed && <BrandPicker />}
         {user && (
           <div className={cn('flex items-center', collapsed ? 'justify-center' : 'gap-2 px-2')}>
             <Avatar>
               <AvatarFallback>{(user.display_name?.[0] || user.username?.[0] || 'U').toUpperCase()}</AvatarFallback>
             </Avatar>
             {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-900">{user.display_name || user.username}</p>
-                <p className="text-xs text-gray-500">{user.role === 'admin' ? '管理员' : '用户'}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-fg-title">{user.display_name || user.username}</p>
+                <p className="text-xs text-fg-subtle">{user.role === 'admin' ? '管理员' : '用户'}</p>
               </div>
             )}
           </div>
@@ -136,7 +120,8 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
             <button
               onClick={toggleSidebar}
               title={collapsed ? '展开' : '收起'}
-              className="flex size-8 flex-1 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-secondary hover:text-gray-900"
+              aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
+              className="press flex size-8 flex-1 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-sunken hover:text-foreground"
             >
               {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
             </button>
@@ -145,7 +130,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapseToggle }) {
             onClick={logout}
             title="退出登录"
             className={cn(
-              'flex h-8 items-center justify-center gap-2 rounded-md text-xs text-gray-500 transition-colors hover:bg-red-50 hover:text-red-500',
+              'press flex h-8 items-center justify-center gap-2 rounded-full text-xs text-fg-muted transition-colors hover:bg-danger/10 hover:text-danger-text',
               collapsed ? 'w-8' : 'flex-1'
             )}
           >
@@ -162,17 +147,18 @@ export default function Sidebar() {
   const { sidebarCollapsed, mobileMenuOpen, setMobileMenuOpen } = useStore()
   return (
     <TooltipProvider>
-      {/* 桌面侧栏 */}
+      {/* 桌面侧栏：浮动玻璃外壳（与页面四周留 8px） */}
       <aside
         className={cn(
-          'hidden h-full shrink-0 border-r bg-card transition-[width] duration-200 md:block',
-          sidebarCollapsed ? 'w-14' : 'w-56'
+          'glass-shell my-2 ml-2 hidden shrink-0 transition-[width] duration-300 ease-out md:block',
+          sidebarCollapsed ? 'w-16' : 'w-60'
         )}
+        style={{ height: 'calc(100% - 16px)' }}
       >
         <SidebarBody collapsed={sidebarCollapsed} showCollapseToggle />
       </aside>
 
-      {/* 手机抽屉（Radix Sheet：焦点管理 / ESC / 遮罩点击关闭） */}
+      {/* 手机抽屉 */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent side="left" className="p-0 md:hidden" style={{ paddingTop: 'var(--safe-top)' }}>
           <SheetTitle className="sr-only">导航菜单</SheetTitle>

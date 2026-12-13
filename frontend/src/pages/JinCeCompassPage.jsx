@@ -330,7 +330,7 @@ function KlineChart({ klineData, result, code, onLoad }) {
   if (!klineData || !klineData.klines?.length) {
     return (
       <div className="bg-card rounded-xl border border-gray-200 p-8 text-center">
-        <BarChart3 size={40} className="mx-auto mb-3 text-gray-300 dark:text-gray-500" />
+        <BarChart3 size={40} className="mx-auto mb-3 text-fg-subtle" />
         <p className="text-sm text-gray-500">输入股票代码并执行分析后显示K线图表</p>
         {code && <button onClick={() => onLoad(code)} className="mt-3 px-4 py-2 rounded text-on-color text-xs" style={{background:'rgb(var(--primary))'}}>加载K线</button>}
       </div>
@@ -825,7 +825,7 @@ function EvolutionPanel({ result, evolving, strategies, logs }) {
 
         {!result && !evolving && (
           <div className="text-center py-6">
-            <Zap size={32} className="mx-auto mb-2 text-gray-300 dark:text-gray-500"/>
+            <Zap size={32} className="mx-auto mb-2 text-fg-subtle"/>
             <p className="text-xs text-gray-400">点击"启动进化"开始策略演化</p>
           </div>
         )}

@@ -1,41 +1,41 @@
 import useStore from '../store/useStore'
-import { LayoutDashboard, TrendingUp, Star, Brain, Flame } from 'lucide-react'
+import { LayoutDashboard, TrendingUp, Star, Brain, Newspaper } from 'lucide-react'
 import { cn } from '../lib/utils'
+import { sectionOf } from './nav'
 
+// 底栏 5 项对应 5 个 section；点击进入 section 的第一个 tab
 const navItems = [
-  { key: 'dashboard', label: '看板', icon: LayoutDashboard },
-  { key: 'realtime', label: '行情', icon: TrendingUp },
-  { key: 'watchlist', label: '自选', icon: Star },
-  { key: 'stock-decision', label: '决策', icon: Brain },
-  { key: 'hot-list', label: '热榜', icon: Flame },
+  { key: 'dashboard', page: 'dashboard', label: '看板', icon: LayoutDashboard },
+  { key: 'realtime', page: 'realtime', label: '行情', icon: TrendingUp },
+  { key: 'my-stocks', page: 'watchlist', label: '自选', icon: Star },
+  { key: 'research', page: 'stock-decision', label: '研判', icon: Brain },
+  { key: 'market-news', page: 'hot-list', label: '资讯', icon: Newspaper },
 ]
 
-// 底栏高 56（= 图标容器 32 + 文字 16 + 间距 4 + 上下内边距 4）；5 个等宽项目，图标 16、容器 40×24 居中
+// 悬浮玻璃胶囊底栏；选中项图标容器弹簧放大
 export default function MobileBottomNav() {
   const { currentPage, setCurrentPage } = useStore()
+  const active = sectionOf(currentPage).key
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card md:hidden"
-      style={{ paddingBottom: 'var(--safe-bottom)' }}
+      className="fixed inset-x-2 z-40 md:hidden"
+      style={{ bottom: 'calc(8px + var(--safe-bottom))' }}
     >
-      <div className="flex h-14 items-stretch">
+      <div className="glass-shell flex h-14 items-stretch !rounded-full px-1">
         {navItems.map((item) => {
           const Icon = item.icon
-          const active = currentPage === item.key
+          const on = active === item.key
           return (
             <button
               key={item.key}
-              onClick={() => setCurrentPage(item.key)}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-1 transition-colors',
-                active ? 'text-primary' : 'text-gray-500'
-              )}
+              onClick={() => { if (!on) setCurrentPage(item.page) }}
+              aria-current={on ? 'page' : undefined}
+              className={cn('press flex flex-1 flex-col items-center justify-center gap-1 transition-colors', on ? 'text-primary-text' : 'text-fg-muted')}
             >
-              <span className={cn('flex h-6 w-10 items-center justify-center rounded-sm border transition-colors', active ? 'border-primary/20 bg-accent' : 'border-transparent')}>
+              <span className={cn('flex h-6 w-10 items-center justify-center rounded-full transition-all duration-500 ease-spring', on ? 'scale-110 bg-primary/15' : 'scale-100')}>
                 <Icon size={16} />
               </span>
-              <span className={cn('text-xs', active && 'font-semibold')}>{item.label}</span>
+              <span className={cn('text-xs', on && 'font-semibold')}>{item.label}</span>
             </button>
           )
         })}

@@ -158,7 +158,7 @@ export default function ClientDownloadPage() {
 
               <ul className="mt-4 pt-3 border-t border-gray-50 space-y-2">
                 {p.tips.map((t) => (
-                  <li key={t} className="text-xs text-gray-500 flex gap-2"><Info size={16} className="mt-1 flex-shrink-0 text-gray-300 dark:text-gray-500" />{t}</li>
+                  <li key={t} className="text-xs text-gray-500 flex gap-2"><Info size={16} className="mt-1 flex-shrink-0 text-fg-subtle" />{t}</li>
                 ))}
               </ul>
             </article>

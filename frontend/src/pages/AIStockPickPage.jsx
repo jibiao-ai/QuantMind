@@ -12,6 +12,7 @@ import {
 import toast from 'react-hot-toast'
 import { canvasColors } from '../lib/colors'
 import useStore from '../store/useStore'
+import Select from '../components/ui/select'
 
 // ==================== Main Page ====================
 
@@ -123,15 +124,8 @@ export default function AIStockPickPage() {
           <Layers size={16} />
           <span>筛选批次:</span>
         </div>
-        <select value={selectedBatchId} onChange={(e) => { setSelectedBatchId(e.target.value); setPage(1) }}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-card focus:ring-2 focus:ring-purple-200 outline-none">
-          <option value="">最新批次</option>
-          {batches.map(b => (
-            <option key={b.batch_id} value={b.batch_id}>
-              {b.trade_date} {b.screen_time} ({b.result_count}只)
-            </option>
-          ))}
-        </select>
+        <Select ariaLabel="筛选批次" value={selectedBatchId} onChange={(v) => { setSelectedBatchId(v); setPage(1) }} className="!w-auto min-w-[220px]"
+          options={[{ value: '', label: '最新批次' }, ...batches.map(b => ({ value: String(b.batch_id), label: `${b.trade_date} ${b.screen_time} (${b.result_count}只)` }))]} />
         <div className="ml-auto text-sm text-gray-500">
           共 <span className="font-bold text-primary">{total}</span> 只筛选结果
         </div>
@@ -417,7 +411,7 @@ function ScreeningProcess({ batches, stats }) {
                   </div>
                   
                   {/* Count */}
-                  <span className={`text-xs font-bold ${hasData ? 'text-gray-900' : 'text-gray-300 dark:text-gray-500'}`}>
+                  <span className={`text-xs font-bold ${hasData ? 'text-gray-900' : 'text-fg-subtle'}`}>
                     {step.count || 0}
                   </span>
                   
@@ -429,7 +423,7 @@ function ScreeningProcess({ batches, stats }) {
                   {/* Filter rate (except first step) */}
                   {i > 0 && (
                     <span className={`text-xs mt-1 ${
-                      hasData ? (parseInt(filterRate) > 50 ? 'text-green-500' : parseInt(filterRate) > 10 ? 'text-amber-500' : 'text-red-500') : 'text-gray-300 dark:text-gray-500'
+                      hasData ? (parseInt(filterRate) > 50 ? 'text-green-500' : parseInt(filterRate) > 10 ? 'text-amber-500' : 'text-red-500') : 'text-fg-subtle'
                     }`}>
                       {hasData ? `${filterRate}%` : '—'}
                     </span>
@@ -644,7 +638,7 @@ function StockDetailModal({ stock, onClose }) {
   }, [activeTab, pureCode, gubaPage])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center mask" onClick={onClose}>
       <div className="bg-card rounded-2xl w-[960px] max-w-[95vw] max-h-[90vh] overflow-hidden flex flex-col"
         onClick={e => e.stopPropagation()}>
         

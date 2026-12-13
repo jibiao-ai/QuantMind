@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { listUsers, createUser, updateUser, deleteUser } from '../services/api'
 import { Users, Plus, Edit3, Trash2, Save, X, Shield, User } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Select from '../components/ui/select'
 
 export default function UsersPage() {
   const [users, setUsers] = useState([])
@@ -106,7 +107,7 @@ export default function UsersPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+        <div className="fixed inset-0 z-50 flex items-center justify-center mask">
           <div className="bg-card rounded-2xl p-6 w-full max-w-md border border-gray-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">{editing ? '编辑用户' : '新建用户'}</h3>
@@ -116,30 +117,27 @@ export default function UsersPage() {
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">用户名</label>
                 <input value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                  className="field" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">密码{editing ? '(留空不修改)' : ''}</label>
                 <input type="password" value={form.password || ''} onChange={e => setForm({...form, password: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                  className="field" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">显示名</label>
                 <input value={form.display_name} onChange={e => setForm({...form, display_name: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                  className="field" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">邮箱</label>
                 <input value={form.email} onChange={e => setForm({...form, email: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
+                  className="field" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">角色</label>
-                <select value={form.role} onChange={e => setForm({...form, role: e.target.value})}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
-                  <option value="user">用户</option>
-                  <option value="admin">管理员</option>
-                </select>
+                <Select ariaLabel="角色" value={form.role} onChange={(v) => setForm({ ...form, role: v })}
+                  options={[{ value: 'user', label: '用户' }, { value: 'admin', label: '管理员' }]} />
               </div>
               {editing && (
                 <div className="flex items-center gap-2">

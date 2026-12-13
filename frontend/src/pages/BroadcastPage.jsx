@@ -37,7 +37,7 @@ function ScrollingTicker({ items, speed = 30 }) {
                 {item.badge}
               </span>
             )}
-            {idx < items.length - 1 && <span className="mx-3 text-gray-300 dark:text-gray-500">|</span>}
+            {idx < items.length - 1 && <span className="mx-3 text-fg-subtle">|</span>}
           </span>
         ))}
         {/* Duplicate for seamless scrolling */}
@@ -50,7 +50,7 @@ function ScrollingTicker({ items, speed = 30 }) {
                 {item.badge}
               </span>
             )}
-            {idx < items.length - 1 && <span className="mx-3 text-gray-300 dark:text-gray-500">|</span>}
+            {idx < items.length - 1 && <span className="mx-3 text-fg-subtle">|</span>}
           </span>
         ))}
       </div>
@@ -840,7 +840,7 @@ function StatCard({ label, value, icon, color }) {
   return (
     <div className={`rounded-xl border p-3 ${colors[color] || colors.indigo}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xs opacity-70 dark:opacity-100">{label}</span>
+        <span className="text-xs opacity-80">{label}</span>
         {icon}
       </div>
       <div className="mt-1 text-lg font-bold">{value || '-'}</div>

@@ -3,7 +3,7 @@
  * 设计回归检查：npm run lint:design
  *
  * 1. 源码规则（src/**\/*.{js,jsx}）
- *    - 无渐变 / 阴影 / 毛玻璃 / 3D 变换
+ *    - v2.7 玻璃规范：阴影 / 模糊 / 渐变只来自 CSS 令牌（styles/*.css），组件里不写任意值；禁止 dark: 前缀、原生 <select>
  *    - 间距只用 4 的倍数（不出现 0.5 / 1.5 / 2.5 / 3.5 半档与非 4 倍数的任意值）
  *    - 圆角只用四档（sm/md/lg/xl/2xl/full/inner）；不写任意值
  *    - 字号只用 12 / 14 / 16 / 20 / 24 / 32（不写 text-[Npx]）
@@ -11,7 +11,7 @@
  *    - 颜色必须来自设计变量：不写十六进制 / rgb() 字面量，不用 text-white / bg-white / bg-black 等不随主题变化的类
  * 2. tokens.css 完整性与对比度
  *    - .dark 覆盖了 :root 里的全部颜色变量
- *    - 深色主题：文字类 token 在 #121418 / #1B1E24 / #252931 上 ≥ 4.5:1，主文字 ≥ 14 / 12 / 11 : 1
+ *    - 深色主题：文字类 token 在 #121418 / #1F2229 / #252931 上 ≥ 4.5:1，主文字 ≥ 14 / 12 / 11 : 1
  *    - 深色主题色阶 400–700 在 #252931 上 ≥ 4.5:1（语义色 up/down/warn/primary/destructive 同样）
  *    - 浅色主题：foreground / muted-foreground / primary 在 background / card 上 ≥ 4.5:1
  *
@@ -39,20 +39,23 @@ const CLS = '(?<![\\w:/-])((?:[a-z0-9-]+:)*)(-?)'   // 修饰符前缀 + 负号
 const RULES = [
   {
     id: 'no-gradient', level: 'error', msg: '不使用渐变',
-    re: /(linear-gradient|radial-gradient|conic-gradient|createLinearGradient|createRadialGradient|bg-gradient-|\bgradient-text\b)/,
-  },
-  {
-    id: 'no-shadow', level: 'error', msg: '不使用阴影（层级靠表面明度 + 1px 边框）',
-    re: /(?<![\w-])(?:[a-z0-9-]+:)*(?:shadow|drop-shadow)(?:-[a-z0-9\[\]#.]+)?(?![\w-])(?!\s*:)|boxShadow|box-shadow|textShadow|filter:\s*drop-shadow/,
-    skip: (line) => /shadowBlur\s*=\s*0|boxShadow:\s*['"]none['"]|^\s*(?:\/\/|\*|\/\*)/.test(line),
+    re: /(linear-gradient|radial-gradient|conic-gradient|bg-gradient-)/,
   },
   {
     id: 'canvas-shadow', level: 'error', msg: 'canvas 不使用阴影/发光',
     re: /shadowBlur\s*=\s*[1-9]|shadowColor\s*=/,
   },
   {
-    id: 'no-blur', level: 'error', msg: '不使用毛玻璃 / 模糊',
-    re: /backdrop-blur|backdropFilter|backdrop-filter|(?<![\w-])blur-(?:sm|md|lg|xl|2xl|3xl|\[|none)\b|(?<![\w-])blur(?![\w-])(?=['"` ])/,
+    id: 'no-dark-variant', level: 'error', msg: '禁止 dark: 前缀（深色值只写在 tokens.css 的 [data-theme=dark] 下）',
+    re: /(?<![\w-])dark:[a-z]/,
+  },
+  {
+    id: 'no-native-select', level: 'error', msg: '不用原生 <select>，请用 components/ui/select（玻璃下拉）',
+    re: /<select[\s>]/,
+  },
+  {
+    id: 'no-arbitrary-shadow', level: 'error', msg: '阴影只用令牌（shadow-glass / shadow-pop / var(--shadow)），不写任意值',
+    re: /shadow-\[|boxShadow:\s*['"`](?!none|var\(|inset 0 1px 0 var)/,
   },
   {
     id: 'no-3d', level: 'error', msg: '不使用 3D 变换',
@@ -103,7 +106,7 @@ const RULES = [
     re: /\b(?:rgba?|hsla?)\(\s*\d/,
   },
   {
-    id: 'fixed-color-class', level: 'error', msg: '不随主题变化的颜色类：用 bg-card / text-on-color / bg-black/40 dark:bg-black/60 等',
+    id: 'fixed-color-class', level: 'error', msg: '不随主题变化的颜色类：用 bg-card / text-on-color / mask 等',
     test: (line) => {
       const out = []
       const re = /(?<![\w-])((?:[a-z0-9-]+:)*)(bg|text|border|ring|fill|stroke|divide|from|to|via)-(white|black)(?:\/\d+)?(?![\w-])/g
@@ -205,8 +208,8 @@ const parseVars = (b) => {
   return o
 }
 const light = parseVars(block(':root'))
-const dark = { ...light, ...parseVars(block('.dark')) }
-const darkOnly = parseVars(block('.dark'))
+const dark = { ...light, ...parseVars(block("[data-theme='dark'], .dark")) }
+const darkOnly = parseVars(block("[data-theme='dark'], .dark"))
 
 const lum = ([r, g, b]) => {
   const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
@@ -224,15 +227,15 @@ const must = (theme, vars, fg, bg, min, label) => {
 }
 
 // 完整性：.dark 必须覆盖 :root 的颜色变量
-const SAME_IN_BOTH = new Set(['scrim-alpha'])
+const SAME_IN_BOTH = new Set(['scrim-alpha', 'scrim'])
 for (const k of Object.keys(light)) {
   if (!(k in darkOnly) && !SAME_IN_BOTH.has(k)) add('error', 'token-dark-missing', tokensFile, tline(k), `.dark 没有覆盖 --${k}`)
 }
 
 // 深色：三层表面
-const DARK_SURFACES = { background: [18, 20, 24], card: [27, 30, 36], popover: [37, 41, 49] }
+const DARK_SURFACES = { background: [18, 20, 24], card: [31, 34, 41], popover: [37, 41, 49] }
 for (const [k, v] of Object.entries(DARK_SURFACES)) {
-  if (dark[k]?.join() !== v.join()) add('error', 'dark-surface', tokensFile, tline(k), `深色表面 --${k} 应为 rgb(${v.join(' ')})（#121418 → #1B1E24 → #252931），当前 ${dark[k]?.join(' ')}`)
+  if (dark[k]?.join() !== v.join()) add('error', 'dark-surface', tokensFile, tline(k), `深色表面 --${k} 应为 rgb(${v.join(' ')})（#121418 → #1F2229 → #252931），当前 ${dark[k]?.join(' ')}`)
 }
 const MAIN_MIN = { background: 14, card: 12, popover: 11 }
 for (const s of ['background', 'card', 'popover']) {

@@ -154,7 +154,7 @@ export default function ChatPage({ agentType }) {
                 <span className="truncate text-gray-700">{conv.title}</span>
               </div>
               <button onClick={(e) => handleDeleteConv(conv.id, e)}
-                className="text-gray-300 dark:text-gray-500 hover:text-red-400 flex-shrink-0">
+                className="text-fg-subtle hover:text-red-400 flex-shrink-0">
                 <Trash2 size={16} />
               </button>
             </div>

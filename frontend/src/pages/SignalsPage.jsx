@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getStrategySignals } from '../services/api'
 import { Zap, Filter } from 'lucide-react'
+import Select from '../components/ui/select'
 
 const STRATEGY_OPTIONS = [
   { value: '', label: '全部策略' },
@@ -67,12 +68,7 @@ export default function SignalsPage() {
         <div className="flex items-center gap-3">
           <input type="date" value={date} onChange={e => setDate(e.target.value)}
             className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none" />
-          <select value={strategy} onChange={e => setStrategy(e.target.value)}
-            className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-gray-900 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none">
-            {STRATEGY_OPTIONS.map(s => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
+          <Select ariaLabel="策略" value={strategy} onChange={setStrategy} options={STRATEGY_OPTIONS} className="!w-40" />
         </div>
       </div>
 

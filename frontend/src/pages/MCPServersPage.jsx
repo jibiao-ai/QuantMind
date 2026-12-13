@@ -9,6 +9,7 @@ import {
   testMCPServer, callMCPTool
 } from '../services/api'
 import useStore from '../store/useStore'
+import Select from '../components/ui/select'
 
 const CATEGORY = { market: '行情', fundamental: '基本面', trade: '交易' }
 const errMsg = (e, d) => e?.response?.data?.message || e?.message || d
@@ -77,9 +78,9 @@ function ServerForm({ initial, onClose, onSaved }) {
     setSaving(false)
   }
 
-  const input = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none'
+  const input = 'field mt-1'
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 mask flex items-center justify-center p-4" onClick={onClose}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()}
         className="bg-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
@@ -97,11 +98,8 @@ function ServerForm({ initial, onClose, onSaved }) {
           </div>
           <div>
             <label className="text-xs text-gray-500">类别</label>
-            <select className={input} value={form.category} onChange={set('category')}>
-              <option value="market">行情（会被行情接口使用）</option>
-              <option value="fundamental">基本面</option>
-              <option value="trade">交易（仅调试台可调用）</option>
-            </select>
+            <Select ariaLabel="类别" value={form.category} onChange={(v) => setForm((f) => ({ ...f, category: v }))} className="mt-1"
+              options={[{ value: 'market', label: '行情（会被行情接口使用）' }, { value: 'fundamental', label: '基本面' }, { value: 'trade', label: '交易（仅调试台可调用）' }]} />
           </div>
           <div>
             <label className="text-xs text-gray-500">说明</label>
@@ -159,10 +157,8 @@ function Console({ server, tools }) {
           交易类服务：下单类工具会产生真实委托。请确认当前为模拟盘环境，并核对参数后再执行。
         </div>
       )}
-      <select value={tool} onChange={e => setTool(e.target.value)}
-        className="w-full px-3 py-2 bg-card border border-gray-200 rounded-lg text-sm mb-2">
-        {tools.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
-      </select>
+      <Select ariaLabel="工具" value={tool} onChange={setTool} className="mb-2" placeholder="选择工具"
+        options={tools.map(t => ({ value: t.name, label: t.name }))} />
       {current?.description && <p className="text-xs text-gray-500 mb-2 line-clamp-3">{current.description}</p>}
       <textarea value={argText} onChange={e => setArgText(e.target.value)} rows={6}
         className="w-full px-3 py-2 bg-card border border-gray-200 rounded-lg text-xs font-mono focus:border-primary focus:outline-none" />

@@ -12,7 +12,8 @@ const HUES = [
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ['class'],
+  // 主题由 <html data-theme> 切换；保留 dark: 变体映射以兼容历史类名（新代码禁止使用 dark:）
+  darkMode: ['variant', ["[data-theme='dark'] &", '.dark &']],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     container: { center: true, padding: '16px' },
@@ -44,13 +45,13 @@ export default {
     borderRadius: {
       none: '0px', sm: '4px', DEFAULT: '4px', md: '8px', lg: '8px', xl: '12px',
       '2xl': '16px', '3xl': '16px', full: '9999px',
-      inner: 'var(--radius-inner)',
+      inner: 'var(--radius-inner)', glass: 'var(--radius-glass)', pop: 'var(--radius-pop)',
     },
 
-    // 不使用阴影：层级只靠表面明度 + 1px 边框。保留 key 以免历史类名报错。
+    // 阴影只有两档令牌：--shadow（L1 玻璃）/ --shadow-pop（L2 浮层）；历史 shadow-sm/md 等归并到 glass
     boxShadow: {
-      none: 'none', DEFAULT: 'none', sm: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none',
-      inner: 'none', card: 'none', 'card-hover': 'none', pop: 'none',
+      none: 'none', DEFAULT: 'var(--shadow)', sm: 'var(--shadow)', md: 'var(--shadow)', lg: 'var(--shadow)', xl: 'var(--shadow-pop)', '2xl': 'var(--shadow-pop)',
+      inner: 'none', card: 'var(--shadow)', 'card-hover': 'var(--shadow)', glass: 'inset 0 1px 0 var(--rim-hi), var(--shadow)', pop: 'inset 0 1px 0 var(--rim-hi), var(--shadow-pop)',
     },
     dropShadow: { none: 'none', DEFAULT: 'none', sm: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none' },
 
@@ -66,6 +67,13 @@ export default {
         background: v('background'),
         foreground: v('foreground'),
         raised: v('raised'),
+        hover: v('hover'),
+        fg: { DEFAULT: v('foreground'), title: v('fg-title'), muted: v('fg-muted'), subtle: v('fg-subtle') },
+        'primary-text': v('primary-text'),
+        success: { DEFAULT: v('success'), text: v('success-text') },
+        warning: { DEFAULT: v('warning'), text: v('warning-text') },
+        danger: { DEFAULT: v('danger'), text: v('danger-text') },
+        info: { DEFAULT: v('info'), text: v('info-text') },
         'on-color': v('on-color'),
         primary: { DEFAULT: v('primary'), foreground: v('primary-foreground') },
         secondary: { DEFAULT: v('secondary'), foreground: v('secondary-foreground') },
@@ -84,6 +92,9 @@ export default {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
         mono: ['"SF Mono"', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
       },
+      backgroundColor: { glass: 'var(--g-surface)', 'glass-raised': 'var(--g-raised)', sunken: 'var(--g-sunken)' },
+      borderColor: { glass: 'var(--g-line)' },
+      transitionTimingFunction: { spring: 'var(--spring)', out: 'var(--ease-out)' },
       keyframes: {
         'accordion-down': { from: { height: '0' }, to: { height: 'var(--radix-accordion-content-height)' } },
         'accordion-up': { from: { height: 'var(--radix-accordion-content-height)' }, to: { height: '0' } },

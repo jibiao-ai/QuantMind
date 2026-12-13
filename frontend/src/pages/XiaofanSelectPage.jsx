@@ -334,7 +334,7 @@ function InfoModal({ open, onClose, title, loading, children }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" />
+      <div className="absolute inset-0 mask" />
       <div className="relative bg-card rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col"
         onClick={e => e.stopPropagation()}
         style={{ animation: 'scaleIn 0.2s ease-out' }}>
@@ -375,7 +375,7 @@ function ConfirmDialog({ open, title, message, detail, confirmText, cancelText, 
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       onClick={(e) => { if (e.target === overlayRef.current) onCancel?.() }}>
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 dark:bg-black/60" style={{ animation: 'fadeIn 0.15s ease-out' }} />
+      <div className="absolute inset-0 mask" style={{ animation: 'fadeIn 0.15s ease-out' }} />
       {/* Dialog */}
       <div className="relative bg-card rounded-2xl w-full max-w-sm mx-4 overflow-hidden"
         style={{ animation: 'scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1)' }}>
@@ -809,7 +809,7 @@ export default function XiaofanSelectPage() {
                     }`}
                     style={activeCategoryId === cat.id ? { background: 'rgb(var(--primary))' } : {}}>
                     {cat.name}
-                    <span className="text-xs opacity-70 dark:opacity-100">({cat.stocks?.length || 0})</span>
+                    <span className="text-xs opacity-80">({cat.stocks?.length || 0})</span>
                   </button>
                 )}
                 {activeCategoryId === cat.id && editingCategory !== cat.id && (
@@ -961,7 +961,7 @@ export default function XiaofanSelectPage() {
                       <BookOpen size={16} />
                     </button>
                     <button onClick={() => handleRemoveStock(stock.id, stock.name || stock.code)}
-                      className="p-1 rounded transition text-gray-300 dark:text-gray-500 hover:text-red-500 hover:bg-red-50">
+                      className="p-1 rounded transition text-fg-subtle hover:text-red-500 hover:bg-red-50">
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -1070,7 +1070,7 @@ export default function XiaofanSelectPage() {
                       <span className="ml-auto">{item.publish_time?.slice(0, 16) || item.datetime || item.date || item.announcementTime || ''}</span>
                     </div>
                   </div>
-                  <ExternalLink size={16} className="text-gray-300 dark:text-gray-500 group-hover:text-primary flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition" />
+                  <ExternalLink size={16} className="text-fg-subtle group-hover:text-primary flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition" />
                 </div>
               </a>
             ))}

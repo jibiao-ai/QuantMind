@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 
 // 高 24、圆角 4、1px 同色淡边框；颜色全部来自主题变量
 const badgeVariants = cva(
-  'inline-flex h-6 items-center gap-1 rounded-sm border px-2 text-xs font-medium transition-colors',
+  'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs font-medium transition-colors',
   {
     variants: {
       variant: {
