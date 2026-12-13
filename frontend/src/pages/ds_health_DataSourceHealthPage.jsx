@@ -1,6 +1,6 @@
 // v2.8.0 数据源健康度面板（只读）
 // 布局：顶部 6 个源的健康胶囊 → 中间趋势折线（1h / 24h / 7d，可切成功率 / P95 / 调用量）→ 下方回退链与最近失败事件。
-// 文案规矩：同一信息只出现一次；状态 / 占比 / 趋势 / 延迟用图形表达，文字只留名词、数值单位、数据来源和「数据不足」。
+// 文案规矩：不写句子。状态 / 顺序 / 占比 / 趋势用状态点、箭头、颜色表达；文字只留标签、数字、单位和「未知」。无面板副标题、无悬停解释、无括号补充。
 // 数据全部来自后端对外请求的真实埋点；窗口内没有调用的源显示「未知」，折线在无调用的时间段断开，不做插值或填充。
 // 样式只用设计令牌（docs/glass-design-spec.md）：面板 L1 玻璃（glass-card），重复出现的胶囊用 card-pop 实底。
 import { useState, useEffect, useCallback, useMemo } from 'react'
@@ -107,7 +107,7 @@ function SourcePill({ s }) {
   const last = fmtDateTime(s.last_fail_at)
   const has = s.instrumented && s.success_rate != null
   return (
-    <div className="card-pop flex min-w-0 flex-col gap-2 px-4 py-3" title={s.note || undefined}>
+    <div className="card-pop flex min-w-0 flex-col gap-2 px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-sm font-semibold text-fg-title">{s.label}</span>
         <span className={cn('dot shrink-0', h.dot, h.key === 'bad' && 'live')} role="img" aria-label={h.label} title={h.label} />
@@ -117,7 +117,7 @@ function SourcePill({ s }) {
       ) : (
         <>
           <div className="flex items-baseline justify-between gap-2">
-            <span className={cn('text-xl font-semibold tabular-nums', has ? 'text-fg-title' : 'text-fg-subtle')}>{has ? fmtRate(s.success_rate) : '数据不足'}</span>
+            <span className={cn('text-xl font-semibold tabular-nums', has ? 'text-fg-title' : 'text-fg-subtle')}>{has ? fmtRate(s.success_rate) : UNKNOWN}</span>
             {s.p95_ms != null && <span className="text-xs tabular-nums text-fg-muted">P95 {fmtMs(s.p95_ms)}</span>}
           </div>
           <div className="flex h-1 overflow-hidden rounded-full bg-sunken" aria-hidden>
@@ -156,7 +156,7 @@ function TrendTooltip({ active, payload, label, metric, range }) {
     <div style={tooltipStyle(12)} className="min-w-40 px-3 py-2">
       <p className="mb-1 text-xs text-fg-subtle">{head}</p>
       {rows.length === 0 ? (
-        <p className="text-xs text-fg-subtle">数据不足</p>
+        <p className="text-xs text-fg-subtle">{UNKNOWN}</p>
       ) : rows.map((p) => {
         const raw = p.payload[`${p.dataKey}__raw`]
         const v = metric === 'rate' ? fmtRate(p.value) : metric === 'p95' ? fmtMs(raw) : `${p.value} 次`
@@ -203,10 +203,7 @@ function TrendPanel({ range, setRange, metric, setMetric, ts, loading, error, on
   return (
     <section className="glass-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-        <div>
-          <h2 className="text-base font-semibold text-fg-title">趋势</h2>
-          {ts && <p className="text-xs text-fg-subtle">每点 {ts.step_seconds >= 3600 ? `${ts.step_seconds / 3600} 小时` : `${ts.step_seconds / 60} 分钟`}</p>}
-        </div>
+        <h2 className="text-base font-semibold text-fg-title">趋势</h2>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented ariaLabel="指标" options={METRICS} value={metric} onChange={setMetric} />
           <Segmented ariaLabel="时间范围" options={RANGES} value={range} onChange={setRange} />
@@ -238,7 +235,7 @@ function TrendPanel({ range, setRange, metric, setMetric, ts, loading, error, on
             <Skeleton className="h-full w-full" />
           </div>
         ) : keys.length === 0 ? (
-          <EmptyRow icon={Activity} title="数据不足" />
+          <EmptyRow icon={Activity} title={UNKNOWN} />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
@@ -323,12 +320,12 @@ function ChainRow({ c, healthByKey, labelOf, em }) {
                   active ? 'border-2 border-primary bg-primary/10 font-semibold text-fg-title' : 'border-2 border-transparent bg-sunken text-fg-muted',
                   skipped && 'opacity-60',
                 )}
-                title={breaker ? em.hosts.join(' / ') : undefined}
               >
                 <span className={cn('dot', h.dot, active && h.key === 'bad' && 'live')} />
                 {labelOf(k)}
+                {i === 0 && <span className="text-fg-subtle">主</span>}
                 {breaker && (
-                  <span className="inline-flex items-center gap-1 tabular-nums text-danger-text"><Zap size={16} />{em.left}s</span>
+                  <span className="inline-flex items-center gap-1 tabular-nums text-danger-text"><Zap size={16} />熔断中 {em.left}s</span>
                 )}
               </span>
             </span>
@@ -350,7 +347,7 @@ function FallbackPanel({ summary, loading, error, onRetry, healthByKey, labelOf 
       ) : loading && !summary ? (
         <div className="flex flex-col gap-3 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
       ) : chains.length === 0 ? (
-        <EmptyRow title="数据不足" />
+        <EmptyRow title={UNKNOWN} />
       ) : (
         <div>{chains.map((c) => <ChainRow key={c.data} c={c} healthByKey={healthByKey} labelOf={labelOf} em={em} />)}</div>
       )}
@@ -363,12 +360,7 @@ function EventsPanel({ events, loading, error, onRetry }) {
   const items = events?.items || []
   return (
     <section className="glass-card flex min-w-0 flex-col overflow-hidden">
-      <div className="flex items-start justify-between gap-2 px-4 pt-4">
-        <div>
-          <h2 className="text-base font-semibold text-fg-title">最近失败</h2>
-          <p className="text-xs text-fg-subtle">近 7 天</p>
-        </div>
-      </div>
+      <h2 className="px-4 pt-4 text-base font-semibold text-fg-title">最近失败 · 7 天</h2>
       {error && !events ? (
         <ErrorRow message={error} onRetry={onRetry} />
       ) : loading && !events ? (
@@ -474,7 +466,7 @@ export default function DataSourceHealthPage() {
 
       {summary?.db_ok === false && (
         <div className="glass-card flex items-center gap-2 px-4 py-3 text-sm text-warning-text">
-          <AlertTriangle size={16} className="shrink-0" /> 历史统计读取失败，仅显示本进程内存数据
+          <AlertTriangle size={16} className="shrink-0" /> 历史统计 {UNKNOWN}
         </div>
       )}
 
@@ -503,13 +495,9 @@ export default function DataSourceHealthPage() {
       <FallbackPanel summary={summary} loading={loading.summary} error={errors.summary} onRetry={loadSummary} healthByKey={healthByKey} labelOf={labelOf} />
       <EventsPanel events={events} loading={loading.events} error={errors.events} onRetry={loadEvents} />
 
-      {summary && (
-        <p className="flex items-start gap-1 text-xs text-fg-subtle">
-          <Info size={16} className="shrink-0" />
-          <span>
-            数据来源：后端对外请求埋点 · P95 取直方图桶上界
-            {summary.dropped_events > 0 && ` · 埋点队列溢出丢弃 ${summary.dropped_events} 条，统计偏少`}
-          </span>
+      {summary?.dropped_events > 0 && (
+        <p className="flex items-center gap-1 text-xs tabular-nums text-warning-text">
+          <AlertTriangle size={16} className="shrink-0" /> 丢弃 {summary.dropped_events} 条
         </p>
       )}
     </div>
