@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { tooltipStyle as tooltipStyleFn, canvasColors } from '../lib/colors'
+import { tooltipStyle as tooltipStyleFn, canvasColors, cv } from '../lib/colors'
 import useStore from '../store/useStore'
 import { getWatchlistQuotes, addWatchlistItem, removeWatchlistItem, getStockQuote, getTrendChart, getChipDistribution, getStockFundFlow, getDragonTigerHotMoney, getGubaDiscussion } from '../services/api'
 import { Plus, Trash2, RefreshCw, Star, Search, TrendingUp, TrendingDown, ArrowUpDown, X, BarChart3, Activity, DollarSign, Users, LineChart, MessageCircle, Eye, Share2, Image, Video, ExternalLink, Loader2, AlertTriangle } from 'lucide-react'
@@ -372,7 +372,7 @@ function ChipPeakChart({ klines, chips, summary }) {
     <div className="space-y-3">
       {/* Summary stats bar */}
       {summary.avg_cost > 0 && (
-        <div className="grid grid-cols-5 gap-2 p-3 rounded-xl border border-gray-200" style={{ background: C('gray-50') }}>
+        <div className="grid grid-cols-5 gap-2 p-3 rounded-xl border border-gray-200" style={{ background: cv('gray-50') }}>
           <div className="text-center">
             <p className="text-xs text-gray-400">获利比例</p>
             <p className="text-xs font-bold text-red-600">{summary.profit_ratio?.toFixed(1)}%</p>
@@ -397,7 +397,7 @@ function ChipPeakChart({ klines, chips, summary }) {
       )}
 
       {/* Main chart area: Canvas-based K-line + Chip Peak */}
-      <div ref={containerRef} className="relative rounded-xl overflow-hidden border border-gray-200" style={{ background: C('card') }}>
+      <div ref={containerRef} className="relative rounded-xl overflow-hidden border border-gray-200" style={{ background: cv('card') }}>
         <canvas
           ref={canvasRef}
           onMouseMove={handleMouseMove}
@@ -428,8 +428,8 @@ function ChipPeakChart({ klines, chips, summary }) {
 
         {/* Chip legend */}
         <div className="absolute bottom-1 right-2 flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: C('up', 0.85) }}></span><span className="text-gray-500">获利筹码</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: C('blue-500', 0.75) }}></span><span className="text-gray-500">套牢筹码</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: cv('up', 0.85) }}></span><span className="text-gray-500">获利筹码</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-2 rounded-sm" style={{ background: cv('blue-500', 0.75) }}></span><span className="text-gray-500">套牢筹码</span></span>
         </div>
       </div>
     </div>

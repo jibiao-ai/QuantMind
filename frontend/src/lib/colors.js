@@ -12,6 +12,9 @@ export const c = {
   axis: t('gray-400'), grid: t('gray-100'), line: t('border'), surface: t('card'), page: t('background'),
 }
 
+// 直接按变量名取色（JSX 内联 style 用）：cv('card') / cv('up', 0.85)
+export const cv = (name, alpha = 1) => (alpha === 1 ? `rgb(var(--${name}))` : `rgb(var(--${name}) / ${alpha})`)
+
 // 给颜色加透明度：a(c.primary, 0.12) → rgb(var(--primary) / 0.12)；仅用于 t() 生成的变量色
 export const a = (color, alpha) =>
   typeof color === 'string' && color.startsWith('rgb(var(') ? color.replace(/\)$/, ` / ${alpha})`) : color

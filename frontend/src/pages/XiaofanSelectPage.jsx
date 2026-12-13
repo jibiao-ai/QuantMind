@@ -11,7 +11,7 @@ import {
   Maximize2, Minimize2, Play, Pause, Clock, BookOpen, ChevronDown, AlertTriangle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { canvasColors } from '../lib/colors'
+import { canvasColors, cv } from '../lib/colors'
 import useStore from '../store/useStore'
 import { normalizeStockCode, STOCK_CODE_HINT } from '../utils/stockCode'
 
@@ -155,7 +155,7 @@ function KlineChart({ klines, title, compact = false, darkMode = true }) {
   }, [klines, title, compact, H, theme])
 
   return (
-    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: C('card') }}>
+    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: cv('card') }}>
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: `${H}px`, cursor: 'crosshair' }} />
     </div>
   )
@@ -323,7 +323,7 @@ function MinuteChart({ data, compact = false, darkMode = true }) {
   }, [data, compact, H, theme])
 
   return (
-    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: C('card') }}>
+    <div ref={containerRef} className="rounded-lg overflow-hidden" style={{ background: cv('card') }}>
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: `${H}px`, cursor: 'crosshair' }} />
     </div>
   )

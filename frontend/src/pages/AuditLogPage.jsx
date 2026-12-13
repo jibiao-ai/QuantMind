@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getAuditLogs } from '../services/api'
+import { a } from '../lib/colors'
 import { Shield, Filter, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const MODULE_OPTIONS = ['', 'login', 'agent', 'market', 'strategy', 'data', 'admin', 'audit', 'other']
