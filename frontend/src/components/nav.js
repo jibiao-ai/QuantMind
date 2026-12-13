@@ -5,6 +5,7 @@
 import {
   LayoutDashboard, TrendingUp, Zap, Newspaper, Brain, Target, Star, Plug, Download, Megaphone,
   Users, Settings, Radio, Flame, Crown, Compass, Bookmark, Shield,
+  Bell,
 } from 'lucide-react'
 
 export const SECTIONS = [
@@ -39,10 +40,11 @@ export const SECTIONS = [
 
   // ---------------- 我的
   {
-    key: 'my-stocks', label: '小樊推荐', icon: Star, group: '我的', desc: '自选个股 · 小樊精选',
+    key: 'my-stocks', label: '小樊推荐', icon: Star, group: '我的', desc: '自选个股 · 小樊精选 · 提醒规则',
     tabs: [
       { key: 'watchlist', label: '自选个股', icon: Star },
       { key: 'xiaofan-select', label: '小樊精选', icon: Bookmark },
+      { key: 'watch-alert-rules', label: '提醒规则', icon: Bell }, // v2.8 自选股盯盘提醒
     ],
   },
   {

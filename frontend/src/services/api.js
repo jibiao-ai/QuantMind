@@ -237,4 +237,14 @@ export const getMCPNews = (params) => api.get('/mcp/market/news', { params })
 export const getMCPValuation = (params) => api.get('/mcp/market/valuation', { params })
 export const getMCPFinancial = (params) => api.get('/mcp/market/financial', { params })
 
+// v2.8 自选股盯盘提醒
+export const getWatchAlertMeta = () => api.get('/watch-alerts/meta')
+export const listWatchAlertRules = (params) => api.get('/watch-alerts/rules', { params })
+export const createWatchAlertRule = (data) => api.post('/watch-alerts/rules', data)
+export const updateWatchAlertRule = (id, data) => api.put(`/watch-alerts/rules/${id}`, data)
+export const deleteWatchAlertRule = (id) => api.delete(`/watch-alerts/rules/${id}`)
+export const listWatchAlertNotifications = (params) => api.get('/watch-alerts/notifications', { params })
+export const readWatchAlertNotifications = (ids) => api.post('/watch-alerts/notifications/read', { ids: ids || [] })
+export const runWatchAlertScan = () => api.post('/watch-alerts/scan')
+
 export default api

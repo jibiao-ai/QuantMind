@@ -42,6 +42,9 @@ func main() {
 	handler.AutoMigrateMCPModels(repository.DB)
 	handler.SeedMCPServers()
 
+	// v2.8 自选股盯盘提醒（watch_alert_ 前缀新表）
+	handler.AutoMigrateWatchAlertModels(repository.DB)
+
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
 
@@ -59,6 +62,9 @@ func main() {
 
 	// Backfill recent dragon tiger data on startup (past 5 trading days)
 	go handler.BackfillHotMoneyData(5)
+
+	// v2.8 自选股盯盘提醒：交易时段定时扫描
+	handler.StartWatchAlertScheduler()
 
 	// Start AkShare Python microservice as fallback data source
 	go startAkShareService()
@@ -225,6 +231,15 @@ func main() {
 		auth.DELETE("/watchlist/:code", h.RemoveWatchlistItem)
 		auth.GET("/watchlist/quotes", h.GetWatchlistQuotes)
 
+		// v2.8 自选股盯盘提醒
+		auth.GET("/watch-alerts/meta", h.GetWatchAlertMeta)
+		auth.GET("/watch-alerts/rules", h.ListWatchAlertRules)
+		auth.POST("/watch-alerts/rules", h.CreateWatchAlertRule)
+		auth.PUT("/watch-alerts/rules/:id", h.UpdateWatchAlertRule)
+		auth.DELETE("/watch-alerts/rules/:id", h.DeleteWatchAlertRule)
+		auth.GET("/watch-alerts/notifications", h.ListWatchAlertNotifications)
+		auth.POST("/watch-alerts/notifications/read", h.ReadWatchAlertNotifications)
+
 		// Agents
 		auth.GET("/agents", h.ListAgents)
 		auth.GET("/agents/:id", h.GetAgent)
@@ -279,6 +294,9 @@ func main() {
 			admin.POST("/stock-picks", h.CreateStockPick)
 			admin.PUT("/stock-picks/:id", h.UpdateStockPick)
 			admin.DELETE("/stock-picks/:id", h.DeleteStockPick)
+
+			// v2.8 自选股盯盘提醒：手动触发一轮扫描（验收用）
+			admin.POST("/watch-alerts/scan", h.RunWatchAlertScanNow)
 		}
 	}
 
