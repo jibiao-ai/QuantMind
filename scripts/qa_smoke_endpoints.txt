@@ -1,0 +1,25 @@
+# qa_smoke_endpoints.txt — 冒烟接口清单
+# 格式：METHOD PATH [期望状态码，默认200] [JSON 请求体]
+# 200 且返回 JSON 时，脚本还会断言 code==0。
+
+# ---- 基线（011a7ad 已有，回归用） ----
+GET /api/profile
+GET /api/watchlist
+GET /api/strategies
+GET /api/strategy-signals
+
+# ---- ① 策略信号跟踪与胜率统计 feat/2.8-signal-perf ----
+# （待衡言贴出接口后补全）
+
+# ---- ② 自选股盯盘提醒 feat/2.8-watch-alert ----
+GET /api/watch-alerts/meta
+GET /api/watch-alerts/rules
+GET /api/watch-alerts/notifications
+GET /api/watch-alerts/notifications?unread=1
+POST /api/watch-alerts/rules 400 {"code":"000000","rule_type":"limit_up"}
+POST /api/watch-alerts/scan
+
+# ---- ③ 数据源健康度面板 feat/2.8-datasource-health ----
+GET /api/ds-health/summary
+GET /api/ds-health/summary?hours=24
+GET /api/ds-health/summary?hours=1
