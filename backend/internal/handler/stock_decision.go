@@ -159,6 +159,7 @@ func (h *Handler) AnalyzeStock(c *gin.Context) {
 	} else {
 		repository.DB.Create(&decision)
 	}
+	signalPerfFromDecision(decision) // v2.8 策略表现：真实信号落库（异步）
 
 	response.Success(c, decision)
 }

@@ -210,6 +210,7 @@ func runAIStockScreening(tradeDate string) {
 	}
 
 	log.Printf("[隔夜套利] 筛选完成: %d 只股票通过八步筛选", len(finalStocks))
+	signalPerfFromAIStockBatch(batchID) // v2.8 策略表现：真实信号落库（异步）
 }
 
 // ==================== 数据获取 - 真实数据 ====================

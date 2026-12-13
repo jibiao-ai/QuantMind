@@ -246,5 +246,10 @@ export const deleteWatchAlertRule = (id) => api.delete(`/watch-alerts/rules/${id
 export const listWatchAlertNotifications = (params) => api.get('/watch-alerts/notifications', { params })
 export const readWatchAlertNotifications = (ids) => api.post('/watch-alerts/notifications/read', { ids: ids || [] })
 export const runWatchAlertScan = () => api.post('/watch-alerts/scan')
+// v2.8 策略表现（信号跟踪与胜率统计）
+export const getSignalPerfSummary = (params) => api.get('/signal-perf/summary', { params })
+export const getSignalPerfSignals = (params) => api.get('/signal-perf/signals', { params })
+export const exportSignalPerfCSV = (params) => api.get('/signal-perf/export', { params, responseType: 'blob', timeout: 120000 })
+export const runSignalPerfBackfill = () => api.post('/signal-perf/backfill')
 
 export default api

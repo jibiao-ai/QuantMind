@@ -7,6 +7,7 @@ import {
   Users, Settings, Radio, Flame, Crown, Compass, Bookmark, Shield,
   Bell,
   Activity,
+  BarChart3, // v2.8
 } from 'lucide-react'
 
 export const SECTIONS = [
@@ -36,6 +37,7 @@ export const SECTIONS = [
     tabs: [
       { key: 'ai-stock-pick', label: '隔夜套利', icon: Target },
       { key: 'jince-compass', label: '金策罗盘', icon: Compass },
+      { key: 'signal-perf', label: '策略表现', icon: BarChart3 }, // v2.8
     ],
   },
 
