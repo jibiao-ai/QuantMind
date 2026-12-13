@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Download, Smartphone, Monitor, Apple, ShieldCheck, Info, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { isClientApp, getServerUrl } from '../services/api'
+import { Skeleton } from '../components/ui/skeleton'
+import { resolveClientVersions, fileNames } from '../utils/clientRelease'
 
 // 安装包放在服务器 ./downloads 目录，由 nginx 通过 /downloads/ 提供。
-// 版本号/文件名变更时只需改这里（或在服务器上替换同名文件）。
-const VERSION = '2.7.2' // Android
-// Windows / macOS 与 Android 同步为 2.7.2（修复登录页无法输入）
-const DESKTOP_VERSION = '2.7.2'
+// 版本号不再写死：读 /downloads/versions.json，缺失时按目录里实际存在的文件自动探测（见 utils/clientRelease.js）。
 
-const PACKAGES = [
+const PLATFORM_DEFS = [
   {
     key: 'android',
     title: 'Android',
@@ -17,9 +16,10 @@ const PACKAGES = [
     icon: Smartphone,
     color: 'rgb(var(--green-600))',
     bg: 'rgb(var(--green-50))',
-    items: [
-      { label: 'APK 安装包', file: `QuantMind-${VERSION}-android.apk`, note: '下载后允许「安装未知来源应用」即可安装' },
-    ],
+    items: (v) => {
+      const [apk] = fileNames.android(v)
+      return [{ label: 'APK 安装包', file: apk, note: '下载后允许「安装未知来源应用」即可安装' }]
+    },
     tips: ['首次安装需在系统设置中允许浏览器安装应用', '应用已预置服务器地址，打开后直接登录'],
   },
   {
@@ -29,9 +29,10 @@ const PACKAGES = [
     icon: Monitor,
     color: 'rgb(var(--blue-600))',
     bg: 'rgb(var(--blue-50))',
-    items: [
-      { label: '便携版 .exe（免安装）', file: `QuantMind-${DESKTOP_VERSION}-win-x64-portable.exe`, note: '双击即可运行，无需安装' },
-    ],
+    items: (v) => {
+      const [exe] = fileNames.windows(v)
+      return [{ label: '便携版 .exe（免安装）', file: exe, note: '双击即可运行，无需安装' }]
+    },
     tips: ['未做代码签名，首次运行若出现 SmartScreen 提示，点「更多信息 → 仍要运行」', '应用已预置服务器地址，打开后直接登录'],
   },
   {
@@ -41,13 +42,24 @@ const PACKAGES = [
     icon: Apple,
     color: 'rgb(var(--primary))',
     bg: 'rgb(var(--brand-50))',
-    items: [
-      { label: 'Apple 芯片（M1/M2/M3/M4）', file: `QuantMind-${DESKTOP_VERSION}-mac-arm64.zip`, note: '下载后解压得到 QuantMind.app' },
-      { label: 'Intel 芯片', file: `QuantMind-${DESKTOP_VERSION}-mac-x64.zip`, note: '下载后解压得到 QuantMind.app' },
-    ],
+    items: (v) => {
+      const [arm, x64] = fileNames.macos(v)
+      return [
+        { label: 'Apple 芯片（M1/M2/M3/M4）', file: arm, note: '下载后解压得到 QuantMind.app' },
+        { label: 'Intel 芯片', file: x64, note: '下载后解压得到 QuantMind.app' },
+      ]
+    },
     tips: ['未做代码签名：首次请「右键 → 打开」，或在 系统设置 → 隐私与安全性 中点「仍要打开」', '不确定芯片类型：左上角  → 关于本机 查看'],
   },
 ]
+
+// 三端版本一致时合并展示，否则分平台列出
+const versionSummary = (v) => {
+  if (!v) return ''
+  if (v.android === v.windows && v.windows === v.macos) return `Android / Windows / macOS ${v.android}`
+  if (v.windows === v.macos) return `安卓 ${v.android} · Windows / macOS ${v.windows}`
+  return `安卓 ${v.android} · Windows ${v.windows} · macOS ${v.macos}`
+}
 
 const fmtSize = (n) => {
   if (!n) return ''
@@ -58,12 +70,25 @@ const fmtSize = (n) => {
 export default function ClientDownloadPage() {
   // Web 端用同源相对路径；客户端（file://）要拼上服务器地址
   const base = isClientApp() ? `${getServerUrl()}/downloads/` : '/downloads/'
+  const [versions, setVersions] = useState(null) // { android, windows, macos }
   const [meta, setMeta] = useState({}) // file -> { size, ok }
   const [hashes, setHashes] = useState({}) // file -> sha256
 
   useEffect(() => {
     let cancelled = false
-    const files = PACKAGES.flatMap((p) => p.items.map((i) => i.file))
+    resolveClientVersions(base).then(({ versions: v }) => { if (!cancelled) setVersions(v) })
+    return () => { cancelled = true }
+  }, [base])
+
+  const packages = useMemo(
+    () => (versions ? PLATFORM_DEFS.map((p) => ({ ...p, version: versions[p.key], items: versions[p.key] ? p.items(versions[p.key]) : [] })) : []),
+    [versions]
+  )
+
+  useEffect(() => {
+    if (!packages.length) return undefined
+    let cancelled = false
+    const files = packages.flatMap((p) => p.items.map((i) => i.file))
     ;(async () => {
       const m = {}
       await Promise.all(
@@ -88,7 +113,7 @@ export default function ClientDownloadPage() {
       } catch { /* 没有校验文件就不展示 */ }
     })()
     return () => { cancelled = true }
-  }, [base])
+  }, [base, packages])
 
   const copy = (text) => {
     navigator.clipboard?.writeText(text).then(() => toast.success('已复制'), () => toast.error('复制失败'))
@@ -101,12 +126,24 @@ export default function ClientDownloadPage() {
           <Download size={24} style={{ color: 'rgb(var(--primary))' }} /> 客户端下载
         </h2>
         <p className="text-sm text-gray-500 mt-1">
-          QuantMind 安卓 {VERSION} · Windows / macOS {DESKTOP_VERSION} 客户端，安装后用与网页端相同的账号登录。
+          {versions ? `QuantMind ${versionSummary(versions)} 客户端，` : 'QuantMind 客户端，'}安装后用与网页端相同的账号登录。
         </p>
       </header>
 
       <section id="download-cards" className="rise-stagger grid grid-cols-1 md:grid-cols-3 gap-4">
-        {PACKAGES.map((p) => {
+        {!versions && PLATFORM_DEFS.map((p) => (
+          <article key={p.key} className="glass-card p-5 flex flex-col gap-4" aria-busy="true">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            </div>
+            <Skeleton className="h-12 w-full rounded-full" />
+          </article>
+        ))}
+        {packages.map((p) => {
           const Icon = p.icon
           return (
             <article key={p.key} id={`download-${p.key}`} className="glass-card p-5 flex flex-col">
@@ -115,12 +152,13 @@ export default function ClientDownloadPage() {
                   <Icon size={24} style={{ color: p.color }} />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">{p.title}</h3>
+                  <h3 className="font-semibold text-gray-900">{p.title}{p.version && <span className="ml-2 text-xs font-normal text-gray-400">v{p.version}</span>}</h3>
                   <p className="text-xs text-gray-400">{p.desc}</p>
                 </div>
               </div>
 
               <div className="space-y-3 flex-1">
+                {!p.items.length && <p className="text-xs text-gray-400 px-1">安装包暂未上线</p>}
                 {p.items.map((it) => {
                   const m = meta[it.file]
                   const missing = m && !m.ok
