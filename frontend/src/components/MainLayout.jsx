@@ -30,6 +30,7 @@ const pageMap = {
   'users': lazy(() => import('../pages/UsersPage')),
   'audit-logs': lazy(() => import('../pages/AuditLogPage')),
   'settings': lazy(() => import('../pages/SettingsPage')),
+  'watch-alert-rules': lazy(() => import('../pages/watch_alert_RulesPage')), // v2.8 自选股盯盘提醒
   // AI 智能体 / 策略中心 / 模型管理暂时隐藏（页面文件保留）
 }
 
