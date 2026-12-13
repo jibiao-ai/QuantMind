@@ -1,8 +1,16 @@
 name: Build Clients (Windows / macOS / Android)
 
 # 触发方式：
-#   1) 推送形如 v2.0.0 的 tag      -> 构建三端并自动发布到 GitHub Release
+#   1) 推送形如 v2.8.0 的 tag      -> 构建三端并发布到 GitHub Release（tag 必须与 client/package.json 的 version 一致）
 #   2) Actions 页面手动运行         -> 仅构建，产物在 Artifacts 里下载
+#
+# 产物命名与网页「客户端下载」页（frontend/src/utils/clientRelease.js）一致，可原样放进服务器 downloads/：
+#   QuantMind-<ver>-android.apk
+#   QuantMind-<ver>-win-x64-portable.exe
+#   QuantMind-<ver>-mac-arm64.zip / QuantMind-<ver>-mac-x64.zip
+#   versions.json、SHA256SUMS.txt
+#
+# 生效需要复制到 .github/workflows/client-release.yml（GitHub App 推送没有 workflows 权限，须由有权限的账号提交）。
 on:
   push:
     tags: ['v*']
@@ -12,7 +20,28 @@ permissions:
   contents: write
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Read client version (and check tag)
+        run: |
+          VERSION=$(node -p "require('./client/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "client version: $VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/v}"
+            if [[ "$TAG" != "$VERSION" ]]; then
+              echo "::error::tag v$TAG 与 client/package.json 的版本 $VERSION 不一致"
+              exit 1
+            fi
+          fi
+
   windows:
+    needs: version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,18 +50,17 @@ jobs:
       - name: Install client deps
         working-directory: client
         run: npm ci --no-audit --no-fund
-      - name: Build Windows installer (NSIS)
+      - name: Build Windows portable exe
         working-directory: client
-        run: npm run dist:win
-        env:
-          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+        run: npm run dist:win:portable
       - uses: actions/upload-artifact@v4
         with:
           name: QuantMind-windows
-          path: client/release/*.exe
+          path: client/release/QuantMind-${{ needs.version.outputs.version }}-win-x64-portable.exe
           if-no-files-found: error
 
   macos:
+    needs: version
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,18 +69,21 @@ jobs:
       - name: Install client deps
         working-directory: client
         run: npm ci --no-audit --no-fund
-      - name: Build macOS dmg (universal, unsigned)
+      - name: Build macOS zip (x64 + arm64, unsigned)
         working-directory: client
-        run: npm run dist:mac
+        run: npm run dist:mac:zip
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - uses: actions/upload-artifact@v4
         with:
           name: QuantMind-macos
-          path: client/release/*.dmg
+          path: |
+            client/release/QuantMind-${{ needs.version.outputs.version }}-mac-arm64.zip
+            client/release/QuantMind-${{ needs.version.outputs.version }}-mac-x64.zip
           if-no-files-found: error
 
   android:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,33 +95,41 @@ jobs:
       - name: Install client deps
         working-directory: client
         run: npm ci --no-audit --no-fund
-      - name: Generate Android project
+      - name: Generate Android project + sync web assets
         working-directory: client
         run: npm run android:init
-      - name: Sync web assets
-        working-directory: client
-        run: npm run android:sync
       - name: Build debug APK
         working-directory: client/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk QuantMind-android.apk
+        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk "QuantMind-${{ needs.version.outputs.version }}-android.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: QuantMind-android
-          path: QuantMind-android.apk
+          path: QuantMind-${{ needs.version.outputs.version }}-android.apk
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos, android]
+    needs: [version, windows, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
-      - name: List files
-        run: ls -la dist
-      - uses: softprops/action-gh-release@v2
+      - name: versions.json + SHA256SUMS.txt
+        working-directory: dist
+        run: |
+          V="${{ needs.version.outputs.version }}"
+          printf '{\n  "version": "%s",\n  "platforms": { "android": "%s", "windows": "%s", "macos": "%s" },\n  "released_at": "%s"\n}\n' \
+            "$V" "$V" "$V" "$V" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > versions.json
+          sha256sum QuantMind-* > SHA256SUMS.txt
+          ls -la
+          cat versions.json SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuantMind-downloads-${{ needs.version.outputs.version }}
+          path: dist/*
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           generate_release_notes: true

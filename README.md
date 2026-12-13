@@ -529,21 +529,17 @@ QuantMind 集成 6 大渠道 A 股行情数据，多源冗余保障数据可用�
 
 | 平台 | 文件 |
 |---|---|
-| Android | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-android.apk` |
-| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-win-x64-portable.exe` |
-| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-mac-x64.zip` |
-| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-2.7.2-mac-arm64.zip` |
+| Android | `http://www.quantmind.ltd/downloads/QuantMind-<版本>-android.apk` |
+| Windows x64（免安装便携版） | `http://www.quantmind.ltd/downloads/QuantMind-<版本>-win-x64-portable.exe` |
+| macOS Intel | `http://www.quantmind.ltd/downloads/QuantMind-<版本>-mac-x64.zip` |
+| macOS Apple Silicon | `http://www.quantmind.ltd/downloads/QuantMind-<版本>-mac-arm64.zip` |
 
 > Linux 上无法生成 NSIS 安装包（需要可用的 wine）和 `.dmg`（需要 macOS），因此这里提供 Windows 便携版 exe 与 macOS zip（解压得到 QuantMind.app）。需要正式安装包时用下面的 GitHub Actions 流水线在 Windows / macOS runner 上构建。
 
-**获取安装包（GitHub Actions 流水线，需你手动启用一次）**：
-流水线文件在 `client/ci/client-release.yml`。因自动推送使用的 GitHub App 没有 `workflows` 权限，无法由它写入 `.github/workflows/`，请你本地执行一次：
+**下载页的版本号**：网页「客户端下载」页不再写死版本，按顺序读取 ① 服务器 `downloads/versions.json`（格式 `{"version":"2.8.0","platforms":{"android":"2.8.0","windows":"2.8.0","macos":"2.8.0"}}`，`platforms` 可省略）；② 文件缺失时按 `/downloads/` 目录里实际存在的安装包，为每个平台取最高版本；③ 都拿不到时用构建时 `client/package.json` 的版本。发版只需把新包和 `versions.json` 放进 downloads 目录，无需改前端代码。
 
-```bash
-mkdir -p .github/workflows && cp client/ci/client-release.yml .github/workflows/ && git add .github && git commit -m "ci: 启用客户端构建" && git push
-```
-
-启用后：Actions → `Build Clients` → 手动运行，在 Artifacts 下载 `.exe` / `.dmg` / `.apk`；或推送 tag（如 `v2.0.0`）自动构建并发布到 Release。
+**获取安装包（GitHub Actions 流水线）**：
+流水线文件在 `client/ci/client-release.yml`。自动推送使用的 GitHub App 没有 `workflows` 权限，需要有权限的账号本地执行一次 `mkdir -p .github/workflows && cp client/ci/client-release.yml .github/workflows/ && git add .github && git commit -m "ci: 启用客户端构建" && git push` 启用（之后改动 `client/ci/` 里的文件时同步一份）。推送与 `client/package.json` 版本一致的 tag（如 `v2.8.0`）即构建三端并发布到 GitHub Release；tag 与版本不一致会直接失败。也可在 Actions → `Build Clients` 手动运行，产物在 Artifacts。产物 `QuantMind-downloads-<版本>` 里是可原样放进服务器 downloads 目录的全部文件：`QuantMind-<版本>-android.apk`、`-win-x64-portable.exe`、`-mac-arm64.zip`、`-mac-x64.zip`，以及 `versions.json`、`SHA256SUMS.txt`。
 
 **本地打包**（需 Node 20+）：
 
@@ -774,6 +770,12 @@ docker-compose up -d
 ---
 
 ## 版本记录
+
+### v2.8（客户端）
+
+- 客户端 Android / Windows / macOS 统一升到 2.8.0（`versionCode=20800`）。
+- 下载页版本改为读取服务器 `downloads/versions.json`，缺失时自动探测目录中可用的安装包，不再硬编码。
+- 重写 `client/ci/client-release.yml`（需复制到 `.github/workflows/` 启用）：推 `v2.8.0` tag 出三端包，产物命名与下载页一致，并自动生成 `versions.json` / `SHA256SUMS.txt`。
 
 ### v2.7.2
 
