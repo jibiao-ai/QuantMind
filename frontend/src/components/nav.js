@@ -5,6 +5,7 @@
 import {
   LayoutDashboard, TrendingUp, Zap, Newspaper, Brain, Target, Star, Plug, Download, Megaphone,
   Users, Settings, Radio, Flame, Crown, Compass, Bookmark, Shield,
+  Activity,
 } from 'lucide-react'
 
 export const SECTIONS = [
@@ -50,6 +51,7 @@ export const SECTIONS = [
     tabs: [
       { key: 'mcp-servers', label: 'MCP数据源', icon: Plug },
       { key: 'client-download', label: '客户端下载', icon: Download },
+      { key: 'ds-health', label: '数据源健康', icon: Activity }, // v2.8.0
     ],
   },
 

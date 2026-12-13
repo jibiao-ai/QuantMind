@@ -42,6 +42,10 @@ func main() {
 	handler.AutoMigrateMCPModels(repository.DB)
 	handler.SeedMCPServers()
 
+	// v2.8.0 数据源健康度：建表 + 每分钟落库
+	handler.AutoMigrateDsHealthModels(repository.DB)
+	handler.StartDsHealthScheduler()
+
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
 
@@ -280,6 +284,9 @@ func main() {
 			admin.PUT("/stock-picks/:id", h.UpdateStockPick)
 			admin.DELETE("/stock-picks/:id", h.DeleteStockPick)
 		}
+
+		// v2.8.0 数据源健康度面板（只读）
+		auth.GET("/ds-health/summary", h.GetDsHealthSummary)
 	}
 
 	// Serve frontend static files from ../frontend/dist

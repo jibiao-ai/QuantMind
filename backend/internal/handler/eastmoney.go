@@ -42,6 +42,7 @@ func (h *Handler) GetTrendChart(c *gin.Context) {
 		response.InternalError(c, "获取分时数据失败: 所有数据源均无返回（"+code+"）")
 		return
 	}
+	dsHealthFallback(dsSrcEastmoney) // v2.8 健康度埋点
 	secid := buildSecID(code)
 	// Try primary API with retry (up to 3 times)
 	urls := []string{
@@ -2508,6 +2509,9 @@ func fetchBatchQuotes(codes []string) map[string]*model.StockQuote {
 		}
 	}
 	if len(missing) > 0 {
+		if dsAnyCN(missing) {
+			dsHealthFallback(dsSrcAkShare) // v2.8 健康度埋点
+		}
 		for k, v := range fetchBatchQuotesDataService(missing) {
 			result[k] = v
 		}
@@ -2522,6 +2526,7 @@ func fetchBatchQuotes(codes []string) map[string]*model.StockQuote {
 	}
 	if len(still) > 0 {
 		log.Printf("[fetchBatchQuotes] Tushare/数据微服务无数据 %v，回退东财", still)
+		dsHealthFallback(dsSrcEastmoney) // v2.8 健康度埋点
 		for k, v := range fetchBatchQuotesEastmoney(still) {
 			if q, ok := result[k]; !ok || q == nil || q.Price <= 0 {
 				result[k] = v
@@ -2702,6 +2707,9 @@ func fetch5DayClose(code string) []gin.H {
 	}
 
 	// 数据微服务日 K（A/港/美通用，服务器可达）
+	if isCNCode(code) {
+		dsHealthFallback(dsSrcAkShare) // v2.8 健康度埋点
+	}
 	if rows, err := fetchServiceDataArray("/kline?code="+neturlQueryEscape(canonicalStockCode(code))+"&freq=daily&count=5", 12*time.Second); err == nil && len(rows) > 0 {
 		out := []gin.H{}
 		for _, r := range rows {
@@ -2718,6 +2726,7 @@ func fetch5DayClose(code string) []gin.H {
 	}
 
 	// 最后兜底：东财
+	dsHealthFallback(dsSrcEastmoney) // v2.8 健康度埋点
 	return fetch5DayCloseEastmoney(code)
 }
 
@@ -3279,6 +3288,7 @@ func (h *Handler) GetKLineRealtime(c *gin.Context) {
 			return
 		}
 		log.Printf("[GetKLineRealtime] Tushare returned no data for %s period=%s, falling back to Eastmoney", code, period)
+		dsHealthFallback(dsSrcAkShare) // v2.8 健康度埋点
 	}
 
 	// 腾讯(数据微服务)：覆盖日/周/月以及分钟K，境外机房可用
@@ -3292,6 +3302,7 @@ func (h *Handler) GetKLineRealtime(c *gin.Context) {
 		return
 	}
 	// Fallback to Eastmoney
+	dsHealthFallback(dsSrcEastmoney) // v2.8 健康度埋点
 	h.getKLineRealtimeEastmoney(c, code, period, limit)
 }
 
