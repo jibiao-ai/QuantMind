@@ -193,6 +193,7 @@ func (h *Handler) RunJinCeAnalysis(c *gin.Context) {
 
 	// Step 3: ZhongshuSheng - strategy signal generation
 	zhongshuResult := compassZhongshuSheng(req.Strategies, klines)
+	signalPerfFromCompass(req.Code, req.Name, req.Period, klines, zhongshuResult) // v2.8 策略表现：真实信号落库（异步）
 
 	// Step 4: MenxiaSheng - risk control audit
 	menxiaResult := compassMenxiaSheng(klines, zhongshuResult)

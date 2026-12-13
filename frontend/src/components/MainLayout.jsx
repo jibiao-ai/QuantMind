@@ -30,6 +30,7 @@ const pageMap = {
   'users': lazy(() => import('../pages/UsersPage')),
   'audit-logs': lazy(() => import('../pages/AuditLogPage')),
   'settings': lazy(() => import('../pages/SettingsPage')),
+  'signal-perf': lazy(() => import('../pages/signal_perf_Page')), // v2.8 策略表现
   // AI 智能体 / 策略中心 / 模型管理暂时隐藏（页面文件保留）
 }
 

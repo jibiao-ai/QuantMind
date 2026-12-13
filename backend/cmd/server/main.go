@@ -42,6 +42,9 @@ func main() {
 	handler.AutoMigrateMCPModels(repository.DB)
 	handler.SeedMCPServers()
 
+	// v2.8 策略信号跟踪与胜率统计
+	handler.AutoMigrateSignalPerfModels(repository.DB)
+
 	mq.InitRabbitMQ(cfg)
 	defer mq.Close()
 
@@ -56,6 +59,9 @@ func main() {
 
 	// Start Hot Money daily data collection scheduler
 	handler.StartHotMoneyScheduler()
+
+	// v2.8 策略表现：收盘后回填 T+1/T+3/T+5
+	handler.StartSignalPerfScheduler()
 
 	// Backfill recent dragon tiger data on startup (past 5 trading days)
 	go handler.BackfillHotMoneyData(5)
@@ -254,6 +260,11 @@ func main() {
 		auth.GET("/strategies", h.GetStrategyList)
 		auth.GET("/strategy-signals", h.GetStrategySignals)
 
+		// v2.8 策略表现（信号跟踪与胜率统计）
+		auth.GET("/signal-perf/summary", h.GetSignalPerfSummary)
+		auth.GET("/signal-perf/signals", h.GetSignalPerfSignals)
+		auth.GET("/signal-perf/export", h.ExportSignalPerfCSV)
+
 		// Admin routes – must use `admin.` not `auth.` so AdminMiddleware is applied
 		admin := auth.Group("")
 		admin.Use(middleware.AdminMiddleware())
@@ -279,6 +290,9 @@ func main() {
 			admin.POST("/stock-picks", h.CreateStockPick)
 			admin.PUT("/stock-picks/:id", h.UpdateStockPick)
 			admin.DELETE("/stock-picks/:id", h.DeleteStockPick)
+
+			// v2.8 策略表现：手动回填
+			admin.POST("/signal-perf/backfill", h.RunSignalPerfBackfillAPI)
 		}
 	}
 

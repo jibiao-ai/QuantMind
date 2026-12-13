@@ -237,4 +237,10 @@ export const getMCPNews = (params) => api.get('/mcp/market/news', { params })
 export const getMCPValuation = (params) => api.get('/mcp/market/valuation', { params })
 export const getMCPFinancial = (params) => api.get('/mcp/market/financial', { params })
 
+// v2.8 策略表现（信号跟踪与胜率统计）
+export const getSignalPerfSummary = (params) => api.get('/signal-perf/summary', { params })
+export const getSignalPerfSignals = (params) => api.get('/signal-perf/signals', { params })
+export const exportSignalPerfCSV = (params) => api.get('/signal-perf/export', { params, responseType: 'blob', timeout: 120000 })
+export const runSignalPerfBackfill = () => api.post('/signal-perf/backfill')
+
 export default api
