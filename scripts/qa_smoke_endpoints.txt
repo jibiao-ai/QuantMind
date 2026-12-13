@@ -9,7 +9,12 @@ GET /api/strategies
 GET /api/strategy-signals
 
 # ---- ① 策略信号跟踪与胜率统计 feat/2.8-signal-perf ----
-# （待衡言贴出接口后补全）
+GET /api/signal-perf/summary
+GET /api/signal-perf/summary?start=2026-01-01&end=2026-12-31
+GET /api/signal-perf/summary?start=2026-12-05&end=2026-12-01 400
+GET /api/signal-perf/signals?page=1&page_size=20
+GET /api/signal-perf/export
+POST /api/signal-perf/backfill
 
 # ---- ② 自选股盯盘提醒 feat/2.8-watch-alert ----
 GET /api/watch-alerts/meta
