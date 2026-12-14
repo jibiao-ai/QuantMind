@@ -251,5 +251,10 @@ export const getSignalPerfSummary = (params) => api.get('/signal-perf/summary', 
 export const getSignalPerfSignals = (params) => api.get('/signal-perf/signals', { params })
 export const exportSignalPerfCSV = (params) => api.get('/signal-perf/export', { params, responseType: 'blob', timeout: 120000 })
 export const runSignalPerfBackfill = () => api.post('/signal-perf/backfill')
+// v2.9 每日盘后复盘
+export const getDailyReviewList = (params) => api.get('/daily-review/list', { params })
+export const getDailyReviewDetail = (date) => api.get('/daily-review/detail', { params: { date } })
+export const exportDailyReviewMarkdown = (date) => api.get('/daily-review/export', { params: { date }, responseType: 'blob', timeout: 60000 })
+export const runDailyReview = (date) => api.post('/daily-review/generate', date ? { date } : {}, { timeout: 180000 })
 
 export default api

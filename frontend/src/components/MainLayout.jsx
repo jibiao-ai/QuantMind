@@ -33,6 +33,7 @@ const pageMap = {
   'watch-alert-rules': lazy(() => import('../pages/watch_alert_RulesPage')), // v2.8 自选股盯盘提醒
   'ds-health': lazy(() => import('../pages/ds_health_DataSourceHealthPage')), // v2.8.0 数据源健康度
   'signal-perf': lazy(() => import('../pages/signal_perf_Page')), // v2.8 策略表现
+  'daily-review': lazy(() => import('../pages/daily_review_Page')), // v2.9 每日盘后复盘
   // AI 智能体 / 策略中心 / 模型管理暂时隐藏（页面文件保留）
 }
 
